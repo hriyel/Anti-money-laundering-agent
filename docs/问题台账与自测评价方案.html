@@ -110,8 +110,12 @@ pre .o { color: #14663a; }
 </div>
 
 <div class="callout">
-<span class="cl-title">当前验收状态（2026-11-27，v1.2.3）</span>
-<p>五项硬验收全部通过，结论 <strong>Go</strong>：单元测试 <code>Ran 80 tests / OK</code>（0 skip）；自动自测 <code>39/39</code>、<code>SCORE_HINT: 100</code>；FastGPT 真机导入后自然语言提问<strong>连续 3 次</strong>自主调用成功（两次不同问法，除批次号与时间戳外输出逐字节一致，数据指纹同为 <code>1bf2bb09</code>）；技能包内无标签文件泄漏；评估结果与 <code>eval_results.json</code> 快照一致。评估者请注意：本结论由参与编码者执行，<strong>不构成第三方独立验收</strong>，该降级已在 <code>release/final/FINAL_ACCEPTANCE.md</code> 第五节如实披露。</p>
+<span class="cl-title">当前验收状态（2026-11-27，v1.2.3 真机复验已通过）</span>
+<p>五项硬验收全部通过，结论 <strong>Go</strong>：单元测试 <code>Ran 80 tests / OK</code>（0 skip）；自动自测 <code>39/39</code>、<code>SCORE_HINT: 100</code>；技能包内无标签文件泄漏；评估结果与 <code>eval_results.json</code> 快照一致；<strong>v1.2.3 已在 FastGPT 内导入并发布后实跑通过</strong>（见下）。</p>
+<p><strong>v1.2.3 真机复验（批次 <code>B20261127100313</code>，报告 <code>latest.md</code>）</strong>：<code>engine_version 1.2.3</code>、数据指纹 <code>1bf2bb09</code>、8,000 笔 / 603 户 / 高 10 / 中 9 / 低 1 / 仅模型提示 9、候选 80 / 输出 20 / 已截断。用本仓库 v1.2.3 对同一份内置 demo 复跑，台账表头 21 列<strong>逐字相同</strong>，20 行 × 16 个可复算字段<strong>零差异（320/320）</strong>（批次号、登记时间、经办/复核人三项按运行时字段排除）。</p>
+<p><strong>P0-A 在真机上可验</strong>：台账 20 行「本户证据收付额」全部 ≤ 同行「账户流水总额（转入+转出）」（违反 0 行）；「整链涉及额」有 10 行大于本行流水总额，属设计预期（环与对倒的证据链跨多个账户）。活样本 <code>AC000325</code>/<code>AC000512</code> 互为对倒环：流水 411,589.65 / 404,801.88，本户证据 205,015.72 / 252,842.21，整链 609,253.89 / 606,571.33——修复前这两个账户的单一金额列会直接写成 60 万量级，大于自身全部流水。</p>
+<p><strong>历史版本对照（供评估者判断演进，不作为当前值）</strong>：v1.2.0 曾连续 3 次真机自主调用成功；v1.2.2 单次通过。旧画像名（<code>小微经营户</code>/<code>家庭互转群</code>）、<code>家庭互助</code>、旧列名 <code>证据涉及金额</code> 在当前产物中<strong>零残留</strong>；时间戳全部带时区偏移（<code>+00:00</code>，21 处）。</p>
+<p>评估者请注意：以上均由参与编码者执行，<strong>不构成第三方独立验收</strong>；该降级已在 <code>release/final/FINAL_ACCEPTANCE.md</code> 第五节如实披露。</p>
 </div>
 
 <h2>指标口径变更映射（旧 → 新，可核验）</h2>
