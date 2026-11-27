@@ -43,7 +43,8 @@ LEDGER_COLUMNS = [
     "账户流水总额（转入+转出）",
     "转入金额",
     "转出金额",
-    "证据涉及金额（含跨账户）",
+    "本户证据收付额",
+    "整链涉及额",
     "资金去向",
     "核查建议",
     "疑似正常经营",
@@ -119,7 +120,7 @@ def sum_unique_txn_amount(txns) -> float:
 def network_amount_total(alerts, accounts=None) -> float:
     """告警网络涉及的金额总额：跨账户按唯一 txn_id 去重，禁止账户行金额直接相加。
 
-    传入 accounts 时按完整 Evidence.txn_ids 回查原始流水，与台账「证据涉及金额」同口径；
+    传入 accounts 时按完整 Evidence.txn_ids 回查原始流水，与台账「整链涉及额」同口径；
     未传时退回展示样本（旧行为，仅供无原始数据时的兜底调用）。
     """
     if accounts:
@@ -205,8 +206,9 @@ def build_ledger(result, params: Params, batch_id: str) -> List[dict]:
     """把 ScreenResult 的告警转成台账行（每行字段顺序与 LEDGER_COLUMNS 一致）。
 
     金额口径分列：账户流水总额（转入+转出）是该账户全部流水，不等同于可疑金额；
-    转入/转出分别汇总；证据涉及金额（含跨账户）只统计命中证据里的交易，并按唯一 txn_id
-    去重（单行内）。但环状、对倒、多层接力等场景下同一批交易会归属链上各账户，
+    转入/转出分别汇总。「本户证据收付额」只累计证据交易中属于本账户自身的收付，
+    数学上恒 ≤ 本行流水总额；「整链涉及额」统计命中证据涉及的全部交易并按唯一 txn_id
+    去重（单行内），环状、对倒、多层接力场景下同一批交易归属链上各账户，
     该列可能大于本行「账户流水总额」，跨行汇总不可直接相加。
     """
     run_at: datetime = getattr(result, "generated_at", None) or datetime.now()
@@ -234,6 +236,10 @@ def build_ledger(result, params: Params, batch_id: str) -> List[dict]:
         fallback_total += fallback_n
         capped_total += capped_n
         evidence_amount = sum_unique_txn_amount(evidence_txns)
+        # 本户口径：只累计证据交易中本账户自己的收付（混入整链他户资金会让单户金额虚高）
+        own_evidence_amount = sum(
+            float(t.amount) for t in evidence_txns
+            if getattr(t, "acct", None) == a.account)
         n_cp, top_cp, _top_amt = _cp_stats(txns)
         rule_ids = [e.rule_id for e in a.evidences]
         patterns: List[str] = []
@@ -259,7 +265,8 @@ def build_ledger(result, params: Params, batch_id: str) -> List[dict]:
             "账户流水总额（转入+转出）": _money_raw(total),
             "转入金额": _money_raw(inflow),
             "转出金额": _money_raw(outflow),
-            "证据涉及金额（含跨账户）": _money_raw(evidence_amount),
+            "本户证据收付额": _money_raw(own_evidence_amount),
+            "整链涉及额": _money_raw(evidence_amount),
             "资金去向": f"转出对手 {n_cp} 户／最大下游 {top_cp or '—'}",
             "核查建议": (a.suggestions[0] if getattr(a, "suggestions", None) else ""),
             "疑似正常经营": normal,
@@ -270,12 +277,12 @@ def build_ledger(result, params: Params, batch_id: str) -> List[dict]:
             "办理时限": DEADLINE_BY_LEVEL.get(a.risk_level, ""),
         })
     if missing_total:
-        _warn(result, "台账「证据涉及金额」有 %d 个 txn_id 未在原始流水中找到，已跳过（该值可能少计）"
+        _warn(result, "台账「整链涉及额」有 %d 个 txn_id 未在原始流水中找到，已跳过（该值可能少计）"
               % len(set(missing_total)))
     if fallback_total:
-        _warn(result, "台账「证据涉及金额」有 %d 条证据未记录 txn_ids，已退回其展示样本金额" % fallback_total)
+        _warn(result, "台账「整链涉及额」有 %d 条证据未记录 txn_ids，已退回其展示样本金额" % fallback_total)
     if capped_total:
-        _warn(result, "台账「证据涉及金额」有 %d 条证据的 txn_ids 已达记录上限（21/50），其金额可能为截断样本"
+        _warn(result, "台账「整链涉及额」有 %d 条证据的 txn_ids 已达记录上限（21/50），其金额可能为截断样本"
               % capped_total)
     return rows
 

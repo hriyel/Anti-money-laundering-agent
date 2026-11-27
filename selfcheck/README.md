@@ -69,7 +69,7 @@ score_hint = clamp( round(100 × passed / total) − 2 × (severity == warn 的�
 
 ## 两条已知偏差（详见 `EXPECTED.md` 文末）
 
-- **D-01（warn，扣 2 分，已于 v1.2.2 关闭）**：历史缺陷——`README.md` 曾主推 `v1.0.0.zip`。当前 `README.md` 指向 `v1.2.2.zip`，自测不应再出现该 warn；若出现，说明 README 被回退。
+- **D-01（warn，扣 2 分，已于 v1.2.2 关闭）**：历史缺陷——`README.md` 曾主推 `v1.0.0.zip`。当前 `README.md` 指向 `v1.2.3.zip`，自测不应再出现该 warn；若出现，说明 README 被回退。
   自测按「真实行为」断言并挂偏差标记，不判 FAIL；整改动作是把 README 的 zip 名改成 v1.1.1。
 - **D-02（note，不扣分）**：`manifest` 实测 15 键（多 `normal_context_count`），赛题口径 14 键。
   属增强字段，以实现为准。

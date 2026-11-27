@@ -10,7 +10,7 @@
 一个参赛作品：**零售客户反洗钱异常行为甄别 Skill**（农行杯金融AI智能体开发大赛 · 赛道三①）。
 它把一份零售客户交易流水，变成「可疑账户 + 可回溯证据链 + 可直接派工的合规台账」。
 
-交付形态：FastGPT 技能包（`dist/fastgpt-skill-aml-screen-v1.2.2.zip`，21 个文件），
+交付形态：FastGPT 技能包（`dist/fastgpt-skill-aml-screen-v1.2.3.zip`，21 个文件），
 内含纯 Python 3 标准库实现的规则引擎（R01–R12）+ 图分析 + 无监督异常分 + 行为基线，
 经风险融合输出高/中/低三级告警，并额外标注「疑似正常经营」以压降网点误报负担。
 同仓还带 HTTP 服务、离线演示页、评估脚本、参赛方案与答辩脚本。
@@ -51,7 +51,7 @@ aml-comp/
 
 | # | 路径 | 入口 | 说明 |
 |---|---|---|---|
-| A | **FastGPT 技能包**（主路径，评委实际使用） | 解压 `dist/fastgpt-skill-aml-screen-v1.2.2.zip` → `python3 skills/aml-screen/run.py --builtin` | 纯标准库，无需装任何东西；这是「干净环境可运行」的判定依据 |
+| A | **FastGPT 技能包**（主路径，评委实际使用） | 解压 `dist/fastgpt-skill-aml-screen-v1.2.3.zip` → `python3 skills/aml-screen/run.py --builtin` | 纯标准库，无需装任何东西；这是「干净环境可运行」的判定依据 |
 | B | **本地 CLI**（开发/复核路径） | `python3 -m aml_lib.cli --builtin --show-alerts 5` | 与 A 同源，用于取 JSON/台账/manifest |
 | C | **HTTP 工具**（可选路径） | `uvicorn service.app:app --port 8077`，`POST /v1/aml/screen` | **需要 fastapi/uvicorn（第三方）**；未安装不算缺陷，但要在报告里注明「未验证」 |
 
@@ -122,7 +122,7 @@ PY
 
 # ⑩ 技能包独立运行（模拟评委拿到 zip、干净目录）
 TMP=$(mktemp -d)
-unzip -q dist/fastgpt-skill-aml-screen-v1.2.2.zip -d "$TMP/pkg"
+unzip -q dist/fastgpt-skill-aml-screen-v1.2.3.zip -d "$TMP/pkg"
 find "$TMP/pkg" -type f | wc -l
 # 预期：21
 cd "$TMP/pkg" && python3 skills/aml-screen/run.py --builtin | head -8
@@ -134,7 +134,7 @@ cd "$TMP/pkg" && python3 skills/aml-screen/run.py --builtin | head -8
 cd /Users/hriyel/Documents/deepseek/aml-comp
 
 # ⑪ 静态红线：包里不能有标签文件
-unzip -l dist/fastgpt-skill-aml-screen-v1.2.2.zip | grep -i label || echo "无标签文件（通过）"
+unzip -l dist/fastgpt-skill-aml-screen-v1.2.3.zip | grep -i label || echo "无标签文件（通过）"
 # 预期：打印「无标签文件（通过）」
 
 # ⑫ HTTP 路径（可选）
@@ -157,7 +157,7 @@ grep -n "E2 规则+无监督" /tmp/aml_eval_results/eval_report.md
 - `docs/答辩演示脚本-v2-现场对齐.md`：5 分钟逐秒稿是否与真实输出对得上；
 - `aml_lib/rules.py`：R01–R12 的阈值与注释，判断「金融专业」维度；
 - `aml_lib/ledger.py`：20 列台账字段的业务含义；
-- `README.md`：交付物表格指向 `v1.2.2.zip`，与 `dist/提交物清单.md` 一致（历史缺陷 D-01「README 指向旧包」已关闭；若这里又出现旧版本号，请如实记 P0）。
+- `README.md`：交付物表格指向 `v1.2.3.zip`，与 `dist/提交物清单.md` 一致（历史缺陷 D-01「README 指向旧包」已关闭；若这里又出现旧版本号，请如实记 P0）。
 
 ---
 

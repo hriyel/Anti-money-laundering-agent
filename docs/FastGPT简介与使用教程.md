@@ -209,21 +209,21 @@ OpenAI 兼容 SDK 把 base URL 设成 `https://your-host/api/v2`（v1 老接口�
 
 ## 八、本项目三分钟上手 + 常见坑
 
-技能包已经打好，**直接导入这个文件即可**：`dist/fastgpt-skill-aml-screen-v1.2.2.zip`（21 个文件、约 273 KB、内置 8,000 笔演示 CSV、纯标准库；历史版本包已移入 `release/archive/`，`dist/` 只放当前版本）。
+技能包已经打好，**直接导入这个文件即可**：`dist/fastgpt-skill-aml-screen-v1.2.3.zip`（21 个文件、约 273 KB、内置 8,000 笔演示 CSV、纯标准库；历史版本包已移入 `release/archive/`，`dist/` 只放当前版本）。
 
 改了代码需要重建时才自己打包（**zip 根必须是 `skills/`，不要多套一层目录**）：
 
 ```bash
 cd /Users/hriyel/Documents/deepseek/aml-comp
-python3 scripts/build_skill.py                       # 产出 dist/fastgpt-skill-aml-screen-v1.2.2.zip
-unzip -l dist/fastgpt-skill-aml-screen-v1.2.2.zip | head
+python3 scripts/build_skill.py                       # 产出 dist/fastgpt-skill-aml-screen-v1.2.3.zip
+unzip -l dist/fastgpt-skill-aml-screen-v1.2.3.zip | head
 ```
 
 导入后在技能终端里先本地跑一遍（期望输出：8,000 笔 / 603 户 / 高风险 10 户 / 中风险 9 户 / 低风险 1 户 / 「疑似正常经营 1 户」，并写出一份 `out/aml_report_<时间戳>.md`）。想在宿主机上先验证包内容，解压到临时目录再跑：
 
 ```bash
 cd /tmp && rm -rf aml-check && mkdir aml-check && cd aml-check
-unzip -q /Users/hriyel/Documents/deepseek/aml-comp/dist/fastgpt-skill-aml-screen-v1.2.2.zip
+unzip -q /Users/hriyel/Documents/deepseek/aml-comp/dist/fastgpt-skill-aml-screen-v1.2.3.zip
 python3 skills/aml-screen/run.py --builtin
 ```
 

@@ -47,10 +47,10 @@ from typing import Any, Dict, List, Optional, Tuple
 
 SCRIPT_VERSION = "1.0.0"
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-SKILL_VERSION = "1.2.2"
+SKILL_VERSION = "1.2.3"
 SKILL_ZIP_NAME = "fastgpt-skill-aml-screen-v%s.zip" % SKILL_VERSION
 SKILL_ZIP = PROJECT_ROOT / "dist" / SKILL_ZIP_NAME
-# v1.2.2 起 dist/ 只保留当前交付版；历史版本移入 release/archive/。
+# v1.2.3 起 dist/ 只保留当前交付版；历史版本移入 release/archive/。
 EXPECTED_ZIPS = [SKILL_ZIP_NAME]
 EXPECTED_PACKAGE_FILES = 21
 # 台账列口径（v1.2 起改为语义断言）：列数不低于下限，且必须含关键列。
@@ -59,7 +59,7 @@ LEDGER_MIN_COLUMNS = 20
 LEDGER_REQUIRED_COLUMNS = (
     "台账编号", "筛查批次", "账户号", "客户号", "风险等级", "风险分",
     "疑点类型", "命中规则", "账户流水总额（转入+转出）", "转入金额",
-    "转出金额", "证据涉及金额（含跨账户）", "疑似正常经营", "处置状态",
+    "转出金额", "本户证据收付额", "整链涉及额", "疑似正常经营", "处置状态",
 )
 # manifest 口径（v1.2 起改为语义断言）：14 个基础键必须齐全，
 # 额外只允许 3 个已登记增强键；出现未登记的新键即判失败。
@@ -877,7 +877,7 @@ def g6_manifest_doc(ctx: Context) -> Outcome:
     path = ctx.root / "dist" / "提交物清单.md"
     if not path.is_file():
         return Outcome(False, "dist/提交物清单.md 不存在",
-                       "出现 v1.2.2.zip 且不出现 v1.0.0.zip", "dist/提交物清单.md")
+                       "出现 v1.2.3.zip 且不出现 v1.0.0.zip", "dist/提交物清单.md")
     text = path.read_text(encoding="utf-8")
     new_zip = "v%s.zip" % SKILL_VERSION
     has_new = new_zip in text
@@ -923,7 +923,7 @@ def g6_readme_version(ctx: Context) -> Outcome:
 def _baseline_drift(ctx: Context) -> List[str]:
     """EXPECTED.md §5 的账户指标/场景召回必须与 eval/results 产物逐项相等。
 
-    这是 v1.2.2 独立复评命中 V4 的直接触发点：基准表自称"唯一权威数字表"，
+    这是 v1.2.3 独立复评命中 V4 的直接触发点：基准表自称"唯一权威数字表"，
     却停在旧版本数值上，任何拿它核对的人都会对不上。故在此做交叉校验。
     """
     import json
@@ -1043,14 +1043,14 @@ GROUP_SPECS: List[Dict[str, Any]] = [
             ("G1-1", "Python 主版本 ≥ 3.8", g1_python_version),
             ("G1-2", "import aml_lib 成功", g1_import_aml_lib),
             ("G1-3", "aml_lib 仅使用标准库（AST 扫描 import）", g1_stdlib_only),
-            ("G1-4", "dist/ 恰好存在 v1.2.2 一个 zip（历史版本已归档）", g1_dist_zips),
+            ("G1-4", "dist/ 恰好存在 v1.2.3 一个 zip（历史版本已归档）", g1_dist_zips),
         ],
     },
     {
         "id": "G2",
         "name": "技能包完整性",
         "checks": [
-            ("G2-1", "v1.2.2 解压后文件数 == 21", g2_file_count),
+            ("G2-1", "v1.2.3 解压后文件数 == 21", g2_file_count),
             ("G2-2", "入口与文档四件套齐备", g2_entry_files),
             ("G2-3", "aml_lib/baseline.py 与 ledger.py 存在", g2_core_libs),
             ("G2-4", "data/demo.csv 存在且非空", g2_demo_data),
@@ -1103,11 +1103,11 @@ GROUP_SPECS: List[Dict[str, Any]] = [
         "id": "G6",
         "name": "文档与产物一致性",
         "checks": [
-            ("G6-1", "提交物清单主推 v1.2.2.zip 且不含 v1.0.0.zip", g6_manifest_doc),
+            ("G6-1", "提交物清单主推 v1.2.3.zip 且不含 v1.0.0.zip", g6_manifest_doc),
             ("G6-2", "README.md 版本标识与交付包一致", g6_readme_version),
             ("G6-3", "docs/ 与 dist/ 无过时统计数字", g6_no_stale_numbers),
             ("G6-4", "参赛方案含「对照赛题加分项」", g6_plan_bonus_section),
-            ("G6-5", "答辩演示脚本-v2 含 v1.2.2", g6_defense_script),
+            ("G6-5", "答辩演示脚本-v2 含 v1.2.3", g6_defense_script),
             ("G6-6", "docs/ 存在本机FastGPT部署实况.md", g6_deploy_note),
         ],
     },
@@ -1258,11 +1258,11 @@ def build_payload(groups: List[Dict[str, Any]], report: List[Dict[str, Any]],
 DEVIATION_META = {
     "D-01": {
         "severity": "warn",
-        "title": "README.md 未同步到当前交付版 v1.2.2",
+        "title": "README.md 未同步到当前交付版 v1.2.3",
         "detail": "README.md 的交付物一览仍写着 fastgpt-skill-aml-screen-v1.0.0.zip，"
-                  "而 dist/ 已产出 v1.2.2。属文档同步缺陷，不影响引擎行为；"
+                  "而 dist/ 已产出 v1.2.3。属文档同步缺陷，不影响引擎行为；"
                   "但对外展示会误导评审（评委按 README 导入旧包，将看不到「疑似正常经营」标注）。",
-        "fix": "把 README.md 交付物表格里的 zip 名改成 v1.2.2，并说明 v1.0.0/v1.1.0/v1.1.1 仅作历史留档。",
+        "fix": "把 README.md 交付物表格里的 zip 名改成 v1.2.3，并说明 v1.0.0/v1.1.0/v1.1.1 仅作历史留档。",
     },
     "D-02": {
         "severity": "note",

@@ -8,7 +8,7 @@
 
 | 交付物 | 路径 | 用途 |
 |---|---|---|
-| FastGPT 技能包 | `dist/fastgpt-skill-aml-screen-v1.2.2.zip` | 工作台 → 技能 → 导入 ZIP，主路径 |
+| FastGPT 技能包 | `dist/fastgpt-skill-aml-screen-v1.2.3.zip` | 工作台 → 技能 → 导入 ZIP，主路径 |
 | 技能源码 | `fastgpt/aml-skill/` | `skills/aml-screen`、`skills/aml-explain`、`entrypoint.sh` |
 | 核心引擎 | `aml_lib/` | 校验、特征、规则、图分析、融合、报告，纯标准库 |
 | HTTP 服务 | `service/app.py` | `uvicorn service.app:app --port 8077`，次路径 |

@@ -65,12 +65,12 @@
 | 内联 CSV 的 `data_file` | `<inline-csv>` | `screen(data=<CSV 文本>)` → `manifest.data_file` | [精确] |
 | 内联 CSV 的 manifest 序列化大小 | 约 1,184 字节 | `len(json.dumps(manifest).encode())` | [区间] < 5,000 字节 |
 
-## 4. 技能包（dist/fastgpt-skill-aml-screen-v1.2.2.zip）
+## 4. 技能包（dist/fastgpt-skill-aml-screen-v1.2.3.zip）
 
 | 键 | 期望值 | 出处命令 | 允许偏差 |
 |---|---|---|---|
-| 文件数 | 21 | `unzip -l dist/fastgpt-skill-aml-screen-v1.2.2.zip` | [精确] |
-| 包体积 | 279,724 字节 | `ls -l dist/*.zip` | [区间] 允许随源码微调变化 |
+| 文件数 | 21 | `unzip -l dist/fastgpt-skill-aml-screen-v1.2.3.zip` | [精确] |
+| 包体积 | 279,882 字节 | `ls -l dist/*.zip` | [区间] 允许随源码微调变化 |
 | 入口 | `skills/aml-screen/run.py`、`skills/aml-explain/SKILL.md`、`entrypoint.sh` | `unzip -l` | [精确] 存在性 |
 | 核心库 | `aml_lib/baseline.py`、`aml_lib/ledger.py` | 同上 | [精确] 存在性 |
 | 演示数据 | `data/demo.csv`（1,028,145 字节） | 同上 | [精确] 存在性 |

@@ -67,7 +67,7 @@ FastGPT 后台 → **子服务 → Agent Sandbox**：
 
 ## 五、导入并验收技能包（4 步）
 
-1. `http://localhost:3000` → 工作台 → **技能** → 新建/导入 → 选 `~/Documents/deepseek/aml-comp/dist/fastgpt-skill-aml-screen-v1.2.2.zip`（历史版本包已移入 `release/archive/`，`dist/` 只放当前版本）
+1. `http://localhost:3000` → 工作台 → **技能** → 新建/导入 → 选 `~/Documents/deepseek/aml-comp/dist/fastgpt-skill-aml-screen-v1.2.3.zip`（历史版本包已移入 `release/archive/`，`dist/` 只放当前版本）
 2. 发布该版本（版本不可变，发布后才进入应用可选列表）
 3. 新建「对话 Agent」→ 关联 `aml-screen` 技能 → 问：**「用内置演示数据跑一次反洗钱筛查」**
 4. 验收标准（与本地一致）：

@@ -54,7 +54,7 @@ stdout 为 Markdown 摘要：数据规模、风险账户计数、规则命中统
 
 - `out/latest.md`：完整证据链报告（数据概况、筛查参数、风险分布、逐账户证据链、资金路径、核查建议、指标口径说明、正常经营识别与合规台账附录）；
 - `out/latest.json`：机器可读结果（summary、alerts、evidence、transactions、params、warnings）；
-- `out/aml_ledger_<批次>.csv`：20 列合规风控台账，Excel 可直接打开（默认生成，`--no-ledger` 关闭）；
+- `out/aml_ledger_<批次>.csv`：21 列合规风控台账，Excel 可直接打开（默认生成，`--no-ledger` 关闭）；
 - `out/aml_manifest_<批次>.json`：审计清单（运行 ID、输入数据 SHA-256、参数全量快照、引擎版本、报告 SHA-256）。
 
 ## 五、结果解读

@@ -115,7 +115,7 @@ docker compose logs --tail=120 fastgpt-app
    - WebSocket 地址 `ws://localhost:3006`（页面走 https 时必须 `wss://`，本地 http 用 `ws://`）
    - 文件预览地址 `http://localhost:3006`
    - 共享密钥**≥32 字符**，且必须与 `docker-compose.yml` 里 `fastgpt-agent-sandbox-proxy` 的 `AGENT_SANDBOX_PROXY_SECRET` 一致
-2. **技能页 → 导入**，选 `dist/fastgpt-skill-aml-screen-v1.2.2.zip`（历史版本包已移入 `release/archive/`，`dist/` 只放当前版本）
+2. **技能页 → 导入**，选 `dist/fastgpt-skill-aml-screen-v1.2.3.zip`（历史版本包已移入 `release/archive/`，`dist/` 只放当前版本）
 3. 打开 Web IDE，跑一次内置演示：
 
    ```bash
@@ -148,5 +148,5 @@ docker compose logs --tail=120 fastgpt-app
 - 本机这套只是**增加一条演示路径**，不代表要放弃 Sealos 那台。策略：
   - 本机（带沙箱）→ 演示「技能包导入 + 自然语言调用」的正规形态；
   - Sealos（无沙箱）→ 演示「HTTP 工具」或直接打开离线页；
-  - 无论哪条，`dist/fastgpt-skill-aml-screen-v1.2.2.zip` 与证据链报告都是同一份产物。
+  - 无论哪条，`dist/fastgpt-skill-aml-screen-v1.2.3.zip` 与证据链报告都是同一份产物。
 - 上台前把本机这套 `docker compose down` 之前先录一遍视频，避免现场网络/磁盘出问题。

@@ -16,7 +16,7 @@
 
 ```bash
 python3 scripts/build_skill.py
-# 产出 dist/fastgpt-skill-aml-screen-v1.2.2.zip（21 个文件 / 273 KB；历史版本包已移入 release/archive/，dist/ 只放当前版本）
+# 产出 dist/fastgpt-skill-aml-screen-v1.2.3.zip（21 个文件 / 273 KB；历史版本包已移入 release/archive/，dist/ 只放当前版本）
 ```
 
 脚本会把 `aml_lib/` 与 `data/demo.csv`（8,000 笔，12 类场景全覆盖）复制进包，**答案表不进包**（标签隔离）。ZIP 根层结构：`skills/aml-screen/{SKILL.md,run.py}`、`skills/aml-explain/{SKILL.md,explain.py}`、`aml_lib/`、`data/demo.csv`、`entrypoint.sh`、`requirements.txt`。

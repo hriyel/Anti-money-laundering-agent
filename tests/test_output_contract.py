@@ -42,10 +42,11 @@ def _txn(idx: int, txn_id: str, acct: str, direction: str, amount: float,
 class TestLedgerAmountColumns(unittest.TestCase):
     """W-09：涉及金额改名分列，网络层按唯一 txn_id 去重。"""
 
-    AMOUNT_COLS = ("账户流水总额（转入+转出）", "转入金额", "转出金额", "证据涉及金额（含跨账户）")
+    AMOUNT_COLS = ("账户流水总额（转入+转出）", "转入金额", "转出金额",
+                  "本户证据收付额", "整链涉及额")
 
     def test_ledger_has_20_columns_with_amount_split(self):
-        self.assertEqual(len(LEDGER_COLUMNS), 20)
+        self.assertEqual(len(LEDGER_COLUMNS), 21)
         for col in self.AMOUNT_COLS:
             self.assertIn(col, LEDGER_COLUMNS)
         self.assertNotIn("涉及金额", LEDGER_COLUMNS)
@@ -70,11 +71,11 @@ class TestLedgerAmountColumns(unittest.TestCase):
         row_evidence_sum = 0.0
         for row in result.ledger_rows:
             alert = by_account[row["账户号"]]
-            # WP09 起：「证据涉及金额」按完整 txn_ids 回查原始流水，不再是截断的展示样本
+            # WP09 起按完整 txn_ids 回查原始流水；P0-A 起拆为「整链涉及额」（含跨账户）与「本户证据收付额」
             ev_txns, _missing, _fb, _cap = resolve_evidence_txns(
                 alert.evidences, build_txn_index(result.dataset.accounts))
             expected = sum_unique_txn_amount(ev_txns)
-            self.assertAlmostEqual(float(row["证据涉及金额（含跨账户）"]), expected, places=2)
+            self.assertAlmostEqual(float(row["整链涉及额"]), expected, places=2)
             row_evidence_sum += expected
         # 网络层按唯一 txn_id 去重，因此网络总额不得超过各行证据金额的朴素相加
         self.assertLessEqual(

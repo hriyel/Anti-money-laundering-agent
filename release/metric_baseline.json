@@ -162,8 +162,8 @@
     "score_hint_note": "SCORE_HINT 只是断言入场券，不等于总分 100 或评级优秀。"
   },
   "artifact": {
-    "zip": "dist/fastgpt-skill-aml-screen-v1.2.2.zip",
-    "bytes": 279724,
+    "zip": "dist/fastgpt-skill-aml-screen-v1.2.3.zip",
+    "bytes": 279882,
     "sha256": "d9d7304de616eb52ea6dd767af995d88270de24f875b97dc8970728247f62af4",
     "files": 21
   },
