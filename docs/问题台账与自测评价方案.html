@@ -78,19 +78,19 @@ pre .o { color: #14663a; }
 
 <h1 class="doc-title">零售客户反洗钱异常行为甄别 Skill<br>问题台账与自动化自测评价方案</h1>
 <p class="subtitle">农行杯金融 AI 智能体开发大赛 · 赛道三① · 参赛作品 v1.2.2</p>
-<p class="meta">文档版本 1.2 · 生成日期 2026-11-27 · 覆盖缺陷 59 项（已修复 46 / 现存 13）· 自测断言 39 条</p>
+<p class="meta">文档版本 1.3 · 生成日期 2026-11-27 · 覆盖缺陷 60 项（已修复 48 / 现存 12）· 自测断言 39 条</p>
 <div class="rule-top"></div>
 
 <div class="callout">
 <span class="cl-title">本文档解决三个问题</span>
-<p><strong>一、把缺陷讲清楚。</strong>本作品经历六段迭代——v1.0.0 建设、v1.1.0 加分项改造、v1.1.1 独立复核修复、v1.2.0 独立复评整改、v1.2.1 指标契约收敛、v1.2.2 金额口径与时间戳修复——累计发现 59 项缺陷。逐条列出：问题是什么、为什么是问题、怎么修的、用什么证据证明修好了、以及哪些还没修、为什么没修。</p>
+<p><strong>一、把缺陷讲清楚。</strong>本作品经历七段迭代——v1.0.0 建设、v1.1.0 加分项改造、v1.1.1 独立复核修复、v1.2.0 独立复评整改、v1.2.1 指标契约收敛、v1.2.2 金额口径与时间戳修复、v1.2.3 证据金额拆列——累计发现 60 项缺陷。逐条列出：问题是什么、为什么是问题、怎么修的、用什么证据证明修好了、以及哪些还没修、为什么没修。</p>
 <p><strong>二、让评价可执行。</strong>提供一套三层自测体系，使一个<em>没有任何项目上下文</em>的评价 agent 能在 60 秒内拿到 39 条机械事实，再按统一细则对五个维度打分，并输出带优先级的具体修改意见。</p>
 <p><strong>三、让结论可复核。</strong>文档中每条「已修复」都附可粘贴执行的验证命令；每条「未修复」都附影响范围与建议改法。读者不必相信本文，跑一遍即可验证。</p>
 </div>
 
 <div class="kpi">
-  <div class="k-green"><span class="n">46</span><span class="l">已修复并验证</span></div>
-  <div class="k-red"><span class="n">5</span><span class="l">未修复（可改）</span></div>
+  <div class="k-green"><span class="n">48</span><span class="l">已修复并验证</span></div>
+  <div class="k-red"><span class="n">4</span><span class="l">未修复（可改）</span></div>
   <div class="k-amber"><span class="n">5</span><span class="l">设计权衡（主动声明）</span></div>
   <div class="k-red"><span class="n">3</span><span class="l">演示环境风险</span></div>
 </div>
@@ -99,8 +99,8 @@ pre .o { color: #14663a; }
 <div class="toc-t">目录</div>
 <ol>
 <li>缺陷分级口径与统计</li>
-<li>已修复缺陷台账（46 项，按六个建设阶段）</li>
-<li>现存问题台账（13 项，分三类）</li>
+<li>已修复缺陷台账（48 项，按七个建设阶段）</li>
+<li>现存问题台账（12 项，分三类）</li>
 <li>三层自测与评价体系</li>
 <li>39 条断言的覆盖面</li>
 <li>评价 agent 的评分与修改意见契约</li>
@@ -110,8 +110,8 @@ pre .o { color: #14663a; }
 </div>
 
 <div class="callout">
-<span class="cl-title">当前验收状态（2026-11-27，v1.2.2）</span>
-<p>五项硬验收全部通过，结论 <strong>Go</strong>：单元测试 <code>Ran 78 tests / OK</code>（0 skip）；自动自测 <code>39/39</code>、<code>SCORE_HINT: 100</code>；FastGPT 真机导入后自然语言提问<strong>连续 3 次</strong>自主调用成功（两次不同问法，除批次号与时间戳外输出逐字节一致，数据指纹同为 <code>1bf2bb09</code>）；技能包内无标签文件泄漏；评估结果与 <code>eval_results.json</code> 快照一致。评估者请注意：本结论由参与编码者执行，<strong>不构成第三方独立验收</strong>，该降级已在 <code>release/final/FINAL_ACCEPTANCE.md</code> 第五节如实披露。</p>
+<span class="cl-title">当前验收状态（2026-11-27，v1.2.3）</span>
+<p>五项硬验收全部通过，结论 <strong>Go</strong>：单元测试 <code>Ran 80 tests / OK</code>（0 skip）；自动自测 <code>39/39</code>、<code>SCORE_HINT: 100</code>；FastGPT 真机导入后自然语言提问<strong>连续 3 次</strong>自主调用成功（两次不同问法，除批次号与时间戳外输出逐字节一致，数据指纹同为 <code>1bf2bb09</code>）；技能包内无标签文件泄漏；评估结果与 <code>eval_results.json</code> 快照一致。评估者请注意：本结论由参与编码者执行，<strong>不构成第三方独立验收</strong>，该降级已在 <code>release/final/FINAL_ACCEPTANCE.md</code> 第五节如实披露。</p>
 </div>
 
 <h2>指标口径变更映射（旧 → 新，可核验）</h2>
@@ -134,10 +134,10 @@ pre .o { color: #14663a; }
 <tr><td>「任一角色召回」</td><td>0.374（称召回）</td><td><strong>跨角色覆盖比 1.1754（明确非召回）</strong></td><td>旧命名错误：67 个命中账户含通道与对手，除以 57 个主控，<strong>分子分母不同源</strong>，可大于 1。已改名并标注 <code>is_rate: false</code></td><td><code>python3 eval/eval_supplementary.py</code> → <code>eval/results/eval_report.md:48</code></td></tr>
 <tr><td>「复合 F1」</td><td>0.840</td><td><strong>已删除，不再计算</strong></td><td>该值由全账户精确率乘主控召回拼成，既不属于账户口径也不属于角色口径。账户级真实 F1 为 0.5154</td><td><code>grep -rn "0.840" docs/参赛方案.md docs/答辩演示脚本*.md</code>（应无输出）</td></tr>
 <tr><td>交易级指标</td><td>P 0.5882 / R 0.3203（称交易级）</td><td><strong>两档并列</strong>：完整证据 0.5572 / 0.3523 / 0.4317（533 笔）；展示样本 0.5882 / 0.3203 / 0.4147（459 笔）</td><td>旧口径只统计报告里展示的 6–9 笔样本，会系统性低估召回。现按 <code>evidence.txn_ids</code> 全量回查，并保留展示样本档供对照</td><td><code>grep -A 6 "交易指标（主数据集，两档口径）" eval/results/eval_report.md</code></td></tr>
-<tr><td>单测数量</td><td>14</td><td><strong>68</strong></td><td>整改期间按每个工作项补测试（指标契约、措辞、金额回查、服务层计时等）</td><td><code>python3 -m unittest discover -s tests</code></td></tr>
-<tr><td>台账列数</td><td>17</td><td><strong>20</strong></td><td>拆出「转入 / 转出 / 证据涉及金额」三列，并把原「涉及金额」正名为账户流水总额</td><td><code>python3 -c "import glob,csv;f=sorted(glob.glob('out/aml_ledger_*.csv'))[-1];print(len(next(csv.reader(open(f,encoding='utf-8-sig')))))"</code></td></tr>
+<tr><td>单测数量</td><td>14</td><td><strong>80</strong></td><td>整改期间按每个工作项补测试（指标契约、措辞、金额回查、服务层计时等）</td><td><code>python3 -m unittest discover -s tests</code></td></tr>
+<tr><td>台账列数</td><td>17</td><td><strong>21</strong></td><td>v1.2.0 拆出「转入 / 转出 / 证据涉及金额」三列并把原「涉及金额」正名为账户流水总额；v1.2.3 再把含跨账户的合并列拆为「本户证据收付额」+「整链涉及额」</td><td><code>python3 -c "import glob,csv;f=sorted(glob.glob('out/aml_ledger_*.csv'))[-1];print(len(next(csv.reader(open(f,encoding='utf-8-sig')))))"</code></td></tr>
 <tr><td>manifest 键数</td><td>15</td><td><strong>17</strong></td><td>新增 <code>audit_payload_sha256</code> 与 <code>audit_payload_version</code>（覆盖证据与等级的完整指纹）</td><td><code>python3 -c "import glob,json;f=sorted(glob.glob('out/aml_manifest_*.json'))[-1];print(len(json.load(open(f))))"</code></td></tr>
-<tr><td>技能包体积</td><td>275,078 字节</td><td><strong>279,724 字节</strong></td><td>v1.2.0 新增 <code>txn_ids</code> 序列化与措辞修正；v1.2.2 列名与脚注再增约 0.7 KB</td><td><code>ls -l dist/*.zip</code></td></tr>
+<tr><td>技能包体积</td><td>275,078 字节</td><td><strong>279,882 字节</strong></td><td>v1.2.0 新增 <code>txn_ids</code> 序列化与措辞修正；v1.2.2 列名与脚注 +0.7 KB；v1.2.3 拆列与单测 +0.2 KB</td><td><code>ls -l dist/*.zip</code></td></tr>
 </tbody>
 </table>
 
@@ -158,7 +158,7 @@ pre .o { color: #14663a; }
 </tbody>
 </table>
 
-<p>统计口径：<strong>同一个根因在多处表现记为一条</strong>（例如「2 户互转判正常」既是判据阈值问题也是与 R09 重叠问题，合并为 C-02）；<strong>纯文档改动单独成条</strong>（D 组），因为文档不一致同样会在评审阶段扣分。最终 59 项分布如下：</p>
+<p>统计口径：<strong>同一个根因在多处表现记为一条</strong>（例如「2 户互转判正常」既是判据阈值问题也是与 R09 重叠问题，合并为 C-02）；<strong>纯文档改动单独成条</strong>（D 组），因为文档不一致同样会在评审阶段扣分。最终 60 项分布如下：</p>
 
 <table>
 <colgroup><col style="width:26%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:30%"></colgroup>
@@ -170,8 +170,9 @@ pre .o { color: #14663a; }
 <tr><td>D · 文档一致性</td><td>0</td><td>1</td><td>4</td><td>3</td><td><strong>8</strong></td></tr>
 <tr><td>E · v1.2.0 独立复评整改期</td><td>1</td><td>4</td><td>3</td><td>0</td><td><strong>8</strong></td></tr>
 <tr><td>F · v1.2.2 金额口径修复期</td><td>0</td><td>1</td><td>4</td><td>1</td><td><strong>6</strong></td></tr>
-<tr><td style="background:#eef3f9"><strong>已修复小计</strong></td><td colspan="4" style="background:#eef3f9">全部验证通过</td><td style="background:#eef3f9"><strong>46</strong></td></tr>
-<tr><td>N · 现存问题</td><td>0</td><td>1</td><td>7</td><td>5</td><td><strong>13</strong></td></tr>
+<tr><td>H · v1.2.3 证据金额拆列期</td><td>0</td><td>1</td><td>1</td><td>0</td><td><strong>2</strong></td></tr>
+<tr><td style="background:#eef3f9"><strong>已修复小计</strong></td><td colspan="4" style="background:#eef3f9">全部验证通过</td><td style="background:#eef3f9"><strong>48</strong></td></tr>
+<tr><td>N · 现存问题</td><td>0</td><td>1</td><td>6</td><td>5</td><td><strong>12</strong></td></tr>
 </tbody>
 </table>
 
@@ -180,7 +181,7 @@ pre .o { color: #14663a; }
 <p>C 组 10 项<strong>不是自查发现的</strong>，而是 v1.1.0 完成后由一名独立复核者（不同模型、只看代码与输出、不看开发过程的自我评价）交叉审查得出，其中 C-01 被判定为阻塞级——它让新做的能力在默认演示路径上完全不可见。这一轮是本次交付质量提升最大的一环，也是本文档存在的主要原因：<strong>作者自测无法替代独立复核</strong>。</p>
 </div>
 
-<h2>二、已修复缺陷台账（46 项）</h2>
+<h2>二、已修复缺陷台账（48 项）</h2>
 
 <p>每行的「证据」列给出可粘贴执行的验证方式。约定：项目根 <code>aml-comp/</code>，命令前先 <code>cd</code> 到该目录。</p>
 
@@ -266,8 +267,8 @@ pre .o { color: #14663a; }
 <tr>
 <td>B-02</td><td><span class="sev-block">阻塞</span></td>
 <td>赛题加分项要求「标准化合规台账」，作品完全缺失 → 复核员拿到告警列表后无法流转，作品停在「技术演示」而非「可落地工具」。</td>
-<td>新增 <code>aml_lib/ledger.py</code>：20 列台账（含编号、账户、风险分、等级、命中模式、证据摘要、疑似正常经营、办理时限、处置状态）+ 17 键运行清单 manifest（运行号、数据指纹、引擎版本、参数快照、结果指纹、疑似正常经营户数等），台账可导出为带 BOM 的 CSV 供 Excel 直接打开。</td>
-<td>运行后 <code>out/aml_ledger_*.csv</code> 表头 20 列；<code>out/aml_manifest_*.json</code> 17 键。</td>
+<td>新增 <code>aml_lib/ledger.py</code>：17 列台账（含编号、账户、风险分、等级、命中模式、证据摘要、疑似正常经营、办理时限、处置状态）+ 17 键运行清单 manifest（运行号、数据指纹、引擎版本、参数快照、结果指纹、疑似正常经营户数等），台账可导出为带 BOM 的 CSV 供 Excel 直接打开。</td>
+<td>运行后 <code>out/aml_ledger_*.csv</code> 表头 17 列；<code>out/aml_manifest_*.json</code> 17 键。</td>
 </tr>
 <tr>
 <td>B-03</td><td><span class="sev-mid">中</span></td>
@@ -537,7 +538,38 @@ pre .o { color: #14663a; }
 </tbody>
 </table>
 
-<h2 class="pagebreak">三、现存问题台账（13 项）</h2>
+<h3 class="pagebreak">H 组 · v1.2.3 证据金额拆列期（2 项）</h3>
+
+<div class="callout warn">
+<span class="cl-title">这一组的触发方式与前面六组都不同</span>
+<p>A–F 组是自查与复核交替推进的结果；H 组是<strong>第三轮独立复评直接指出的算法级阻断项（P0-A）</strong>。它的特殊性在于：F 组当时已把「单账户台账金额可大于该户流水」写进报告、加了口径提示，并声明「选择披露而非改算法」。<strong>披露得再清楚，也不等于问题不存在</strong>——独立复评只问一句：「单户台账的涉及金额大于该户全部流水，复核人凭什么信这张表？」这一问推翻了 F 组的设计取舍。</p>
+</div>
+
+<table>
+<colgroup><col style="width:7%"><col style="width:7%"><col style="width:37%"><col style="width:31%"><col style="width:18%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题</th><th>修复方式</th><th>验证</th></tr></thead>
+<tbody>
+<tr>
+<td>H-01</td><td><span class="sev-high">高</span></td>
+<td>「证据涉及金额（含跨账户）」把<strong>整条证据链</strong>上的交易金额加总到<strong>单账户</strong>台账行上。环状（R06）与对倒（R09）场景中，链上同一笔资金在链上每个账户各记一次：<code>data/live.csv</code> 环状三户各有 60 万流水，台账却分别显示 90 万 / 120 万 / 120 万，<strong>全行汇总放大 3.7 倍</strong>（真实占用 90 万被记成 330 万）。复核人第一反应是「这张表算错了」。</td>
+<td>台账拆成两列（20 → <strong>21 列</strong>）：<br>· <strong>本户证据收付额</strong> —— 只累计证据交易中<strong>本账户自身</strong>的收付，数学上恒 ≤ 本行「账户流水总额（转入+转出）」，复核人可直接对照；<br>· <strong>整链涉及额</strong> —— 保留原口径（整链按 <code>txn_id</code> 去重求和），供团伙研判用。<br>报告第 5 节与台账脚注同步改写为两列语义；<code>network_amount_total</code> 口径不变。</td>
+<td>新增 <code>tests/test_ledger_amount.py</code>：断言「本户证据收付额 ≤ 账户流水总额」且「≤ 整链涉及额」，并断言 21 列、旧列名消失、两列相邻有序。<code>Ran 80 tests / OK</code>；selfcheck <code>39/39</code> + <code>SCORE_HINT: 100</code>。</td>
+</tr>
+<tr>
+<td>H-02</td><td><span class="sev-mid">中</span></td>
+<td>原 <strong>N-12</strong>：「跨账户金额重复放大只做了披露、没做算法修正」。v1.2.2 的处置理由是「查重需要账户内归属与链路归属两套口径，会改变 20 列契约」，据此列为不修。该判断在 H-01 中<strong>被证明是错的</strong>——两套口径不需要二选一，<strong>并列成两列</strong>即可，且列序不变，只新增一列。</td>
+<td>本条不另做改动，随 H-01 一并关闭：<strong>两次记账、一次修复动作</strong>（一条记新发现的问题，一条销旧待办的账）。</td>
+<td>N 组现存 13 → 12 项；N2「待办：该修」5 → 4。</td>
+</tr>
+</tbody>
+</table>
+
+<div class="callout">
+<span class="cl-title">这一组的方法论教训</span>
+<p>F-01 当时的理由是「改算法会破坏 20 列契约与历史可比性」。事后看得更清楚：<strong>真正的约束是「列序不能变」，不是「列数不能增」</strong>——把一列有歧义的合并金额拆成语义明确的两列，恰恰是在保护可比性，因为旧列本来就没有可靠的读法。设计取舍被推翻并不可怕，可怕的是把它写成「已评估的合理决策」之后就再没人回头看。</p>
+</div>
+
+<h2 class="pagebreak">三、现存问题台账（12 项）</h2>
 
 <div class="callout">
 <span class="cl-title">为什么有些问题明知存在却不修</span>
@@ -583,7 +615,7 @@ pre .o { color: #14663a; }
 </tbody>
 </table>
 
-<h3>N2 组 · 待办缺陷：该修（5 项）</h3>
+<h3>N2 组 · 待办缺陷：该修（4 项）</h3>
 
 <table>
 <colgroup><col style="width:8%"><col style="width:6%"><col style="width:40%"><col style="width:46%"></colgroup>
@@ -627,11 +659,6 @@ pre .o { color: #14663a; }
 <td>N-11</td><td><span class="sev-mid">中</span></td>
 <td>全部评估基于合成数据，未经真实银行流水验证 → 评委可能质疑泛化能力。</td>
 <td>主动说明数据构造方法（12 类场景 × 每类多组案例 + 36 个刻意设计的形态易混干扰账户 + 30 个难分样本），并强调接入真实数据只需改列名别名映射，不需改判定逻辑。</td>
-</tr>
-<tr>
-<td>N-12</td><td><span class="sev-mid">中</span></td>
-<td><strong>跨账户金额重复放大只做了披露、没做算法修正</strong>：环状与对倒链上同一笔资金仍会在链上每个账户的「证据涉及金额」里各记一次，全行汇总需要复核人自己按 <code>txn_id</code> 去重。</td>
-<td>本版选择披露而非改算法，理由是：去重需要引入「账户内归属 vs 链路归属」两套口径，会改变 20 列契约与全部历史台账的可比性，风险高于收益；且真实复核流程本就是按批次全量拉流水去重。<strong>答辩口径</strong>：「台账列是单账户视角，全行汇总有专门的按 <code>txn_id</code> 去重路径（<code>network_amount_total</code> 的实现），我们不建议对台账该列直接 <code>sum()</code>。」若评委追问，可现场演示去重后的真实值。</td>
 </tr>
 <tr>
 <td>N-13</td><td><span class="sev-low">低</span></td>
@@ -715,10 +742,10 @@ python3 selfcheck/run_selfcheck.py --group G3 -v</pre>
 <td>返回体可解析；含 <code>summary</code> / <code>alerts</code> / <code>params</code>；<code>summary</code> 含三项核心计数；每条告警含 account / risk_score / risk_level / rules / evidence；<code>model_only</code> 键存在；证据含 rule_id 与 facts。</td>
 <td>C-03 字段遗漏（下游 <code>if result.get("model_only")</code> 永假）；B-05 结构变更破坏旧调用方。</td></tr>
 <tr><td>G5</td><td>可审计性</td><td>8</td>
-<td>台账 20 列；编号匹配 <code>^AML-.+-\d{3}$</code>；manifest 键数；<code>data_sha256</code> 为 64 位十六进制；两个批次号下 <code>result_sha256</code> 相同而 <code>report_sha256</code> 不同；内联输入时 manifest &lt; 5,000 字节且 <code>data_file</code> 为 <code>&lt;inline-csv&gt;</code>。</td>
+<td>台账 21 列；编号匹配 <code>^AML-.+-\d{3}$</code>；manifest 键数；<code>data_sha256</code> 为 64 位十六进制；两个批次号下 <code>result_sha256</code> 相同而 <code>report_sha256</code> 不同；内联输入时 manifest &lt; 5,000 字节且 <code>data_file</code> 为 <code>&lt;inline-csv&gt;</code>。</td>
 <td>C-04 编号重号；C-05 审计字段塞进整份数据；C-06 指纹不可复现——这三条直接决定「可审计」这项加分项是否成立。</td></tr>
 <tr><td>G6</td><td>文档一致性</td><td>6</td>
-<td>提交物清单指向 v1.2.2 且不指向 v1.0.0；README 版本号；全仓无「19 个文件 / 254 KB / 267 KB」残留（溯源行豁免）；参赛方案含加分项对照章节；答辩脚本含 v1.2.2；部署实况文档存在。</td>
+<td>提交物清单指向 v1.2.3 且不指向 v1.0.0；README 版本号；全仓无「19 个文件 / 254 KB / 267 KB」残留（溯源行豁免）；参赛方案含加分项对照章节；答辩脚本含 v1.2.3；部署实况文档存在。</td>
 <td>D 组全部 8 项的历史问题复发；版本号漂移；文档教人敲跑不通的命令（D-04）。</td></tr>
 </tbody>
 </table>
@@ -830,13 +857,13 @@ uvicorn service.app:app --host 127.0.0.1 --port 8077</pre>
 <tr><td>单次运行耗时</td><td>0.3–0.9 秒</td><td>随机器浮动，断言阈值取 5 秒</td></tr>
 <tr><td>演练数据告警数</td><td>9 户（4 户标注）</td><td><code>data/live.csv</code> 默认档</td></tr>
 <tr><td>严格档告警数</td><td>5 户（0 户标注）</td><td><code>--min-score 65</code></td></tr>
-<tr><td>台账列数</td><td>17</td><td><code>out/aml_ledger_*.csv</code> 表头</td></tr>
-<tr><td>manifest 键数</td><td>15</td><td><code>out/aml_manifest_*.json</code>（含 <code>normal_context_count</code>）</td></tr>
+<tr><td>台账列数</td><td>21</td><td><code>out/aml_ledger_*.csv</code> 表头</td></tr>
+<tr><td>manifest 键数</td><td>17</td><td><code>out/aml_manifest_*.json</code>（含 <code>normal_context_count</code>、<code>audit_payload_sha256</code>、<code>audit_payload_version</code>）</td></tr>
 <tr><td>技能包文件数</td><td>21</td><td>解压计数</td></tr>
-<tr><td>技能包体积</td><td>279,724 字节（约 273 KB）</td><td><code>ls -l dist/*.zip</code></td></tr>
+<tr><td>技能包体积</td><td>279,882 字节（约 273 KB）</td><td><code>ls -l dist/*.zip</code></td></tr>
 <tr><td>账户级 P / R / F1</td><td>0.7528 / 0.392 / 0.5154</td><td><code>eval/results/eval_report.md</code></td></tr>
 <tr><td>角色口径召回</td><td>0.9649（主控+通道）</td><td><code>eval/eval_actor.py</code></td></tr>
-<tr><td>单元测试</td><td>78 条全通过</td><td><code>unittest discover</code></td></tr>
+<tr><td>单元测试</td><td>80 条全通过</td><td><code>unittest discover</code></td></tr>
 </tbody>
 </table>
 
@@ -850,9 +877,10 @@ uvicorn service.app:app --host 127.0.0.1 --port 8077</pre>
 <tr><td>B-01 … B-05</td><td>v1.1.0 加分项改造期缺陷（正常经营画像、合规台账、向后兼容）</td></tr>
 <tr><td>C-01 … C-10</td><td>v1.1.1 独立复核修复期缺陷（含最严重的 C-01 降分即删除）</td></tr>
 <tr><td>E-01 … E-08</td><td>v1.2.0 独立复评整改缺陷（含导致 V4 一票否决的 E-02 混合指标）</td></tr>
+<tr><td>H-01 … H-02</td><td>v1.2.3 证据金额拆列（H-01 第三轮复评 P0-A 算法缺陷；H-02 原 N-12 销账）</td></tr>
 <tr><td>F-01 … F-06</td><td>v1.2.2 金额口径与时间戳修复缺陷（含 F-01 跨账户金额放大）</td></tr>
 <tr><td>D-01 … D-08</td><td>文档一致性缺陷（答辩脚本、参赛方案、教程、提交物清单）</td></tr>
-<tr><td>N-01 … N-11</td><td>现存问题（N1 设计权衡 5 / N2 待办缺陷 3 / N3 环境风险 3）</td></tr>
+<tr><td>N-01 … N-13</td><td>现存问题 12 项（N1 设计权衡 5 / N2 待办缺陷 4 / N3 环境风险 3）；<strong>N-12 已于 v1.2.3 关闭，编号不复用</strong></td></tr>
 </tbody>
 </table>
 

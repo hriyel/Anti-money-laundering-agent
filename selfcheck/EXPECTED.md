@@ -96,7 +96,7 @@
 
 | 键 | 期望值 | 出处命令 | 允许偏差 |
 |---|---|---|---|
-| 单元测试 | 78 条全通过 | `python3 -m unittest discover -s tests` | [精确] `Ran 78 tests ... OK` |
+| 单元测试 | 80 条全通过 | `python3 -m unittest discover -s tests` | [精确] `Ran 80 tests ... OK` |
 | 自测 | 39/39 PASS，退出码 0，`SCORE_HINT: 100` | `python3 selfcheck/run_selfcheck.py` | [精确] 39 条 |
 | 自测耗时 | 约 1.9 秒 | 同上 | [区间] < 60 秒 |
 | 第三方依赖 | 0（`aml_lib/` 仅标准库） | `selfcheck` 的 G1-3 | [精确] |
