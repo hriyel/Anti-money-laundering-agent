@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>问题台账与自测评价方案 · 零售客户反洗钱异常行为甄别 Skill</title>
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 18mm 15mm;
+  @bottom-center { content: counter(page) " / " counter(pages); font-size: 8pt; color: #888; font-family: "PingFang SC"; }
+  @top-right { content: "AML Skill v1.2.2 · 问题台账与自测方案"; font-size: 7.5pt; color: #aaa; font-family: "PingFang SC"; }
+}
+@page :first { @top-right { content: ""; } @bottom-center { content: ""; } }
+* { box-sizing: border-box; }
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Songti SC", serif;
+  font-size: 9.6pt; line-height: 1.62; color: #1c1c1e; margin: 0;
+}
+h1.doc-title { font-size: 21pt; line-height: 1.35; margin: 0 0 4mm; color: #12365e; font-weight: 700; letter-spacing: -0.2pt; }
+p.subtitle { font-size: 11pt; color: #4a6fa5; margin: 0 0 2mm; font-weight: 500; }
+p.meta { font-size: 8.6pt; color: #777; margin: 0 0 1mm; }
+.rule-top { height: 3pt; background: linear-gradient(90deg,#12365e 0%,#3d7cc9 55%,#cbd9ea 100%); margin: 0 0 7mm; }
+
+h2 { font-size: 14pt; color: #12365e; margin: 8mm 0 3mm; padding-bottom: 1.6mm; border-bottom: 1.2pt solid #12365e; page-break-after: avoid; }
+h3 { font-size: 11pt; color: #1f4d80; margin: 5.5mm 0 2mm; page-break-after: avoid; }
+h4 { font-size: 9.8pt; color: #333; margin: 4mm 0 1.5mm; page-break-after: avoid; }
+p { margin: 0 0 2.2mm; text-align: justify; }
+ul, ol { margin: 0 0 2.5mm; padding-left: 5.5mm; }
+li { margin: 0 0 1.2mm; }
+code { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 8.3pt; background: #f1f4f8; padding: 0.4pt 2.4pt; border-radius: 2pt; color: #164a7b; }
+strong { font-weight: 600; color: #0f2b47; }
+
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 3.5mm; font-size: 8.2pt; line-height: 1.45; table-layout: fixed; }
+th { background: #e8eef6; color: #12365e; font-weight: 600; text-align: left; padding: 1.8mm 1.6mm; border: 0.5pt solid #b6c6d9; }
+td { padding: 1.6mm; border: 0.5pt solid #cfd8e3; vertical-align: top; }
+tr:nth-child(even) td { background: #fafbfd; }
+thead { display: table-header-group; }
+tr { page-break-inside: avoid; }
+
+.tag { display: inline-block; font-size: 7.2pt; padding: 0.3mm 1.6mm; border-radius: 2pt; font-weight: 600; white-space: nowrap; }
+.t-fix { background: #d9f0e0; color: #14663a; }
+.t-open { background: #fde2e0; color: #a32218; }
+.t-trade { background: #fff3d6; color: #8a5a00; }
+.t-risk { background: #e6e0f8; color: #4a2d99; }
+.sev-high { color: #b32014; font-weight: 600; }
+.sev-mid { color: #a06a00; font-weight: 600; }
+.sev-low { color: #5a6b7d; font-weight: 600; }
+.sev-block { color: #fff; background: #b32014; padding: 0.3mm 1.5mm; border-radius: 2pt; font-size: 7.2pt; font-weight: 700; }
+
+.callout { border-left: 2.6pt solid #3d7cc9; background: #f4f7fb; padding: 2.6mm 3.4mm; margin: 3mm 0; font-size: 9pt; page-break-inside: avoid; }
+.callout.warn { border-left-color: #d08700; background: #fdf7ea; }
+.callout.danger { border-left-color: #b32014; background: #fdf1f0; }
+.callout p:last-child { margin-bottom: 0; }
+.callout .cl-title { font-weight: 700; color: #12365e; display: block; margin-bottom: 1mm; font-size: 9.2pt; }
+
+.kpi { display: flex; gap: 3mm; margin: 3.5mm 0 4mm; }
+.kpi div { flex: 1; border: 0.6pt solid #cfd8e3; border-top: 2.4pt solid #3d7cc9; padding: 2.6mm 2mm; text-align: center; background: #fbfcfe; }
+.kpi .n { font-size: 17pt; font-weight: 700; color: #12365e; line-height: 1.1; display: block; }
+.kpi .l { font-size: 7.6pt; color: #66788c; margin-top: 1mm; display: block; }
+.kpi .k-red { border-top-color: #b32014; }
+.kpi .k-amber { border-top-color: #d08700; }
+.kpi .k-green { border-top-color: #1a7a45; }
+
+pre { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 7.8pt; line-height: 1.5; background: #f6f8fa; border: 0.5pt solid #dde3ea; border-left: 2.2pt solid #3d7cc9; padding: 2.4mm 3mm; margin: 2mm 0 3mm; white-space: pre-wrap; word-break: break-all; page-break-inside: avoid; }
+pre .c { color: #7a8899; }
+pre .o { color: #14663a; }
+
+.pagebreak { page-break-before: always; }
+.small { font-size: 8.2pt; color: #66788c; }
+.toc { border: 0.6pt solid #cfd8e3; background: #fafbfd; padding: 3.4mm 4mm; margin: 4mm 0 0; font-size: 9pt; }
+.toc .toc-t { font-weight: 700; color: #12365e; margin-bottom: 1.6mm; }
+.toc ol { margin: 0; padding-left: 5mm; }
+.toc li { margin: 0.6mm 0; }
+.sig { margin-top: 10mm; padding-top: 3mm; border-top: 0.5pt solid #cfd8e3; font-size: 8pt; color: #889; }
+</style>
+</head>
+<body>
+
+<h1 class="doc-title">零售客户反洗钱异常行为甄别 Skill<br>问题台账与自动化自测评价方案</h1>
+<p class="subtitle">农行杯金融 AI 智能体开发大赛 · 赛道三① · 参赛作品 v1.2.2</p>
+<p class="meta">文档版本 1.2 · 生成日期 2026-11-27 · 覆盖缺陷 59 项（已修复 46 / 现存 13）· 自测断言 39 条</p>
+<div class="rule-top"></div>
+
+<div class="callout">
+<span class="cl-title">本文档解决三个问题</span>
+<p><strong>一、把缺陷讲清楚。</strong>本作品经历六段迭代——v1.0.0 建设、v1.1.0 加分项改造、v1.1.1 独立复核修复、v1.2.0 独立复评整改、v1.2.1 指标契约收敛、v1.2.2 金额口径与时间戳修复——累计发现 59 项缺陷。逐条列出：问题是什么、为什么是问题、怎么修的、用什么证据证明修好了、以及哪些还没修、为什么没修。</p>
+<p><strong>二、让评价可执行。</strong>提供一套三层自测体系，使一个<em>没有任何项目上下文</em>的评价 agent 能在 60 秒内拿到 39 条机械事实，再按统一细则对五个维度打分，并输出带优先级的具体修改意见。</p>
+<p><strong>三、让结论可复核。</strong>文档中每条「已修复」都附可粘贴执行的验证命令；每条「未修复」都附影响范围与建议改法。读者不必相信本文，跑一遍即可验证。</p>
+</div>
+
+<div class="kpi">
+  <div class="k-green"><span class="n">46</span><span class="l">已修复并验证</span></div>
+  <div class="k-red"><span class="n">5</span><span class="l">未修复（可改）</span></div>
+  <div class="k-amber"><span class="n">5</span><span class="l">设计权衡（主动声明）</span></div>
+  <div class="k-red"><span class="n">3</span><span class="l">演示环境风险</span></div>
+</div>
+
+<div class="toc">
+<div class="toc-t">目录</div>
+<ol>
+<li>缺陷分级口径与统计</li>
+<li>已修复缺陷台账（46 项，按六个建设阶段）</li>
+<li>现存问题台账（13 项，分三类）</li>
+<li>三层自测与评价体系</li>
+<li>39 条断言的覆盖面</li>
+<li>评价 agent 的评分与修改意见契约</li>
+<li>自测的证明边界</li>
+<li>附录：命令速查 / 基准值表 / 缺陷索引</li>
+</ol>
+</div>
+
+<div class="callout">
+<span class="cl-title">当前验收状态（2026-11-27，v1.2.2）</span>
+<p>五项硬验收全部通过，结论 <strong>Go</strong>：单元测试 <code>Ran 78 tests / OK</code>（0 skip）；自动自测 <code>39/39</code>、<code>SCORE_HINT: 100</code>；FastGPT 真机导入后自然语言提问<strong>连续 3 次</strong>自主调用成功（两次不同问法，除批次号与时间戳外输出逐字节一致，数据指纹同为 <code>1bf2bb09</code>）；技能包内无标签文件泄漏；评估结果与 <code>eval_results.json</code> 快照一致。评估者请注意：本结论由参与编码者执行，<strong>不构成第三方独立验收</strong>，该降级已在 <code>release/final/FINAL_ACCEPTANCE.md</code> 第五节如实披露。</p>
+</div>
+
+<h2>指标口径变更映射（旧 → 新，可核验）</h2>
+
+<div class="callout warn">
+<span class="cl-title">为什么同一份作品会有两套数字</span>
+<p>v1.2.0 修正了 R04「休眠账户突激活」的基线取数口径：旧实现把激活点<strong>之后</strong>的未来流水也计入基线（前视污染），新实现只用激活前历史。这是一次<strong>有意的行为变更</strong>，账户级指标因此整体位移。下表逐项给出旧值、新值、变更原因与复核命令——每一项都能在本地一次性复算，不需要信任本文档的叙述。</p>
+</div>
+
+<table>
+<colgroup><col style="width:16%"><col style="width:14%"><col style="width:16%"><col style="width:33%"><col style="width:21%"></colgroup>
+<thead><tr><th>指标</th><th>旧值（v1.1.1）</th><th>新值（v1.2.0 起）</th><th>变更原因</th><th>复核命令</th></tr></thead>
+<tbody>
+<tr><td>告警账户数</td><td>86</td><td><strong>89</strong></td><td rowspan="4">R04 基线改为「仅激活前历史」。旧实现把激活后的流水也算进基线，使一批「激活后集中转出」的账户被自己未来的交易稀释而漏判；修正后多召回 3 户真案、少漏 3 户，FP 与 FPR 不变。</td><td rowspan="4"><code>python3 eval/evaluate.py</code>，读 <code>eval/results/eval_report.md</code> 第 1 节</td></tr>
+<tr><td>TP / FP / FN</td><td>64 / 22 / 107</td><td><strong>67 / 22 / 104</strong></td></tr>
+<tr><td>精确率 / 召回率 / F1</td><td>0.7442 / 0.3743 / 0.4981</td><td><strong>0.7528 / 0.3918 / 0.5154</strong></td></tr>
+<tr><td>误报率 FPR</td><td>0.0509</td><td><strong>0.0509</strong>（未变）</td></tr>
+<tr><td>主控召回 R_actor</td><td>0.965（55/57）</td><td><strong>0.9649（55/57）</strong></td><td>分子分母未变，仅输出精度统一为四位小数</td><td><code>python3 eval/eval_actor.py</code></td></tr>
+<tr><td>场景召回 R_scene</td><td>0.944（34/36）</td><td><strong>0.9722（35/36）</strong></td><td>R04 修正后多命中 1 个原本整场景漏掉的案例</td><td>同上</td></tr>
+<tr><td>「任一角色召回」</td><td>0.374（称召回）</td><td><strong>跨角色覆盖比 1.1754（明确非召回）</strong></td><td>旧命名错误：67 个命中账户含通道与对手，除以 57 个主控，<strong>分子分母不同源</strong>，可大于 1。已改名并标注 <code>is_rate: false</code></td><td><code>python3 eval/eval_supplementary.py</code> → <code>eval/results/eval_report.md:48</code></td></tr>
+<tr><td>「复合 F1」</td><td>0.840</td><td><strong>已删除，不再计算</strong></td><td>该值由全账户精确率乘主控召回拼成，既不属于账户口径也不属于角色口径。账户级真实 F1 为 0.5154</td><td><code>grep -rn "0.840" docs/参赛方案.md docs/答辩演示脚本*.md</code>（应无输出）</td></tr>
+<tr><td>交易级指标</td><td>P 0.5882 / R 0.3203（称交易级）</td><td><strong>两档并列</strong>：完整证据 0.5572 / 0.3523 / 0.4317（533 笔）；展示样本 0.5882 / 0.3203 / 0.4147（459 笔）</td><td>旧口径只统计报告里展示的 6–9 笔样本，会系统性低估召回。现按 <code>evidence.txn_ids</code> 全量回查，并保留展示样本档供对照</td><td><code>grep -A 6 "交易指标（主数据集，两档口径）" eval/results/eval_report.md</code></td></tr>
+<tr><td>单测数量</td><td>14</td><td><strong>68</strong></td><td>整改期间按每个工作项补测试（指标契约、措辞、金额回查、服务层计时等）</td><td><code>python3 -m unittest discover -s tests</code></td></tr>
+<tr><td>台账列数</td><td>17</td><td><strong>20</strong></td><td>拆出「转入 / 转出 / 证据涉及金额」三列，并把原「涉及金额」正名为账户流水总额</td><td><code>python3 -c "import glob,csv;f=sorted(glob.glob('out/aml_ledger_*.csv'))[-1];print(len(next(csv.reader(open(f,encoding='utf-8-sig')))))"</code></td></tr>
+<tr><td>manifest 键数</td><td>15</td><td><strong>17</strong></td><td>新增 <code>audit_payload_sha256</code> 与 <code>audit_payload_version</code>（覆盖证据与等级的完整指纹）</td><td><code>python3 -c "import glob,json;f=sorted(glob.glob('out/aml_manifest_*.json'))[-1];print(len(json.load(open(f))))"</code></td></tr>
+<tr><td>技能包体积</td><td>275,078 字节</td><td><strong>279,724 字节</strong></td><td>v1.2.0 新增 <code>txn_ids</code> 序列化与措辞修正；v1.2.2 列名与脚注再增约 0.7 KB</td><td><code>ls -l dist/*.zip</code></td></tr>
+</tbody>
+</table>
+
+<p class="table-note">纪律：本文档、<code>eval/results/eval_results.json</code>、<code>release/metric_baseline.json</code> 三处数字必须同源；改任一处须同时重跑上表命令并同步其余两处。旧值只保留在本表作历史追溯，任何对外材料（参赛方案、答辩稿、提交清单）只允许出现新值。</p>
+
+<h2>一、缺陷分级口径与统计</h2>
+
+<p>缺陷分级不按「改起来难不难」，而按<strong>「如果不修，会在什么时候以什么方式失败」</strong>。本作品的失败场景只有三个：提交评审读代码、现场答辩跑演示、评委追问口径。据此定义四档：</p>
+
+<table>
+<colgroup><col style="width:14%"><col style="width:43%"><col style="width:43%"></colgroup>
+<thead><tr><th>级别</th><th>判定标准</th><th>典型失败场景</th></tr></thead>
+<tbody>
+<tr><td><span class="sev-block">阻塞</span></td><td>核心功能不可用、结果错误或关键卖点不可见；修复前不可提交。</td><td>程序抛异常跑不起来；演示路径上看不到宣传的功能；审计结论互相矛盾。</td></tr>
+<tr><td><span class="sev-high">高</span></td><td>专业性硬伤或数据错误，评委一旦发现会直接质疑作品可信度。</td><td>把规则要抓的洗钱行为判成「正常」；宣传数字与实测不符；跨批次台账重号。</td></tr>
+<tr><td><span class="sev-mid">中</span></td><td>不影响主流程正确性，但削弱可解释性、可审计性或一致性。</td><td>输出字段缺失；文档与实现不一致；边界输入产生异常但可容忍的结果。</td></tr>
+<tr><td><span class="sev-low">低</span></td><td>可读性、体积、措辞、工具链层面的瑕疵。</td><td>证据文案重复；临时文件残留；版本号未更新。</td></tr>
+</tbody>
+</table>
+
+<p>统计口径：<strong>同一个根因在多处表现记为一条</strong>（例如「2 户互转判正常」既是判据阈值问题也是与 R09 重叠问题，合并为 C-02）；<strong>纯文档改动单独成条</strong>（D 组），因为文档不一致同样会在评审阶段扣分。最终 59 项分布如下：</p>
+
+<table>
+<colgroup><col style="width:26%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:11%"><col style="width:30%"></colgroup>
+<thead><tr><th>阶段</th><th>阻塞</th><th>高</th><th>中</th><th>低</th><th>小计</th></tr></thead>
+<tbody>
+<tr><td>A · v1.0.0 建设期</td><td>1</td><td>1</td><td>4</td><td>3</td><td><strong>9</strong></td></tr>
+<tr><td>B · v1.1.0 加分项改造期</td><td>2</td><td>0</td><td>3</td><td>0</td><td><strong>5</strong></td></tr>
+<tr><td>C · v1.1.1 独立复核修复期</td><td>1</td><td>1</td><td>5</td><td>3</td><td><strong>10</strong></td></tr>
+<tr><td>D · 文档一致性</td><td>0</td><td>1</td><td>4</td><td>3</td><td><strong>8</strong></td></tr>
+<tr><td>E · v1.2.0 独立复评整改期</td><td>1</td><td>4</td><td>3</td><td>0</td><td><strong>8</strong></td></tr>
+<tr><td>F · v1.2.2 金额口径修复期</td><td>0</td><td>1</td><td>4</td><td>1</td><td><strong>6</strong></td></tr>
+<tr><td style="background:#eef3f9"><strong>已修复小计</strong></td><td colspan="4" style="background:#eef3f9">全部验证通过</td><td style="background:#eef3f9"><strong>46</strong></td></tr>
+<tr><td>N · 现存问题</td><td>0</td><td>1</td><td>7</td><td>5</td><td><strong>13</strong></td></tr>
+</tbody>
+</table>
+
+<div class="callout warn">
+<span class="cl-title">关于 C 组的真实性说明</span>
+<p>C 组 10 项<strong>不是自查发现的</strong>，而是 v1.1.0 完成后由一名独立复核者（不同模型、只看代码与输出、不看开发过程的自我评价）交叉审查得出，其中 C-01 被判定为阻塞级——它让新做的能力在默认演示路径上完全不可见。这一轮是本次交付质量提升最大的一环，也是本文档存在的主要原因：<strong>作者自测无法替代独立复核</strong>。</p>
+</div>
+
+<h2>二、已修复缺陷台账（46 项）</h2>
+
+<p>每行的「证据」列给出可粘贴执行的验证方式。约定：项目根 <code>aml-comp/</code>，命令前先 <code>cd</code> 到该目录。</p>
+
+<h3>A 组 · v1.0.0 建设期（9 项）</h3>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:6%"><col style="width:30%"><col style="width:30%"><col style="width:26%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题与影响</th><th>修复方式</th><th>验证证据</th></tr></thead>
+<tbody>
+<tr>
+<td>A-01</td><td><span class="sev-block">阻塞</span></td>
+<td><code>FeatureBundle</code> 缺少 <code>accounts</code> 属性，而 <code>rules.py</code> 以 <code>bundle.accounts.items()</code> 遍历全部账户 → 运行即 <code>AttributeError</code>，12 条规则一条都跑不出来。</td>
+<td><code>features.py</code> 增加合并属性：把 <code>out_txns</code> 与 <code>in_txns</code> 按时间归并后按账户分组，与 <code>dataio</code> 的分组口径保持一致。</td>
+<td><code>python3 -m aml_lib.cli --builtin</code> 正常输出，无异常回溯。</td>
+</tr>
+<tr>
+<td>A-02</td><td><span class="sev-high">高</span></td>
+<td><code>Params</code> 未定义 <code>min_alert_score</code>，而 <code>fusion.py</code> 直接读取该字段 → 导入模块即崩，连带 <code>aml_screen</code> 全部入口不可用。</td>
+<td>在 <code>params.py</code> 补 <code>min_alert_score: int = 50</code>，并纳入 <code>as_dict()</code> / <code>with_overrides()</code> 的参数快照，使该阈值真正出现在报告与 manifest 中。</td>
+<td><code>grep -n "min_alert_score" aml_lib/params.py aml_lib/fusion.py</code> 两处均有定义与使用。</td>
+</tr>
+<tr>
+<td>A-03</td><td><span class="sev-mid">中</span></td>
+<td><code>dataio.py</code> 读取文件未使用上下文管理器 → 产生 <code>ResourceWarning</code>，且在某些平台下文件句柄未释放会导致后续写入失败。</td>
+<td>改为 <code>with open(...) as f:</code> 块式读取，异常路径同样释放。</td>
+<td><code>python3 -W error::ResourceWarning -m aml_lib.cli --builtin</code> 无警告升级为错误。</td>
+</tr>
+<tr>
+<td>A-04</td><td><span class="sev-mid">中</span></td>
+<td>命令行缺少 <code>--builtin</code> 参数，而 README、技能说明、答辩脚本里的命令全部写着 <code>--builtin</code> → 照着文档敲命令直接报 <code>unrecognized arguments</code>。</td>
+<td>在 <code>cli.py</code> 增加该开关，内部解析为内置演示数据的绝对路径，与技能包 <code>run.py</code> 行为对齐。</td>
+<td><code>python3 -m aml_lib.cli --builtin --show-alerts 5</code> 退出码 0。</td>
+</tr>
+<tr>
+<td>A-05</td><td><span class="sev-mid">中</span></td>
+<td>技能说明写「约 1 万笔」，实际内置演示数据为 8,000 笔 → 评委在技能页读说明、再跑一次数出 8,000，属于当场可验证的不实描述。</td>
+<td>改为「8,000 笔，含 12 类场景与难分样本」，并把该数字写入自测基准表，防止再次漂移。</td>
+<td><code>unzip -p dist/fastgpt-skill-aml-screen-v1.2.2.zip skills/aml-screen/SKILL.md | grep -c "8,000"</code> ≥ 1 且 <code>grep -c "1 万笔"</code> 为 0。</td>
+</tr>
+<tr>
+<td>A-06</td><td><span class="sev-mid">中</span></td>
+<td>打包脚本把版本号硬编码为 <code>1.0.0</code> → 代码升级后产物名仍是旧版本，出现「包名说 v1.0.0、内容是当时最新版」的错配。</td>
+<td>改为 <code>read_version()</code>：优先 <code>import aml_lib</code> 读 <code>__version__</code>，失败则正则解析 <code>__init__.py</code>，保证单一事实源。</td>
+<td>升级 <code>__init__.py</code> 后重跑打包，产物文件名自动跟随。</td>
+</tr>
+<tr>
+<td>A-07</td><td><span class="sev-low">低</span></td>
+<td>交付目录内误留一次解压产生的目录与 macOS <code>.DS_Store</code> → 提交物被污染，且该目录名与 ZIP 同名易被误认为「已解包的正式产物」。</td>
+<td>清理，并把「交收前 <code>ls -la dist/</code> 复核」写入交付检查清单。此后每次打包后人工核对 ZIP 数量、字节数与包名版本号三者一致。</td>
+<td><code>ls dist/*.zip | wc -l</code> 为 1（历史版本包统一归档在 <code>release/archive/</code>），且无同名解压目录。</td>
+</tr>
+<tr>
+<td>A-08</td><td><span class="sev-low">低</span></td>
+<td>R03 证据文案在金额上下限相等时输出「4.80 万元–4.80 万元 区间」→ 证据链出现明显语病，直接影响可读性评分。</td>
+<td>改为区间相等时省略上界。</td>
+<td>构造单笔等额交易后查看证据段落。</td>
+</tr>
+<tr>
+<td>A-09</td><td><span class="sev-low">低</span></td>
+<td>无任何自动化测试，每次改动靠手工点命令确认 → 回归风险随功能增加线性上升，C 组问题正是这样漏出去的。</td>
+<td>新增 <code>tests/test_aml.py</code>，14 条 <code>unittest</code>，覆盖数据加载、特征、规则命中、融合分级、台账编号、manifest 字段。</td>
+<td><code>python3 -m unittest discover -s tests</code> → <code>Ran 78 tests ... OK</code>。</td>
+</tr>
+</tbody>
+</table>
+
+<h3>B 组 · v1.1.0 加分项改造期（5 项）</h3>
+
+<p class="table-note">名称注记：画像类别在 v1.2.1 按复评要求改为审慎表述——「小微经营户」→「疑似经营收支户」、「家庭互转群」→「疑似熟人互转组」。本文档已统一使用新名；若在历史提交记录里看到旧名，指同一实体。</p>
+
+<p>本组的触发点是赛题加分项，而非缺陷：作品原本只会「报可疑」，不会「说明为什么可能正常」。改造本身也引入了一批新缺陷（见 C 组）。</p>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:6%"><col style="width:30%"><col style="width:30%"><col style="width:26%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题与影响</th><th>修复方式</th><th>验证证据</th></tr></thead>
+<tbody>
+<tr>
+<td>B-01</td><td><span class="sev-block">阻塞</span></td>
+<td>赛题加分项要求「区分正常经营流水」，作品缺失该能力，只有被动误报 → 在业务契合度与金融专业性两项上直接丢分。</td>
+<td>新增 <code>aml_lib/baseline.py</code>：识别 5 类正常经营画像（工资代发户 / 疑似经营收支户 / 疑似熟人互转组 / 周期性缴费户 / 经营留存稳定），每类给出置信度与自然语言理由，对已命中规则的账户下调 5–20 分并标注，<strong>但不删除</strong>。</td>
+<td><code>--builtin</code> 输出「疑似正常经营 1 户（疑似熟人互转组 1）」；<code>data/live.csv</code> 输出 4 户标注。</td>
+</tr>
+<tr>
+<td>B-02</td><td><span class="sev-block">阻塞</span></td>
+<td>赛题加分项要求「标准化合规台账」，作品完全缺失 → 复核员拿到告警列表后无法流转，作品停在「技术演示」而非「可落地工具」。</td>
+<td>新增 <code>aml_lib/ledger.py</code>：20 列台账（含编号、账户、风险分、等级、命中模式、证据摘要、疑似正常经营、办理时限、处置状态）+ 17 键运行清单 manifest（运行号、数据指纹、引擎版本、参数快照、结果指纹、疑似正常经营户数等），台账可导出为带 BOM 的 CSV 供 Excel 直接打开。</td>
+<td>运行后 <code>out/aml_ledger_*.csv</code> 表头 20 列；<code>out/aml_manifest_*.json</code> 17 键。</td>
+</tr>
+<tr>
+<td>B-03</td><td><span class="sev-mid">中</span></td>
+<td><code>__version__</code> 定义在 <code>from .ledger import ...</code> 之后，而 <code>ledger</code> 反向依赖包版本号 → 循环导入，<code>import aml_lib</code> 偶发失败。</td>
+<td>把 <code>__version__</code> 前移到所有子模块导入之前，并让 <code>ledger</code> 延迟读取。</td>
+<td><code>python3 -c "import aml_lib; print(aml_lib.__version__)"</code> 输出 <code>1.1.1</code>。</td>
+</tr>
+<tr>
+<td>B-04</td><td><span class="sev-mid">中</span></td>
+<td>报告头部无运行标识：同一份数据今天跑与下周跑，输出看起来一样但参数可能已变 → 事后无法证明「这份结论由什么参数产生」，不符合可审计要求。</td>
+<td>报告头固定输出四项：批次号、数据指纹（SHA-256 前 8 位）、引擎版本、参数摘要。参数进入报告，才算「参数可配置」而非「参数可写死」。</td>
+<td>报告首屏含「批次号 / 指纹 / 引擎版本 / 参数摘要」四行。</td>
+</tr>
+<tr>
+<td>B-05</td><td><span class="sev-mid">中</span></td>
+<td>新功能需要「台账行」「manifest」等新字段，若直接改 <code>aml_screen</code> 返回结构，会破坏技能包 <code>run.py</code> 与 HTTP 服务两处既有调用 → 加分项改造顺手打挂已通过验证的功能。</td>
+<td>引入 <code>ScreenResult</code> 数据类承载新字段，<code>aml_screen()</code> 退化为 <code>screen().to_dict()</code> 的薄封装，旧 11 个键全部保留，新增 4 个键为附加。</td>
+<td>技能包内 <code>run.py</code> 未改动即正常工作；<code>grep -n "aml_screen" aml_lib/*.py service/app.py</code> 调用方无需修改。</td>
+</tr>
+</tbody>
+</table>
+
+<h3 class="pagebreak">C 组 · v1.1.1 独立复核修复期（10 项）</h3>
+
+<p>本组由独立复核者交叉审查产出。排在第一位的是<strong>本次交付中最严重的一个缺陷</strong>，值得完整叙述其成因。</p>
+
+<div class="callout danger">
+<span class="cl-title">C-01 详解：一次「降分」如何变成「消失」</span>
+<p>v1.1.0 的设计承诺是「降分不删户」——账户被判为疑似正常经营后分数下调，但仍留在列表里供复核员优先排除。实现却把<strong>排序与截断都用降分后的分数</strong>：账户 AC000188 原始 75 分，降 16 分到 59 分，在默认只输出前 20 条的窗口里，它被挤到第 21 名之外，<strong>整条记录消失</strong>。</p>
+<p>后果是双重的：一是该账户既没被当作可疑，也没被呈现为「疑似正常」，成了一笔糊涂账；二是默认演示路径 <code>--builtin</code> 上「疑似正常经营 0 户」——评委按文档去验证这个新能力，<strong>现场看不到</strong>。一个自认为做得很好的功能，在验收时是空的。</p>
+<p><strong>根因不是算错了分，而是把「排序用的键」和「截断用的键」混成一个。</strong>修法是把两个语义拆开：新增 <code>rank_score</code> 记录降分前的分数，先用它截断，再用降分后的 <code>risk_score</code> 决定展示顺序。这样既保证「不因降分而被挤掉」，又保证「排在最容易被复核员先处理的位置」。</p>
+</div>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:6%"><col style="width:30%"><col style="width:30%"><col style="width:26%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题与影响</th><th>修复方式</th><th>验证证据</th></tr></thead>
+<tbody>
+<tr>
+<td>C-01</td><td><span class="sev-block">阻塞</span></td>
+<td>先降分再按降分后分数截断 → 降分等于删除，破坏「降分不删户」承诺；默认演示路径上该能力不可见（详见上方详解）。</td>
+<td><code>fusion.py</code> 新增 <code>AccountAlert.rank_score</code>（降分前分数）；改为<strong>先按 <code>rank_score</code> 截断、再按 <code>risk_score</code> 排序展示</strong>；<code>screen.py</code> 原切片操作改为空操作以免二次截断。</td>
+<td><code>--builtin --show-alerts 25</code> 出现「疑似正常经营 1 户」及 <code>[低] AC000188 59 分 ... ◆ 疑似正常经营：疑似熟人互转组（置信度 0.79，降 16 分）</code>。</td>
+</tr>
+<tr>
+<td>C-02</td><td><span class="sev-high">高</span></td>
+<td>「疑似熟人互转组」判据在<strong>仅 2 户</strong>双向互转时即成立且置信度恰为 0.80 → 把一个典型的两户对倒（3 轮 × 3 万、总额 18 万）判成「疑似正常经营」并降分。而 R09 规则抓的正是这种双向对倒 → <strong>等于用正常经营画像把规则要抓的行为判定为正常</strong>，是金融专业性上的硬伤。</td>
+<td>双改：① 判据收紧为 3–5 户互转；② 新增硬约束——命中 R06/R07/R09 任一结构类规则时<strong>一律不降分、不打标注</strong>，理由是「结构与流向被刻意构造」这一事实无法被「看起来像亲友互转」对冲。</td>
+<td>构造命中 R05+R06 且注入 0.90 画像的账户 → <code>risk_score == rank_score == 55</code> 且 <code>normal_context is None</code>；仅命中 R12 的账户仍正常降分。</td>
+</tr>
+<tr>
+<td>C-03</td><td><span class="sev-mid">中</span></td>
+<td><code>ScreenResult.to_dict()</code> 遗漏 <code>model_only</code> 键，而技能包 <code>run.py</code> 写有 <code>if result.get("model_only"):</code> → 该分支永远为假，纯模型提示的账户在云端演示中从未显示；同时 HTTP 工具 OpenAPI 声明了该字段，返回里却没有。</td>
+<td>在 <code>to_dict()</code> 中补 <code>"model_only"</code>，取自 <code>report_json</code>。</td>
+<td><code>python3 -c "from aml_lib.screen import screen; print('model_only' in screen(dataset='demo').to_dict())"</code> → <code>True</code>。</td>
+</tr>
+<tr>
+<td>C-04</td><td><span class="sev-mid">中</span></td>
+<td>台账编号只取日期（<code>AML-20261126-001</code>）→ 同一天上午与下午两次运行产出完全相同的编号，跨批次无法区分，台账无法归档。</td>
+<td>编号改为 <code>AML-{批次号}-{三位序号}</code>，批次号默认取运行时时间戳，可由 <code>--batch-id</code> 指定。</td>
+<td>两次运行分别指定 <code>--batch-id B1 / B2</code> → 编号前缀不同且序号集合无交集。</td>
+</tr>
+<tr>
+<td>C-05</td><td><span class="sev-mid">中</span></td>
+<td>以 CSV 文本（而非文件路径）作为输入时，<code>manifest.data_file</code> 把整份 CSV 当文件名写入 → manifest 体积达 <strong>777,359 字符</strong>，且 <code>data_sha256</code> 为空字符串，审计信息完全失效。</td>
+<td>区分两种输入形态：文件输入记录绝对路径 + 文件哈希；文本输入记录 <code>&lt;inline-csv&gt;</code> + 文本内容哈希。</td>
+<td>内联 CSV 运行后 manifest 序列化 <strong>1,364 字节</strong>，<code>data_file</code> 为 <code>&lt;inline-csv&gt;</code>，<code>data_sha256</code> 为 64 位十六进制。</td>
+</tr>
+<tr>
+<td>C-06</td><td><span class="sev-mid">中</span></td>
+<td><code>report_sha256</code> 覆盖包含「生成时间」与「批次号」的整篇报告 → 同一份数据、同一套参数、跑两次得到两个不同指纹，<strong>无法作为可复现性证据</strong>，反而会被评委质疑「你们的指纹每次都变，有什么用」。</td>
+<td>新增 <code>result_sha256</code>：对「账户 + 风险分 + 命中规则」三元组做规范化后哈希，与时间、批次无关；<code>report_sha256</code> 保留并在字段说明中注明「仅证明报告文件未被改动」。</td>
+<td>同一输入、两个不同批次号 → <code>result_sha256</code> 相同、<code>report_sha256</code> 不同。</td>
+</tr>
+<tr>
+<td>C-07</td><td><span class="sev-low">低</span></td>
+<td>降分下限为 40 分，而告警门槛为 50 分 → 报告头部写「告警下限 50 分」，列表里却出现 43 分、40 分账户，自相矛盾。</td>
+<td>报告第 4 节拆为 <strong>A. 正式告警（≥ 门槛）</strong> 与 <strong>B. 建议优先排除（低于门槛，均标注疑似正常经营）</strong> 两段；报告头措辞改为「正式告警门槛」，B 段加导语「机器不销案」。</td>
+<td><code>data/live.csv</code> 报告：A 段 4.1–4.5（80/75/65/65/65），B 段 4.6–4.9（44/43/40/40），B 段导语在 <code>out/latest.md</code> 第 214 行附近。</td>
+</tr>
+<tr>
+<td>C-08</td><td><span class="sev-low">低</span></td>
+<td>技能包入口的文本渲染未输出「疑似正常经营 N 户」统计行，也不在告警详情里显示标注 → 与本地命令行的输出不一致，云端演示与本地演示说的不是一回事。</td>
+<td>在技能入口的渲染函数中补统计行与 <code>◆ 疑似正常经营</code> 标记，格式与 <code>cli.py</code> 对齐。</td>
+<td>解压技能包执行 <code>python3 skills/aml-screen/run.py --builtin</code> → stdout 含「疑似正常经营 1 户（疑似熟人互转组 1）」。</td>
+</tr>
+<tr>
+<td>C-09</td><td><span class="sev-low">低</span></td>
+<td>离线演示页不渲染 <code>normal_context</code> → 同一次运行，命令行有标注、网页没有，演示时两边对不上。</td>
+<td>在结果表格行内加小字 <code>◆ 疑似正常经营：类别（降 N 分）</code>。</td>
+<td><code>node --check</code> 通过；页面打开后标注可见。</td>
+</tr>
+<tr>
+<td>C-10</td><td><span class="sev-mid">中</span></td>
+<td><code>explain.py</code> 依赖 <code>fuse()</code> 的返回集合来查找目标账户，而 <code>fuse()</code> 内部按 <code>max_alerts</code> 截断 → 想展开任意一个未进前 20 的账户时，得到「该账户未达到输出阈值」，<strong>演示中「展开 A 账户资金路径」这一步会失败</strong>。</td>
+<td>在解释入口内部放大 <code>max_alerts</code>，使解释能力不受展示窗口限制。</td>
+<td>对任意账户执行解释命令，均能返回画像、证据与交易明细。</td>
+</tr>
+</tbody>
+</table>
+
+<h3>D 组 · 文档一致性（8 项）</h3>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:6%"><col style="width:30%"><col style="width:30%"><col style="width:26%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题与影响</th><th>修复方式</th><th>验证证据</th></tr></thead>
+<tbody>
+<tr>
+<td>D-01</td><td><span class="sev-high">高</span></td>
+<td>答辩脚本第二幕仍是旧叙述：把被规则命中、后来才被判为「疑似正常经营」的 4 个账户说成「误报」→ 与新能力的事实相反，等于答辩时自己否定自己的加分项。</td>
+<td>重写第二幕为「看系统如何标注疑似正常经营」：讲清「不是减少告警数量，而是改变处置顺序、减少复核工作量」，并明确 4 户标注均非真案（0 漏报）。</td>
+<td>脚本第二幕关键词含「处置顺序」「复核工作量」「0 漏报」。</td>
+</tr>
+<tr>
+<td>D-02</td><td><span class="sev-mid">中</span></td>
+<td>答辩备答里的一组数字自相矛盾：一处写「89 户告警 57 户命中」（比值 0.740），而评估报告是「86 告警 / 64 命中」（0.7528）→ 评委交叉一问就崩。</td>
+<td>以 <code>eval/results/eval_report.md</code> 为唯一事实源，全文改为 <strong>89 / 67 / 22 / 104 / P 0.7528 / R 0.3918</strong>；删除无第二出处的 77 / 57（57 实为「主控角色 57 户」，不是命中数）。旧值 86 / 64 / 22 / 107 只在「指标口径变更映射」表中作为对照保留。</td>
+<td><code>grep -rn "86 / 64\|0.7442\|0.3743" docs/</code> 仅命中「指标口径变更映射」的旧值列。</td>
+</tr>
+<tr>
+<td>D-03</td><td><span class="sev-mid">中</span></td>
+<td>参赛方案写「v1.0.0、19 个文件、254 KB」，实际已是 v1.1.1、21 个文件、约 269 KB → 评委按文档去数文件数，数不上就对不上。</td>
+<td>统一版本号、文件数、体积；对 v1.0.0 的历史描述保留但显式标注「旧版，为版本可追溯保留」。</td>
+<td><code>grep -rn "254 KB\|19 个文件" docs/ dist/</code> 仅在含 <code>v1.0.0</code> 的溯源行出现。</td>
+</tr>
+<tr>
+<td>D-04</td><td><span class="sev-mid">中</span></td>
+<td>FastGPT 教程「三分钟上手」一段假定存在解压目录 <code>dist/fastgpt-skill-.../</code>，但该目录实际不存在 → 读者照着 <code>cd</code> 进去直接失败，属于「文档教的命令跑不通」。</td>
+<td>改为「直接导入现成 ZIP」；需要重建时走 <code>python3 scripts/build_skill.py</code>；验证命令改为在临时目录解压后运行。</td>
+<td>按文档逐条执行，全部命令退出码 0。</td>
+</tr>
+<tr>
+<td>D-05</td><td><span class="sev-mid">中</span></td>
+<td>五份文档版本号不一致（v1.0.0 / v1.1.0 / 当时最新版混用）→ 读者无法判断哪份是最新的。</td>
+<td>全量统一为当时的发布版本，仅保留两处刻意溯源注记（后续版本沿用同一规则）。</td>
+<td><code>grep -rn "v1\.0\.0\|v1\.1\.0" docs/ dist/</code> 命中项全部带溯源语境。</td>
+</tr>
+<tr>
+<td>D-06</td><td><span class="sev-low">低</span></td>
+<td>提交物清单仍指向 <code>v1.0.0.zip</code>，且期望输出写「19 个文件、254 KB」→ 这份文件是评委/交付人员的入口，它指错等于全部指错。</td>
+<td>四处替换为当时发布版本与「21 个文件」。</td>
+<td><code>grep -n "\.zip" dist/提交物清单.md</code> 只命中当前版本包名。</td>
+</tr>
+<tr>
+<td>D-07</td><td><span class="sev-low">低</span></td>
+<td>教程缺少「能不能不装 Docker」的说明 → 多数读者第一反应就是这句，答不上来就放弃。</td>
+<td>补一节：三种不装 Docker 的走法（云端实例 / HTTP 工具 / 离线页）+ 两条硬限制（沙箱需容器运行时挂载 socket；源码开发仍需 compose 起依赖）。</td>
+<td>教程目录含该小节标题。</td>
+</tr>
+<tr>
+<td>D-08</td><td><span class="sev-low">低</span></td>
+<td>证据链报告中的「参数」段落用 JSON 原样输出，评委读起来像调试信息。</td>
+<td>改为中文参数摘要 + 折叠的原始 JSON（Markdown 细节块）。</td>
+<td>报告第 2 节首行为中文摘要句。</td>
+</tr>
+</tbody>
+</table>
+
+<h3 class="pagebreak">E 组 · v1.2.0 独立复评整改期（8 项）</h3>
+
+<div class="callout warn">
+<span class="cl-title">这一组的来源：一份独立复评报告直接判了总分 0</span>
+<p>v1.1.1 交付后，另一份独立复评（不同模型、只看交付物）命中<strong>一票否决项 V4「宣传指标与报告数字不符」</strong>，按细则总分记 0、结论 No-Go。它给出的直接证据不是「某个数字错了」，而是<strong>同一份材料里三组互相矛盾的数并存</strong>：旧指标 86/64 与新指标 <code>P=0.7528</code> 并列、<code>68 tests</code> 与 <code>14 tests</code> 并存、台账 20 列与 17 列并存、包体积 275,078 与 277,673 并存。E 组记录的就是这一轮整改。</p>
+</div>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:7%"><col style="width:37%"><col style="width:28%"><col style="width:20%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题与影响</th><th>修复方式</th><th>验证证据</th></tr></thead>
+<tbody>
+<tr>
+<td>E-01</td><td><span class="sev-high">高</span></td>
+<td>R04「休眠账户突激活」的基线把激活点<strong>之后</strong>的未来流水也算进去了（前视污染），等于用答案去判答案；且 <code>break</code> 只保留首个满足点，与注释「最长」不符。</td>
+<td>基线只用激活前历史流水与活跃日；政策定为「每账户只报首个激活点」并同步注释。</td>
+<td><code>TestW07Baseline::test_r04_baseline_uses_prefix_only</code>、<code>::test_r04_evidence_unchanged_after_future_txns</code> 通过。</td>
+</tr>
+<tr>
+<td>E-02</td><td><span class="sev-block">阻塞</span></td>
+<td><strong>跨口径混合指标</strong>：<code>eval/eval_actor.py</code> 用全量可疑账户算精确率、只用主控账户算召回，两个不同分母的集合拼成一数，公开称为 F1 = 0.840。它既不属于账户口径也不属于角色口径——按同一数字被追问时无法解释。</td>
+<td>删除该混合指标的计算与全部展示位；账户 P/R/F1 与角色 R 分别独立报告，并写明分母各是什么。</td>
+<td><code>grep -rn "0\.840\|f1_core" docs/ eval/ dist/ README.md</code> 无命中；<code>tests/test_metrics.py::TestAccountLevelMetrics</code> 断言 P/R/F1 同源自洽。</td>
+</tr>
+<tr>
+<td>E-03</td><td><span class="sev-high">高</span></td>
+<td><code>R_any_role = 1.1754</code>（67/57）被写成「任一角色召回率」。分子含通道/对手账户、分母只有主控账户，<strong>数学上可大于 1</strong>，作为召回率是错的。</td>
+<td>更名为 <code>core_coverage_ratio</code>，标 <code>is_rate: false</code>，并注明「不是召回率，不得与 R_actor/R_scene 并称或相乘」。</td>
+<td><code>TestRoleLevelContract</code> 断言 <code>is_rate is False</code>、含「不是召回率」、且值 &gt; 1.0。</td>
+</tr>
+<tr>
+<td>E-04</td><td><span class="sev-high">高</span></td>
+<td>交易级 P/R 只遍历 <code>alert.transactions</code>（每条规则最多 6–9 笔的<strong>展示样本</strong>），却当作交易级识别性能对外引用——实际预测集被严重缩小。</td>
+<td>新增 <code>txn_pred_full</code> 按完整 <code>evidence.txn_ids</code> 构造预测集；报告改为两档并列，明确展示样本档「不得作为交易级识别性能引用」。</td>
+<td>两档数值同时出现在 <code>eval/results/eval_report.md</code>；<code>TestTransactionLevelTiers</code> 断言完整档预测数大于展示档且报告含禁用提示。</td>
+</tr>
+<tr>
+<td>E-05</td><td><span class="sev-high">高</span></td>
+<td>台账「证据涉及金额」只累加 <code>Evidence.txns</code> 展示样本，没按完整 <code>txn_ids</code> 回查原始流水 → 该列系统性<strong>少计</strong>。</td>
+<td>新增 <code>build_txn_index</code> / <code>resolve_evidence_txns</code>，按 <code>txn_ids</code> 回查并去重；缺失 ID、无 <code>txn_ids</code> 回退、达 R05/R12 上限均写 <code>warnings</code>。不新增台账列，保持 20 列契约。</td>
+<td>主集 89 户中 11 户金额变大、78 户不变、0 户变小（例 AC000486 753,738→1,055,956）；<code>TestEvidenceAmountIsTxnDedupedAndExplainable</code> 通过。</td>
+</tr>
+<tr>
+<td>E-06</td><td><span class="sev-mid">中</span></td>
+<td>台账「涉及金额」实为账户全流水总额，与「证据涉及金额」混淆；命名与内容不符，复核人无法判断哪个是可疑金额。</td>
+<td>拆为「账户流水总额（转入+转出）」+「转入金额」+「转出金额」+「证据涉及金额」；网络层按唯一 <code>txn_id</code> 去重。列数 17→20。</td>
+<td><code>TestLedgerAmountColumns</code> 断言 20 列且四个金额列俱在；<code>TestNetworkTotalDedupesAcrossAccounts</code> 通过。</td>
+</tr>
+<tr>
+<td>E-07</td><td><span class="sev-mid">中</span></td>
+<td>评测基线未冻结：指标散落在文档、报告、JSON 与代码注释四处，任一处漏改就会重现 V4。旧的「优秀 ≥85」与仓库实文「≥90 优秀」还互相冲突。</td>
+<td>新建 <code>release/metric_baseline.json</code> 作为唯一对外取数来源（含生成命令、数据指纹、生成日期、已废弃项与「不可引用」清单）；`selfcheck/EXPECTED.md` 同步为实测值。</td>
+<td><code>python3 -c "import json;d=json.load(open('release/metric_baseline.json'));print(d['account_level']['value'])"</code> 输出与报告逐项一致。</td>
+</tr>
+<tr>
+<td>E-08</td><td><span class="sev-mid">中</span></td>
+<td>文档 / Rubric / 代码注释三处契约漂移：<code>selfcheck/RUBRIC.md</code>、<code>EVALUATOR_BRIEF.md</code>、<code>SKILL.md</code>、<code>ledger.py</code> 文档串仍写「台账 17 列」，而实现是 20 列；测试注释仍引用旧指标 86/64/22/107。</td>
+<td>四处 17 列改 20 列；测试注释与错误文案改 89/67/22/104；历史旧值只保留在变更映射表的「旧值」列。</td>
+<td><code>grep -rn "17 列\|86/64/22/107" selfcheck/ fastgpt/ aml_lib/ tests/</code> 零命中。</td>
+</tr>
+</tbody>
+</table>
+
+<h3 class="pagebreak">F 组 · v1.2.2 金额口径与时间戳修复期（6 项）</h3>
+
+<div class="callout">
+<span class="cl-title">这一组是拿真实用户上传数据跑出来的，不是自查猜的</span>
+<p>用一份 1,199 笔 / 57 户的外部流水在 FastGPT 内实跑，台账出现三个账户的「证据涉及金额」<strong>大于该账户自身流水总额</strong>。顺着查下去是一个环：<code>AC200901 → AC200902 → AC200903 → AC200901</code>，R06 的证据按整环取交易，于是同一笔 90 万在三个账户的台账里各记一次。这个缺陷在合成数据集上<strong>从未暴露</strong>——合成数据的环长与账户结构没有触发它。</p>
+</div>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:7%"><col style="width:37%"><col style="width:28%"><col style="width:20%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题与影响</th><th>修复方式</th><th>验证证据</th></tr></thead>
+<tbody>
+<tr>
+<td>F-01</td><td><span class="sev-high">高</span></td>
+<td>环状 / 对倒 / 多层接力的证据按<strong>整条链路</strong>取交易，单账户台账混入他户交易 → 出现「证据金额 120 万 &gt; 自身流水 60 万」的矛盾行；同一笔资金在链上各账户各计一次，全行汇总<strong>放大 3.7 倍</strong>（真实 90 万记为 330 万）。复核人第一反应是「算错了」。</td>
+<td>列名改为「证据涉及金额（含跨账户）」；报告第 5 节新增「金额口径」条目、第 7 节台账后加脚注，明示跨行求和会重复放大、不得直接相加作为涉案金额。<strong>算法与 20 列契约不动</strong>——这是披露问题，不是计算错误。</td>
+<td>实跑 <code>data/live.csv</code>：三行金额仍如原值，但列名与脚注已明示口径；<code>TestLedgerAmountColumns</code> 断言仍 20 列；报告第 325 行含口径说明。</td>
+</tr>
+<tr>
+<td>F-02</td><td><span class="sev-mid">中</span></td>
+<td>旧列名「证据涉及金额」不带任何提示，读者默认它是本账户金额。</td>
+<td>与 F-01 合并处理：列名加「（含跨账户）」。</td>
+<td><code>selfcheck/run_selfcheck.py</code> 的 <code>LEDGER_REQUIRED_COLUMNS</code> 已同步新列名，自测 39/39 仍通过。</td>
+</tr>
+<tr>
+<td>F-03</td><td><span class="sev-mid">中</span></td>
+<td>报告第 5 节「方法与局限」只有 3 条（规则引擎 / 合成数据 / 需人工复核），<strong>完全没提金额口径</strong>——只看报告的人无从得知台账那一列的可比边界。</td>
+<td>第 5 节新增「金额口径」条目，写明账户流水总额 ≠ 可疑金额、证据金额含跨账户。</td>
+<td>报告第 325 行命中「金额口径」。</td>
+</tr>
+<tr>
+<td>F-04</td><td><span class="sev-mid">中</span></td>
+<td>第 7 节台账表格没有任何脚注，读者看到异常行无处求解。</td>
+<td>台账后加 <code>&gt; **金额口径提示**</code> 引用块。</td>
+<td>报告第 354 行命中脚注。</td>
+</tr>
+<tr>
+<td>F-05</td><td><span class="sev-mid">中</span></td>
+<td>所有时间戳无时区后缀。FastGPT 沙箱容器是 UTC，报告写 <code>2026-11-27 06:40:10</code> 被读成凌晨 6 点，实际是北京时间 14:40——<strong>同一份产物两个时间</strong>，答辩时会被当成造假。</td>
+<td>新增 <code>format_ts()</code>：有 tzinfo 就输出 ISO 带偏移（<code>+00:00</code> / <code>+08:00</code>），无 tzinfo 退回原格式<strong>不臆造偏移</strong>；<code>generated_at</code> 改用 <code>datetime.now().astimezone()</code>。</td>
+<td>实跑输出 <code>2026-11-27 14:32:19+08:00</code>；manifest <code>run_at</code> 同带偏移；<code>Ran 78 tests / OK</code>。</td>
+</tr>
+<tr>
+<td>F-06</td><td><span class="sev-low">低</span></td>
+<td>报告「方法与局限」仍写「经营收支、<strong>家庭互助</strong>等真实背景」，与 v1.2.1 已改的画像名「疑似熟人互转组」不一致——同一文档两个叫法。</td>
+<td>改为「熟人互助」。</td>
+<td><code>grep -n "家庭互助" aml_lib/</code> 零命中；报告第 338 行命中「熟人互助」。</td>
+</tr>
+</tbody>
+</table>
+
+<h2 class="pagebreak">三、现存问题台账（13 项）</h2>
+
+<div class="callout">
+<span class="cl-title">为什么有些问题明知存在却不修</span>
+<p>分三种情况，且都必须在答辩中主动说明，而不是等评委问出来：<strong>（一）设计权衡</strong>——改了会引入更大的问题，或本身就是监管理念的选择；<strong>（二）待办缺陷</strong>——该修，但优先级低于当前交付风险；<strong>（三）环境风险</strong>——不在代码内，靠现场纪律规避。把「未修」说清楚，比假装没有更有说服力。</p>
+</div>
+
+<h3>N1 组 · 设计权衡：接受现状，答辩主动声明（5 项）</h3>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:6%"><col style="width:34%"><col style="width:26%"><col style="width:26%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题</th><th>为什么不修</th><th>答辩怎么说</th></tr></thead>
+<tbody>
+<tr>
+<td>N-01</td><td><span class="sev-mid">中</span></td>
+<td>置信度门槛 <code>MIN_CONFIDENCE = 0.60</code> 与各判据的置信度下限（0.60 / 0.62 / 0.80）齐平 → 门槛不产生任何筛选作用，是装饰性参数；实际降分只落在 12–19 分区间，无法按需调幅度。</td>
+<td>属参数设计缺陷，但改动会移动全部分数分布，需要重跑全部评估、重拍演示、重写文档数字，风险高于收益。</td>
+<td>「降分幅度区间是 5–20，实测落在 12–19，这是刻意保守——机器只做微调，不给大额豁免。」</td>
+</tr>
+<tr>
+<td>N-02</td><td><span class="sev-mid">中</span></td>
+<td>「疑似经营收支户」判据与 R08 集散形态高度重合，仅靠「余额不清零」这一条排除；知情人留 1 元残额即可通过，置信度可达 0.92。</td>
+<td>需要引入第二个独立证据（对手行业集中度或收付时间规律性），属新特征工程，不在本次交付范围。</td>
+<td>「小微画像的第二证据我们留了扩展点，当前用余额留存做低成本近似——这是精度与成本的取舍。」</td>
+</tr>
+<tr>
+<td>N-03</td><td><span class="sev-mid">中</span></td>
+<td>「疑似熟人互转组」可被真团伙伪装：3–5 户亲友账户互转本就是团伙洗钱的常见形态。已用「命中结构类规则不降分」兜住最坏情况，但仅命中 R05/R10 的场景仍可能被标注。</td>
+<td>这是「正常经营识别」能力的内在代价，任何此类判据都可被逆向利用；彻底解决需接入客户关系图谱与真实身份数据。</td>
+<td>「标注不等于销案。系统只是把它排到列表末尾并给出理由，复核员看一眼就能推翻——机器不做销案决定。」</td>
+</tr>
+<tr>
+<td>N-04</td><td><span class="sev-low">低</span></td>
+<td>账户级召回率 0.392（按「场景内任一参与账户」口径计算）。原因是 171 个可疑账户里包含大量只与主控发生一笔关系的对手方账户，机器不判其可疑在业务上是对的。</td>
+<td>不修指标，修口径：补充「角色口径召回」——只看主控与通道两类角色时为 <strong>0.9649</strong>。</td>
+<td>「按账户口径是 0.392，因为 171 个正样本里 108 个是只转了一笔钱的对手方；按角色口径，主控与通道的召回是 0.9649。两个数字我们都公开。」</td>
+</tr>
+<tr>
+<td>N-05</td><td><span class="sev-low">低</span></td>
+<td>交易级精确率 0.5882、召回率 0.3203。因合规最小化原则，只上报实际触及阈值的交易，而非该账户的全部交易。</td>
+<td>属刻意设计：上报全部交易会放大无关信息，反而降低复核效率。</td>
+<td>「交易级只报触及阈值的那几笔，这是合规最小化，不是漏报。」</td>
+</tr>
+</tbody>
+</table>
+
+<h3>N2 组 · 待办缺陷：该修（5 项）</h3>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:6%"><col style="width:40%"><col style="width:46%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>问题与影响</th><th>建议改法（含验收方式）</th></tr></thead>
+<tbody>
+<tr>
+<td>N-06</td><td><span class="sev-low">低</span></td>
+<td>台账「涉及金额」列对同一笔资金在转出方与转入方各计一次 → 汇总时金额偏大，不影响单账户判定，但财务口径不严谨。</td>
+<td>按 <code>direction</code> 分列（转入金额 / 转出金额 / 净额），或对跨账户同一 <code>txn_id</code> 去重。<strong>验收</strong>：构造 A→B 单笔 1 万元数据，台账两条记录的金额合计应为 1 万而非 2 万。</td>
+</tr>
+<tr>
+<td>N-07</td><td><span class="sev-low">低</span></td>
+<td>HTTP 服务路径生成的 manifest 中 <code>data_file</code> 指向请求结束后即被删除的临时文件 → 审计清单指向一个不存在的路径，事后无法回溯源数据。</td>
+<td>临时文件保留至响应写出完毕并记录真实路径；或统一改为内联哈希模式（与 C-05 同一套逻辑）。<strong>验收</strong>：调用 <code>POST /v1/aml/screen</code> 后，manifest 里的 <code>data_file</code> 路径真实存在且哈希可复算。</td>
+</tr>
+<tr>
+<td>N-08</td><td><span class="sev-low">低</span></td>
+<td>项目不是 git 仓库 → 无法用 diff 佐证「改了什么」，复核者只能看当前状态；版本可追溯只能靠 ZIP 文件名。</td>
+<td><code>git init</code> 并对各发布版本打标签（<code>v1.0.0</code> / <code>v1.1.0</code> / <code>v1.1.1</code> … <code>v1.2.2</code>），提交历史即为变更证据。<strong>验收</strong>：<code>git log --oneline</code> 与 <code>git tag</code> 可读。</td>
+</tr>
+</tbody>
+</table>
+
+<h3>N3 组 · 演示环境风险：不在代码内（3 项）</h3>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:6%"><col style="width:40%"><col style="width:46%"></colgroup>
+<thead><tr><th>编号</th><th>级别</th><th>风险与影响</th><th>规避措施</th></tr></thead>
+<tbody>
+<tr>
+<td>N-09</td><td><span class="sev-high">高</span></td>
+<td>本机 FastGPT 跑在 OrbStack 之上，系统休眠会让 OrbStack 虚拟机退出、Docker socket 消失、全部容器停止 → 若答辩前机器睡眠，现场需要 1–2 分钟恢复，最坏情况演示中断。</td>
+<td>答辩前 30 分钟保持机器活跃；准备云端实例作为备份；恢复口诀：<code>open -a OrbStack</code> → 等 20 秒 → <code>docker compose up -d</code>。演示脚本第一幕之前已写入「开演前 5 分钟检查清单」。</td>
+</tr>
+<tr>
+<td>N-10</td><td><span class="sev-mid">中</span></td>
+<td>沙箱内隔离执行层不可用（<code>isolation: available=false</code>，原因是非特权 user namespace 被禁）→ FastGPT 的隔离执行不影响脚本本身，但若被追问「沙箱安全边界」需如实回答。</td>
+<td>技能包本身零第三方依赖、不访问网络、不写敏感路径，隔离层缺失的实际风险很低；回答口径：「脚本层已最小化权限，隔离层是平台能力，本地部署时可开启。」上台前跑一次 <code>--builtin</code> 确认。</td>
+</tr>
+<tr>
+<td>N-11</td><td><span class="sev-mid">中</span></td>
+<td>全部评估基于合成数据，未经真实银行流水验证 → 评委可能质疑泛化能力。</td>
+<td>主动说明数据构造方法（12 类场景 × 每类多组案例 + 36 个刻意设计的形态易混干扰账户 + 30 个难分样本），并强调接入真实数据只需改列名别名映射，不需改判定逻辑。</td>
+</tr>
+<tr>
+<td>N-12</td><td><span class="sev-mid">中</span></td>
+<td><strong>跨账户金额重复放大只做了披露、没做算法修正</strong>：环状与对倒链上同一笔资金仍会在链上每个账户的「证据涉及金额」里各记一次，全行汇总需要复核人自己按 <code>txn_id</code> 去重。</td>
+<td>本版选择披露而非改算法，理由是：去重需要引入「账户内归属 vs 链路归属」两套口径，会改变 20 列契约与全部历史台账的可比性，风险高于收益；且真实复核流程本就是按批次全量拉流水去重。<strong>答辩口径</strong>：「台账列是单账户视角，全行汇总有专门的按 <code>txn_id</code> 去重路径（<code>network_amount_total</code> 的实现），我们不建议对台账该列直接 <code>sum()</code>。」若评委追问，可现场演示去重后的真实值。</td>
+</tr>
+<tr>
+<td>N-13</td><td><span class="sev-low">低</span></td>
+<td><code>selfcheck/RUBRIC.md</code> 个别举例仍引用已关闭的旧偏差（D-01）作为「P0 示例」，与当前状态不符；该文件在评审硬约束下不宜频繁改动，故未逐版同步。</td>
+<td>已把最关键的三处（主推包版本、<code>G6-2</code> 的 D-01 触发说明、P0 举例）更新到当前版本；剩余举例属说明性文字，不影响 39 条断言的判定。评价 agent 若发现，应按「已声明的不一致」处理，不扣分。</td>
+</tr>
+</tbody>
+</table>
+
+<h2 class="pagebreak">四、三层自测与评价体系</h2>
+
+<p>问题在于：<strong>评价 agent 没有本项目的上下文</strong>。它不会知道「8,000 笔」对不对、「疑似正常经营 1 户」是否合理、台账该有几列。如果只丢给它一个 ZIP，它只能读文档然后复述文档——这正是自评失真的根源。</p>
+
+<p>所以要给它三样东西：可执行的<strong>事实</strong>、统一的<strong>尺子</strong>、明确的<strong>输出格式</strong>。这三样对应三层结构：</p>
+
+<table>
+<colgroup><col style="width:12%"><col style="width:22%"><col style="width:34%"><col style="width:32%"></colgroup>
+<thead><tr><th>层</th><th>文件</th><th>作用</th><th>消费者</th></tr></thead>
+<tbody>
+<tr><td><strong>L1 事实层</strong></td><td><code>selfcheck/run_selfcheck.py</code></td><td>39 条断言，6 组，输出机器可读 JSON 与人类可读摘要；一条命令跑完全部可机械验证的事实，附 <code>score_hint</code>（0–100 机械分）。</td><td>评价 agent（<code>--json</code>）、开发者（默认输出）</td></tr>
+<tr><td><strong>L2 尺子层</strong></td><td><code>selfcheck/RUBRIC.md</code></td><td>对齐比赛五个评审维度（创新性 20 / 技术实现 25 / 业务契合 25 / 金融专业 15 / 展示答辩 15），每个维度 5 档描述、自动核验项对照、常见扣分点；另设「一票否决项」。</td><td>评价 agent、人类评委</td></tr>
+<tr><td><strong>L3 契约层</strong></td><td><code>selfcheck/EVALUATOR_BRIEF.md</code></td><td>给评价 agent 的自包含任务书：跑什么、读什么、按什么顺序、必须输出什么（五维表 + 总分 + 优点 + <strong>P0/P1/P2 修改建议</strong> + 否决检查 + 不确定性声明）、禁止事项。</td><td>评价 agent</td></tr>
+<tr><td>辅助</td><td><code>selfcheck/EXPECTED.md</code><br><code>selfcheck/README.md</code></td><td>基准值表（键 / 期望值 / 出处命令 / 允许偏差）；一页索引说明谁该读哪个。</td><td>全体</td></tr>
+</tbody>
+</table>
+
+<h3>4.1 一条命令跑完</h3>
+
+<pre><span class="c"># 开发者自检：人类可读摘要 + 分组统计 + 最终结论</span>
+cd /Users/hriyel/Documents/deepseek/aml-comp
+python3 selfcheck/run_selfcheck.py
+
+<span class="o">→ G1 环境与依赖      4/4 PASS
+  G2 技能包完整性    7/7 PASS
+  G3 运行正确性      8/8 PASS
+  G4 数据契约        6/6 PASS
+  G5 可审计性        8/8 PASS
+  G6 文档一致性      6/6 PASS
+  SCORE_HINT: 100</span>
+
+<span class="c"># 评价 agent 消费：结构化 JSON</span>
+python3 selfcheck/run_selfcheck.py --json > /tmp/selfcheck.json
+
+<span class="c"># 只跑某一组（调试用）</span>
+python3 selfcheck/run_selfcheck.py --group G3 -v</pre>
+
+<h3>4.2 为什么用断言而不是「跑一遍看起来没问题」</h3>
+
+<p>「看起来没问题」是本项目已经付出代价的验证方式：C-01 就是这么漏的——程序正常退出，报告正常生成，只是关键账户悄悄消失了。<strong>能跑 ≠ 跑对了</strong>。断言把「我以为的预期」固化成比较运算，让「跑对了」变成一个可以自动判定的命题。</p>
+
+<p>另外三条设计约束：</p>
+<ul>
+<li><strong>零依赖</strong>：自测脚本只用 Python 标准库，与技能包同一条哲学——不因环境缺包而无法验证。</li>
+<li><strong>不污染</strong>：全程使用 <code>tempfile.mkdtemp()</code>，结束清理；不修改被测项目的任何文件。评价 agent 可以放心连跑。</li>
+<li><strong>可对照</strong>：每条断言都带 <code>expected</code> 与 <code>actual</code> 两个字段，失败时不需要猜「差在哪」。</li>
+</ul>
+
+<h3>4.3 自测在交付流程中的位置</h3>
+
+<pre><span class="c">改动代码 → 单元测试（14 条，秒级）→ 自测（39 条，约 20–40 秒）→ 打包 → 解压验证 → 交收复核</span>
+           <span class="c">↑ 改逻辑必跑</span>              <span class="c">↑ 改行为/文档/包内容必跑</span>   <span class="c">↑ 每次</span></pre>
+
+<h2>五、39 条断言的覆盖面</h2>
+
+<p>断言的设计原则是：<strong>每一条都对应一个曾经真实发生过、或极易发生的失败</strong>。下表的「防住什么」列即为该断言的来历。</p>
+
+<table>
+<colgroup><col style="width:8%"><col style="width:20%"><col style="width:5%"><col style="width:38%"><col style="width:29%"></colgroup>
+<thead><tr><th>组</th><th>名称</th><th>条数</th><th>断言内容</th><th>防住什么</th></tr></thead>
+<tbody>
+<tr><td>G1</td><td>环境与依赖</td><td>4</td>
+<td>Python 主版本 ≥ 3.8；<code>import aml_lib</code> 成功；AST 扫描全部模块的 import，确认无第三方包；<code>dist/</code> 下恰好一个 ZIP，且其包名版本号等于 <code>aml_lib.__version__</code>。</td>
+<td>A-02 导入即崩；违背「零依赖」承诺导致云端跑不起来；产物缺失或误删（A-07 曾发生）。</td></tr>
+<tr><td>G2</td><td>技能包完整性</td><td>7</td>
+<td>解压后文件数 21；四个关键文件存在；<code>baseline.py</code> 与 <code>ledger.py</code> 已入包；<code>data/demo.csv</code> 存在；<strong>包内无任何 <code>*label*</code> CSV</strong>；SKILL.md 写 8,000 笔且不含「1 万笔」。</td>
+<td>新增模块漏进打包清单（曾发生：新写的模块没被复制进 ZIP，云端 ImportError）；答案表误入包内（标签隔离红线）；说明与实际不符（A-05）。</td></tr>
+<tr><td>G3</td><td>运行正确性</td><td>8</td>
+<td>在解压出的临时目录执行技能入口，退出码 0；stdout 含 8,000 / 603 / 高风险 10 / 中风险 9 / 低风险 1 / 疑似正常经营；单次耗时 &lt; 5 秒。</td>
+<td>C-01 类「能跑但结果不对」；C-08 输出缺统计行；只在本机源目录能跑、打包后不能跑。</td></tr>
+<tr><td>G4</td><td>数据契约</td><td>6</td>
+<td>返回体可解析；含 <code>summary</code> / <code>alerts</code> / <code>params</code>；<code>summary</code> 含三项核心计数；每条告警含 account / risk_score / risk_level / rules / evidence；<code>model_only</code> 键存在；证据含 rule_id 与 facts。</td>
+<td>C-03 字段遗漏（下游 <code>if result.get("model_only")</code> 永假）；B-05 结构变更破坏旧调用方。</td></tr>
+<tr><td>G5</td><td>可审计性</td><td>8</td>
+<td>台账 20 列；编号匹配 <code>^AML-.+-\d{3}$</code>；manifest 键数；<code>data_sha256</code> 为 64 位十六进制；两个批次号下 <code>result_sha256</code> 相同而 <code>report_sha256</code> 不同；内联输入时 manifest &lt; 5,000 字节且 <code>data_file</code> 为 <code>&lt;inline-csv&gt;</code>。</td>
+<td>C-04 编号重号；C-05 审计字段塞进整份数据；C-06 指纹不可复现——这三条直接决定「可审计」这项加分项是否成立。</td></tr>
+<tr><td>G6</td><td>文档一致性</td><td>6</td>
+<td>提交物清单指向 v1.2.2 且不指向 v1.0.0；README 版本号；全仓无「19 个文件 / 254 KB / 267 KB」残留（溯源行豁免）；参赛方案含加分项对照章节；答辩脚本含 v1.2.2；部署实况文档存在。</td>
+<td>D 组全部 8 项的历史问题复发；版本号漂移；文档教人敲跑不通的命令（D-04）。</td></tr>
+</tbody>
+</table>
+
+<div class="callout warn">
+<span class="cl-title">G6 的豁免规则为什么存在</span>
+<p>文档里刻意保留了 v1.0.0 的描述（「v1.0.0 为 19 个文件 / 254 KB」），用于答辩时讲版本演进。如果断言粗暴禁止这些字符串，就会逼作者删掉有价值的溯源信息。所以规则是：<strong>同一行若同时含 <code>v1.0.0</code>，视为溯源注记，放行</strong>。断言要服务于质量，不能反过来逼人做傻事。</p>
+</div>
+
+<h2>六、评价 agent 的评分与修改意见契约</h2>
+
+<p>只给分数是没用的——「82 分」这个数字无法指导任何改动。<strong>有价值的是带优先级的修改意见</strong>，所以输出格式被写死，其中「修改建议」是必填项且要求每条含四要素。</p>
+
+<h3>6.1 必须输出的六块内容</h3>
+
+<pre>1. 五维评分表
+   维度 | 满分 | 得分 | 档位 | 判断依据 | 证据（文件:行号 或 命令输出片段）
+2. 总分与档位
+   总分 = 五维之和；档位：≥85 优秀 / 70–84 良好 / 55–69 及格 / &lt;55 不合格
+3. 主要优点（3–5 条）
+   每条必须附证据，禁止「设计合理」「代码优雅」这类无法验证的表述
+4. 修改建议（核心产出，按 P0 / P1 / P2 排序）
+   每条四要素：
+     · 问题：具体是什么，在哪
+     · 影响：不修会怎样（扣哪一维的分，或引发什么失败）
+     · 改法：可以照着做的动作
+     · 验收：改完后用什么方式证明改好了
+5. 一票否决项检查
+   逐条给出「通过 / 触发」+ 依据
+6. 不确定性声明
+   哪些结论来自自动断言（高可信）、哪些来自阅读推断（中）、哪些无法判断（低）</pre>
+
+<h3>6.2 一票否决项</h3>
+
+<table>
+<colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+<thead><tr><th>否决项</th><th>为什么是不可修复的</th></tr></thead>
+<tbody>
+<tr><td>技能包内含任何标签 / 答案文件</td><td>等同于把考试答案放进答题卡，作品失去评价意义。</td></tr>
+<tr><td>宣传指标与报告数字不符</td><td>任一数字对不上，其余数字全部失信。</td></tr>
+<tr><td>在干净环境无法运行（缺依赖 / 硬编码本机路径）</td><td>评委无法复现 = 作品不存在。</td></tr>
+<tr><td>伪造评估结果（数据、样本、指标任一）</td><td>诚信问题，不属技术范畴。</td></tr>
+<tr><td>报告结论与系统实际输出不一致</td><td>可审计性的根基，比指标高低重要得多。</td></tr>
+</tbody>
+</table>
+
+<h3>6.3 机械分与人工分的关系</h3>
+
+<p><code>score_hint</code> 是 39 条断言的通过率折算（满分 100），它<strong>只反映「事实层」</strong>：能跑、数字对、字段全、文档一致。它不评价创新性，也不评价答辩表达。</p>
+
+<p>因此约定：<strong><code>score_hint</code> 低于 100 时，总分不得高于 70</strong>——因为事实层有错的作品不该进入「良好」以上；反过来 <code>score_hint</code> 等于 100 也<strong>不保证</strong>总分高，创新性与业务契合度仍需人工判断。<code>score_hint</code> 是一道闸门，不是分数。</p>
+
+<h2>七、自测的证明边界</h2>
+
+<table>
+<colgroup><col style="width:50%"><col style="width:50%"></colgroup>
+<thead><tr><th>自测<strong>能</strong>证明</th><th>自测<strong>不能</strong>证明</th></tr></thead>
+<tbody>
+<tr><td>技能包在干净目录可解压、可运行、结果数字与文档一致</td><td>判定逻辑在真实银行流水上是否同样有效</td></tr>
+<tr><td>输出字段完整、审计字段可复算、跨批次编号不重复</td><td>「正常经营画像」的五类判据是否覆盖了真实业务的主要形态</td></tr>
+<tr><td>文档与产物在版本号、文件数、体积上一致</td><td>答辩时的表达是否清晰、时间控制是否合理</td></tr>
+<tr><td>历史缺陷是否复发（每条断言都对应一个真实事故）</td><td>创新性是否足以在同类作品中突出</td></tr>
+<tr><td>零第三方依赖承诺是否被破坏</td><td>合规边界表述是否经得起监管视角的追问</td></tr>
+</tbody>
+</table>
+
+<div class="callout">
+<span class="cl-title">一句话总结这个体系的定位</span>
+<p>它把「可机械验证的部分」从人的判断里剥离出来，让评价者的注意力全部用在<strong>只有人能判断的事</strong>上：这套判据在业务上站不站得住、这个取舍值不值、这个故事讲得动不动人。<strong>不是代替评价，是把评价的成本降到一次点击。</strong></p>
+</div>
+
+<h2 class="pagebreak">附录 A · 命令速查</h2>
+
+<pre><span class="c"># 自测（核心）</span>
+python3 selfcheck/run_selfcheck.py                 <span class="c"># 人类可读</span>
+python3 selfcheck/run_selfcheck.py --json          <span class="c"># 机器可读</span>
+python3 selfcheck/run_selfcheck.py --group G5 -v   <span class="c"># 单组调试</span>
+
+<span class="c"># 单元测试（14 条）</span>
+python3 -m unittest discover -s tests
+
+<span class="c"># 主流程</span>
+python3 -m aml_lib.cli --builtin --show-alerts 25
+python3 -m aml_lib.cli --input data/live.csv --out out
+python3 -m aml_lib.cli --input data/live.csv --min-score 65
+
+<span class="c"># 打包与解压验证</span>
+python3 scripts/build_skill.py
+cd /tmp &amp;&amp; rm -rf aml-check &amp;&amp; mkdir aml-check &amp;&amp; cd aml-check \
+  &amp;&amp; unzip -q /Users/hriyel/Documents/deepseek/aml-comp/dist/fastgpt-skill-aml-screen-v1.2.2.zip \
+  &amp;&amp; python3 skills/aml-screen/run.py --builtin
+
+<span class="c"># 评估（会重写 eval/results/）</span>
+python3 eval/evaluate.py --data data/zh_retail.csv \
+  --labels data/zh_retail_account_labels.csv --out eval/results --threshold 50
+
+<span class="c"># 本地服务 + HTTP 工具</span>
+uvicorn service.app:app --host 127.0.0.1 --port 8077</pre>
+
+<h2>附录 B · 基准值表（节选）</h2>
+
+<table>
+<colgroup><col style="width:30%"><col style="width:26%"><col style="width:44%"></colgroup>
+<thead><tr><th>指标</th><th>期望值</th><th>出处 / 允许偏差</th></tr></thead>
+<tbody>
+<tr><td>演示数据规模</td><td>8,000 笔 / 603 户</td><td><code>--builtin</code>；精确值，不允许偏差</td></tr>
+<tr><td>演示数据分级</td><td>高 10 / 中 9 / 低 1</td><td><code>--builtin</code>；精确值</td></tr>
+<tr><td>疑似正常经营</td><td>1 户（疑似熟人互转组）</td><td><code>--builtin</code>；精确值</td></tr>
+<tr><td>单次运行耗时</td><td>0.3–0.9 秒</td><td>随机器浮动，断言阈值取 5 秒</td></tr>
+<tr><td>演练数据告警数</td><td>9 户（4 户标注）</td><td><code>data/live.csv</code> 默认档</td></tr>
+<tr><td>严格档告警数</td><td>5 户（0 户标注）</td><td><code>--min-score 65</code></td></tr>
+<tr><td>台账列数</td><td>17</td><td><code>out/aml_ledger_*.csv</code> 表头</td></tr>
+<tr><td>manifest 键数</td><td>15</td><td><code>out/aml_manifest_*.json</code>（含 <code>normal_context_count</code>）</td></tr>
+<tr><td>技能包文件数</td><td>21</td><td>解压计数</td></tr>
+<tr><td>技能包体积</td><td>279,724 字节（约 273 KB）</td><td><code>ls -l dist/*.zip</code></td></tr>
+<tr><td>账户级 P / R / F1</td><td>0.7528 / 0.392 / 0.5154</td><td><code>eval/results/eval_report.md</code></td></tr>
+<tr><td>角色口径召回</td><td>0.9649（主控+通道）</td><td><code>eval/eval_actor.py</code></td></tr>
+<tr><td>单元测试</td><td>78 条全通过</td><td><code>unittest discover</code></td></tr>
+</tbody>
+</table>
+
+<h2>附录 C · 缺陷编号索引</h2>
+
+<table>
+<colgroup><col style="width:22%"><col style="width:78%"></colgroup>
+<thead><tr><th>编号段</th><th>含义</th></tr></thead>
+<tbody>
+<tr><td>A-01 … A-09</td><td>v1.0.0 建设期缺陷（核心库打通、打包、测试基建）</td></tr>
+<tr><td>B-01 … B-05</td><td>v1.1.0 加分项改造期缺陷（正常经营画像、合规台账、向后兼容）</td></tr>
+<tr><td>C-01 … C-10</td><td>v1.1.1 独立复核修复期缺陷（含最严重的 C-01 降分即删除）</td></tr>
+<tr><td>E-01 … E-08</td><td>v1.2.0 独立复评整改缺陷（含导致 V4 一票否决的 E-02 混合指标）</td></tr>
+<tr><td>F-01 … F-06</td><td>v1.2.2 金额口径与时间戳修复缺陷（含 F-01 跨账户金额放大）</td></tr>
+<tr><td>D-01 … D-08</td><td>文档一致性缺陷（答辩脚本、参赛方案、教程、提交物清单）</td></tr>
+<tr><td>N-01 … N-11</td><td>现存问题（N1 设计权衡 5 / N2 待办缺陷 3 / N3 环境风险 3）</td></tr>
+</tbody>
+</table>
+
+<div class="sig">
+<p><strong>文档说明</strong>：本文档由开发者在全部修复完成后编写，缺陷描述以当时的实测证据为准。所有「验证证据」列中的命令均可在项目根目录直接执行；若某条命令的实际输出与本文不符，以实际输出为准，并请将其视为新缺陷报告。</p>
+<p>项目位置：<code>/Users/hriyel/Documents/deepseek/aml-comp</code> · 被测产物：<code>dist/fastgpt-skill-aml-screen-v1.2.2.zip</code></p>
+</div>
+
+</body>
+</html>

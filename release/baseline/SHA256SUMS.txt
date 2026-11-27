@@ -1,0 +1,9 @@
+# SHA256SUMS.txt —— release/baseline 校验清单
+# 校验方式：在本目录执行  shasum -a 256 -c SHA256SUMS.txt
+# 生成时间: 2026-11-27 12:48:17 CST (+0800)
+# 被测版本: v1.2.0
+# [基线包]
+97b06004893b163906d3e157f7c37bb006d7cc381198965066c48b19825dd6db  aml-comp-baseline-20261127-1248.zip
+# [随包清单与变更单]
+2656f5a8ca24a5986b194fe32fa72b989f9eeeadf710e62a8ec0b31bde79a45c  CHANGELOG.md
+1eecb3c22ce339bbb0390324f0ee91067ae79e0f23f411a587b4f0af30c7e071  requirements.txt

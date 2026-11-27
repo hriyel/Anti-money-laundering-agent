@@ -1,0 +1,395 @@
+{
+  "generated_at": "2026-11-27 12:46:54",
+  "overall": "pass",
+  "passed": 39,
+  "failed": 0,
+  "total": 39,
+  "groups": [
+    {
+      "id": "G1",
+      "name": "环境与依赖",
+      "passed": 4,
+      "failed": 0,
+      "checks": [
+        {
+          "id": "G1-1",
+          "desc": "Python 主版本 ≥ 3.8",
+          "status": "pass",
+          "actual": "Python 3.12.6",
+          "expected": "主版本 ≥ 3.8",
+          "evidence": "sys.version_info"
+        },
+        {
+          "id": "G1-2",
+          "desc": "import aml_lib 成功",
+          "status": "pass",
+          "actual": "import 成功，__version__=1.2.0",
+          "expected": "import aml_lib 成功且可读 __version__",
+          "evidence": "python3 -c \"import aml_lib; print(aml_lib.__version__)\""
+        },
+        {
+          "id": "G1-3",
+          "desc": "aml_lib 仅使用标准库（AST 扫描 import）",
+          "status": "pass",
+          "actual": "13 个模块文件、14 个顶层导入，全部属标准库",
+          "expected": "仅标准库，无第三方导入",
+          "evidence": "AST 扫描 aml_lib/*.py 的 import 语句"
+        },
+        {
+          "id": "G1-4",
+          "desc": "dist/ 恰好存在 v1.2.0 一个 zip（历史版本已归档）",
+          "status": "pass",
+          "actual": "dist/ 下 1 个 zip：fastgpt-skill-aml-screen-v1.2.0.zip",
+          "expected": "恰好 1 个：fastgpt-skill-aml-screen-v1.2.0.zip",
+          "evidence": "ls dist/*.zip"
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "name": "技能包完整性",
+      "passed": 7,
+      "failed": 0,
+      "checks": [
+        {
+          "id": "G2-1",
+          "desc": "v1.2.0 解压后文件数 == 21",
+          "status": "pass",
+          "actual": "21 个文件",
+          "expected": "21 个文件",
+          "evidence": "zipfile 解压 dist/fastgpt-skill-aml-screen-v1.2.0.zip"
+        },
+        {
+          "id": "G2-2",
+          "desc": "入口与文档四件套齐备",
+          "status": "pass",
+          "actual": "缺失：无",
+          "expected": "存在 skills/aml-screen/SKILL.md / skills/aml-screen/run.py / skills/aml-explain/SKILL.md / entrypoint.sh",
+          "evidence": "检查解压目录内文件"
+        },
+        {
+          "id": "G2-3",
+          "desc": "aml_lib/baseline.py 与 ledger.py 存在",
+          "status": "pass",
+          "actual": "缺失：无",
+          "expected": "存在 aml_lib/baseline.py 与 aml_lib/ledger.py",
+          "evidence": "检查解压目录内文件"
+        },
+        {
+          "id": "G2-4",
+          "desc": "data/demo.csv 存在且非空",
+          "status": "pass",
+          "actual": "1028145 字节",
+          "expected": "存在且非空（实测约 1.0 MB）",
+          "evidence": "检查解压目录内 data/demo.csv"
+        },
+        {
+          "id": "G2-5",
+          "desc": "包内无任何 *label* CSV（标签隔离红线）",
+          "status": "pass",
+          "actual": "命中：无",
+          "expected": "包内不含任何文件名匹配 *label* 的 CSV（标签隔离红线）",
+          "evidence": "遍历解压目录内全部 .csv 文件名"
+        },
+        {
+          "id": "G2-6",
+          "desc": "SKILL.md 正文含 \"8,000\"",
+          "status": "pass",
+          "actual": "出现 1 次",
+          "expected": "正文含 \"8,000\"（与内置演示数据口径一致）",
+          "evidence": "skills/aml-screen/SKILL.md"
+        },
+        {
+          "id": "G2-7",
+          "desc": "SKILL.md 正文不含 \"1 万笔\"",
+          "status": "pass",
+          "actual": "命中：无",
+          "expected": "正文不含 \"1 万笔\"（演示数据只有 8,000 笔）",
+          "evidence": "skills/aml-screen/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "name": "运行正确性",
+      "passed": 8,
+      "failed": 0,
+      "checks": [
+        {
+          "id": "G3-1",
+          "desc": "skills/aml-screen/run.py --builtin 退出码 0",
+          "status": "pass",
+          "actual": "退出码 0",
+          "expected": "退出码 0",
+          "evidence": "cd <解压目录> && python3 skills/aml-screen/run.py --builtin"
+        },
+        {
+          "id": "G3-2",
+          "desc": "stdout 含 \"8,000\"",
+          "status": "pass",
+          "actual": "含 \"8,000\"：是",
+          "expected": "stdout 含 \"8,000\"（交易笔数）",
+          "evidence": "python3 skills/aml-screen/run.py --builtin"
+        },
+        {
+          "id": "G3-3",
+          "desc": "stdout 含 \"603\"",
+          "status": "pass",
+          "actual": "含 \"603\"：是",
+          "expected": "stdout 含 \"603\"（涉及账户数）",
+          "evidence": "python3 skills/aml-screen/run.py --builtin"
+        },
+        {
+          "id": "G3-4",
+          "desc": "高风险 10 户",
+          "status": "pass",
+          "actual": "高风险 10 户",
+          "expected": "高风险 10 户",
+          "evidence": "python3 skills/aml-screen/run.py --builtin（正则解析 stdout）"
+        },
+        {
+          "id": "G3-5",
+          "desc": "中风险 9 户",
+          "status": "pass",
+          "actual": "中风险 9 户",
+          "expected": "中风险 9 户",
+          "evidence": "python3 skills/aml-screen/run.py --builtin（正则解析 stdout）"
+        },
+        {
+          "id": "G3-6",
+          "desc": "低风险 1 户",
+          "status": "pass",
+          "actual": "低风险 1 户",
+          "expected": "低风险 1 户",
+          "evidence": "python3 skills/aml-screen/run.py --builtin（正则解析 stdout）"
+        },
+        {
+          "id": "G3-7",
+          "desc": "stdout 含 \"疑似正常经营\"",
+          "status": "pass",
+          "actual": "含 \"疑似正常经营\"：是",
+          "expected": "stdout 含 \"疑似正常经营\"（家庭互转群标注）",
+          "evidence": "python3 skills/aml-screen/run.py --builtin"
+        },
+        {
+          "id": "G3-8",
+          "desc": "单次运行耗时 < 5 秒",
+          "status": "pass",
+          "actual": "耗时 0.82 秒（自报 0.74 秒）",
+          "expected": "< 5 秒",
+          "evidence": "python3 skills/aml-screen/run.py --builtin（wall clock + stdout 耗时行）"
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "name": "数据契约",
+      "passed": 6,
+      "failed": 0,
+      "checks": [
+        {
+          "id": "G4-1",
+          "desc": "--json 输出可解析",
+          "status": "pass",
+          "actual": "JSON 可解析",
+          "expected": "--json 输出可被 json.loads 解析",
+          "evidence": "python3 -m aml_lib.cli --builtin --json --no-files"
+        },
+        {
+          "id": "G4-2",
+          "desc": "顶层含 summary / alerts / params",
+          "status": "pass",
+          "actual": "缺失：无（现有 12 个顶层键）",
+          "expected": "含 summary / alerts / params 三个顶层键",
+          "evidence": "python3 -m aml_lib.cli --builtin --json"
+        },
+        {
+          "id": "G4-3",
+          "desc": "summary 含三个计数字段且数值正确",
+          "status": "pass",
+          "actual": "缺失：无；数值 8000 / 603 / 10",
+          "expected": "字段齐备且为 8000 / 603 / 10",
+          "evidence": "python3 -m aml_lib.cli --builtin --json"
+        },
+        {
+          "id": "G4-4",
+          "desc": "alerts 非空且每条字段齐备",
+          "status": "pass",
+          "actual": "20 条告警；问题：无",
+          "expected": "alerts 非空且每条含 account / risk_score / risk_level / rules / evidence",
+          "evidence": "python3 -m aml_lib.cli --builtin --json"
+        },
+        {
+          "id": "G4-5",
+          "desc": "存在非空 model_only 键",
+          "status": "pass",
+          "actual": "list，9 条，首条 AC000279（69 分）",
+          "expected": "存在非空 model_only 键（无监督线索）",
+          "evidence": "python3 -m aml_lib.cli --builtin --json"
+        },
+        {
+          "id": "G4-6",
+          "desc": "evidence 同时含 rule_id 与 facts",
+          "status": "pass",
+          "actual": "样例 AC000065：rule_id=R08，facts 2 条",
+          "expected": "任一条 evidence 含 rule_id 与 facts",
+          "evidence": "python3 -m aml_lib.cli --builtin --json"
+        }
+      ]
+    },
+    {
+      "id": "G5",
+      "name": "可审计性",
+      "passed": 8,
+      "failed": 0,
+      "checks": [
+        {
+          "id": "G5-1",
+          "desc": "台账 CSV 列数 >= 20 且含关键列（语义断言）",
+          "status": "pass",
+          "actual": "20 列、9 行数据",
+          "expected": ">= 20 列且含关键列",
+          "evidence": "读取 ledger_csv_path 的表头"
+        },
+        {
+          "id": "G5-2",
+          "desc": "首个台账编号匹配 ^AML-.+-\\d{3}$",
+          "status": "pass",
+          "actual": "首条编号 AML-SC-A-001",
+          "expected": "匹配 ^AML-.+-\\d{3}$（实测形如 AML-<批次号>-001）",
+          "evidence": "python3 -m aml_lib.cli --input data/live.csv --json"
+        },
+        {
+          "id": "G5-3",
+          "desc": "manifest 含 14 基础键且增强键不越界（语义断言）",
+          "status": "pass",
+          "actual": "17 个键（14 基础 + 3 增强）",
+          "expected": "含 14 个基础键，额外键仅限 3 个已登记增强键",
+          "evidence": "python3 -m aml_lib.cli --builtin --json（读 manifest）",
+          "deviation": "D-02"
+        },
+        {
+          "id": "G5-4",
+          "desc": "data_sha256 为 64 位十六进制",
+          "status": "pass",
+          "actual": "64 位：d1a788df864df9cc…",
+          "expected": "64 位小写十六进制",
+          "evidence": "python3 -m aml_lib.cli --input data/live.csv --json（读 manifest.data_sha256）"
+        },
+        {
+          "id": "G5-5",
+          "desc": "不同 --batch-id 下 result_sha256 相同",
+          "status": "pass",
+          "actual": "SC-A 29b8c8467f7f / SC-B 29b8c8467f7f",
+          "expected": "同一输入、不同 --batch-id 时 result_sha256 相同（同输入同判定）",
+          "evidence": "两次 python3 -m aml_lib.cli --input data/live.csv --batch-id SC-A|SC-B --json"
+        },
+        {
+          "id": "G5-6",
+          "desc": "不同 --batch-id 下 report_sha256 不同",
+          "status": "pass",
+          "actual": "SC-A d833e0b144d6 / SC-B 138888d05c85（不同）",
+          "expected": "不同 --batch-id 时 report_sha256 不同（报告含批次号/时间）",
+          "evidence": "两次 python3 -m aml_lib.cli --input data/live.csv --batch-id SC-A|SC-B --json"
+        },
+        {
+          "id": "G5-7",
+          "desc": "内联 CSV 的 manifest < 5000 字节",
+          "status": "pass",
+          "actual": "1304 字节",
+          "expected": "< 5000 字节",
+          "evidence": "screen(data=<CSV 文本>, write_files=False) → manifest"
+        },
+        {
+          "id": "G5-8",
+          "desc": "内联 CSV 的 data_file 为 <inline-csv>",
+          "status": "pass",
+          "actual": "data_file = <inline-csv>",
+          "expected": "data_file 为 <inline-csv>（不把整份 CSV 塞进 manifest）",
+          "evidence": "screen(data=<CSV 文本>, write_files=False) → manifest.data_file"
+        }
+      ]
+    },
+    {
+      "id": "G6",
+      "name": "文档与产物一致性",
+      "passed": 6,
+      "failed": 0,
+      "checks": [
+        {
+          "id": "G6-1",
+          "desc": "提交物清单主推 v1.2.0.zip 且不含 v1.0.0.zip",
+          "status": "pass",
+          "actual": "v1.2.0.zip 出现，v1.0.0.zip 未出现",
+          "expected": "出现 v1.2.0.zip 且不出现 v1.0.0.zip",
+          "evidence": "dist/提交物清单.md"
+        },
+        {
+          "id": "G6-2",
+          "desc": "README.md 版本标识与交付包一致",
+          "status": "pass",
+          "actual": "引用 fastgpt-skill-aml-screen-v1.2.0.zip；版本 1.2.0 已出现",
+          "expected": "README.md 指向交付用技能包；理想状态为出现 1.2.0（见 D-01）",
+          "evidence": "README.md"
+        },
+        {
+          "id": "G6-3",
+          "desc": "docs/ 与 dist/ 无过时统计数字",
+          "status": "pass",
+          "actual": "违例 0 处",
+          "expected": "docs/ 与 dist/ 的 .md 不出现 \"19 个文件\" / \"254 KB\" / \"267 KB\"（同行含 v1.0.0 的历史注记放行）",
+          "evidence": "扫描 docs/**/*.md 与 dist/**/*.md（共 10 个文件）"
+        },
+        {
+          "id": "G6-4",
+          "desc": "参赛方案含「对照赛题加分项」",
+          "status": "pass",
+          "actual": "含「对照赛题加分项」：是（第 154 行）",
+          "expected": "含「对照赛题加分项」",
+          "evidence": "docs/参赛方案.md"
+        },
+        {
+          "id": "G6-5",
+          "desc": "答辩演示脚本-v2 含 v1.2.0",
+          "status": "pass",
+          "actual": "出现 6 次",
+          "expected": "含 1.2.0",
+          "evidence": "docs/答辩演示脚本-v2-现场对齐.md"
+        },
+        {
+          "id": "G6-6",
+          "desc": "docs/ 存在本机FastGPT部署实况.md",
+          "status": "pass",
+          "actual": "存在，8238 字节",
+          "expected": "docs/ 下存在 本机FastGPT部署实况.md",
+          "evidence": "docs/本机FastGPT部署实况.md"
+        }
+      ]
+    }
+  ],
+  "score_hint": 100,
+  "score_breakdown": {
+    "coverage": 100,
+    "deviation_penalty": 0,
+    "formula": "round(100*passed/total) - 2*sum(severity==warn)"
+  },
+  "deviations": [
+    {
+      "id": "D-02",
+      "severity": "note",
+      "title": "manifest 为 17 键（14 基础 + 3 增强），赛题口径 14 键",
+      "detail": "在 14 个基础键之外增加 normal_context_count（疑似正常经营户数）、audit_payload_sha256、audit_payload_version 三个已登记增强键；自测以「14 基础键齐全 + 增强键不越界」的语义口径为准，不视为缺陷。",
+      "fix": "无需整改；文档中注明 17 键 = 14 基础 + 3 增强即可。",
+      "checks": [
+        "G5-3"
+      ]
+    }
+  ],
+  "duration_seconds": 1.8,
+  "environment": {
+    "python": "3.12.6",
+    "platform": "darwin",
+    "project_root": "/Users/hriyel/Documents/deepseek/aml-comp",
+    "checker_version": "1.0.0"
+  }
+}

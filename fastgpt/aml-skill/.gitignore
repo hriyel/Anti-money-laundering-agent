@@ -1,0 +1,11 @@
+.env
+.env.*
+.git/
+.cache/
+*.key
+*.pem
+__pycache__/
+*.pyc
+out/
+dist/
+.DS_Store

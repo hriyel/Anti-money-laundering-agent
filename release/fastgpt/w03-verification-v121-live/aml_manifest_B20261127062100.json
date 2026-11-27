@@ -1,0 +1,53 @@
+{
+  "run_id": "B20261127062100-20261127062100",
+  "run_at": "2026-11-27 06:21:00",
+  "batch_id": "B20261127062100",
+  "data_file": "/workspace/user_files/live.csv",
+  "data_sha256": "d1a788df864df9ccbd05f74935f929dd4c2fddfb226c160d397475f7f223782a",
+  "data_rows": 1199,
+  "data_accounts": 57,
+  "engine_version": "1.2.1",
+  "params": {
+    "window_hours": 24,
+    "min_counterparties": 5,
+    "amount_threshold": 100000.0,
+    "cash_threshold": 50000.0,
+    "transfer_threshold": 500000.0,
+    "dormant_days": 90,
+    "fast_out_hours": 24,
+    "fast_out_ratio": 0.8,
+    "spike_multiple": 5.0,
+    "evade_window_days": 7,
+    "cycle_max_len": 6,
+    "chain_max_len": 5,
+    "group_window_days": 7,
+    "baseline_days": 90,
+    "sensitivity": "medium",
+    "max_alerts": 20,
+    "min_amount_for_graph": 20000.0,
+    "output_language": "zh",
+    "seed": 20261120,
+    "rule_base_score": 50,
+    "model_percentile_low": 90.0,
+    "model_percentile_high": 97.0,
+    "model_only_cap": 69,
+    "min_alert_score": 50
+  },
+  "rule_hit_counts": {
+    "R01": 2,
+    "R02": 1,
+    "R05": 8,
+    "R06": 3
+  },
+  "alert_count": 9,
+  "levels": {
+    "高": 1,
+    "中": 4,
+    "低": 4
+  },
+  "normal_context_count": 4,
+  "result_sha256": "29b8c8467f7fb66513fdb9bad7316c8fd405cd05a821a05d1ecf596bbf758002",
+  "audit_payload_version": 1,
+  "audit_payload_sha256": "28d08570aaedacd6d108b6970da9b73746ef15dc477a00c4edeba6af93ec48be",
+  "report_sha256": "dfd1fa811ad6948a9c4cc9555f2b4ff76fbddd2b89ebd3abbb9265bd91d9256d"
+}

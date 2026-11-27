@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# 运行产物（每次筛查都会重写，不入库）
+out/
+
+# 编辑器 / 系统
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.log
+
+# 本地密钥（技能包 .gitignore 已单独约定）
+.env
+*.key
+*.pem

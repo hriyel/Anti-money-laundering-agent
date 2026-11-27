@@ -1,0 +1,14 @@
+{
+  "alerts": 89,
+  "positive_core": 57,
+  "positive_any": 171,
+  "tp_core": 55,
+  "tp_any": 67,
+  "fp": 22,
+  "precision": 0.7528,
+  "recall_core": 0.9649,
+  "recall_any_role": 0.3918,
+  "recall_scene": 0.9722,
+  "scenes": 36,
+  "scenes_hit": 35
+}

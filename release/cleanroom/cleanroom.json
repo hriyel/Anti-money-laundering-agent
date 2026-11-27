@@ -1,0 +1,56 @@
+{
+  "verification_id": "cleanroom-container-20261127-1721",
+  "verified_at": "2026-11-27T17:21:28+08:00",
+  "kind": "container-isolated rerun (NOT a physically separate machine)",
+  "artifact": {
+    "zip": "fastgpt-skill-aml-screen-v1.2.2.zip",
+    "bytes": 279724,
+    "files": 21,
+    "label_files": 0
+  },
+  "isolation_measures": [
+    "--network none 断网（容器内 pypi.org 解析数为 0）",
+    "docker run --rm 全新容器，无状态残留",
+    "仅只读挂载解压后的包（-v /pkg:ro），不挂载仓库目录，容器内先 cp 到 /work 再运行",
+    "容器内无 /Users/hriyel/Documents/deepseek 路径（证明不依赖仓库）",
+    "python3 -S 禁用 site-packages：第三方包一律不可用，仍成功 = 纯标准库",
+    "镜像自带 Python 3.13.5，宿主为 3.12.6（跨小版本大版本）"
+  ],
+  "environment": {
+    "container_image": "registry.cn-hangzhou.aliyuncs.com/fastgpt/fastgpt-code-sandbox:v5.0.0",
+    "image_digest": "sha256:db65b3529797a2e99e4c9f6a39ee221d2954a30b70faf8e702df82cefe212532",
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "arch": "aarch64",
+    "python": "3.13.5",
+    "host_python": "3.12.6 (macOS arm64)"
+  },
+  "results": {
+    "total_transactions": 8000,
+    "screened_accounts": 603,
+    "levels": {"高": 10, "中": 9, "低": 1},
+    "normal_context_accounts": 1,
+    "ledger_rows": 20,
+    "ledger_columns": 20,
+    "manifest_keys": 17,
+    "manifest_enhanced_keys": ["normal_context_count", "audit_payload_sha256", "audit_payload_version"],
+    "engine_version": "1.2.2",
+    "run_at": "2026-11-27 09:21:28+00:00",
+    "elapsed_seconds": 0.638
+  },
+  "fingerprints": {
+    "data_sha256_16": "1bf2bb09983c0a59",
+    "result_sha256": "38a6fcd91731e64fc32ec8096d171ffe",
+    "audit_payload_sha256": "f9cb634f220e56b50eb2c4169b988843",
+    "cross_env_match": {
+      "host_v1.2.1": "38a6fcd9…eda0aa72 (result) / f9cb634f…15ca8abd (audit) 一致",
+      "fastgpt_sandbox_v1.2.1": "同上，逐位一致",
+      "container_v1.2.2": "同上，逐位一致",
+      "conclusion": "三环境（macOS 3.12.6 / FastGPT 沙箱 / Debian 3.13.5 断网容器）结果指纹逐位相同"
+    }
+  },
+  "residual_gaps": [
+    "仍运行在同一台物理机上，不能排除硬件层面的共性缺陷（如内存位错）",
+    "操作者仍是整改执行人本人，非第三方独立复验",
+    "技能包不含 tests/ 与 eval/，容器内验证只覆盖运行时路径，不覆盖 78 条单测（单测需仓库，已在宿主跑过）"
+  ]
+}

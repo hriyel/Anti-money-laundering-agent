@@ -1,0 +1,71 @@
+# 零售客户反洗钱异常行为甄别 Skill
+
+农行杯金融AI智能体开发大赛 · 赛道三① · 零售客户反洗钱异常行为甄别技能模块
+
+**一句话**：把一份零售客户交易流水，变成一份"可疑账户 + 可回溯证据链"的核查线索清单——规则引擎 R01–R12 为主通道，图分析与无监督异常分做交叉印证，风险融合后输出分级告警，每条结论都能点回具体交易。整个技能以 FastGPT Skill 包形式交付，零第三方依赖，导入即用。
+
+## 交付物一览
+
+| 交付物 | 路径 | 用途 |
+|---|---|---|
+| FastGPT 技能包 | `dist/fastgpt-skill-aml-screen-v1.2.2.zip` | 工作台 → 技能 → 导入 ZIP，主路径 |
+| 技能源码 | `fastgpt/aml-skill/` | `skills/aml-screen`、`skills/aml-explain`、`entrypoint.sh` |
+| 核心引擎 | `aml_lib/` | 校验、特征、规则、图分析、融合、报告，纯标准库 |
+| HTTP 服务 | `service/app.py` | `uvicorn service.app:app --port 8077`，次路径 |
+| OpenAPI 描述 | `fastgpt/http-tool-openapi.json` | FastGPT「HTTP 工具 → 通过 OpenAPI 导入」 |
+| 离线演示页 | `web/index.html` | 单文件、无外网依赖，现场兜底 |
+| 评估脚本 | `eval/evaluate.py` | 账户级/交易级 P·R·F1 + E1–E4 消融 |
+| 参赛方案 | `docs/参赛方案.md` | 主文档 |
+| 接入手册 | `docs/FastGPT接入手册.md` | 三条落地路径的操作步骤 |
+| 答辩脚本 | `docs/答辩演示脚本.md` | 5 分钟现场逐秒稿 |
+
+## 快速开始（本地，不依赖 FastGPT）
+
+```bash
+cd aml-comp
+python3 -m aml_lib.cli --input data/zh_retail.csv --out out --show-alerts 10   # 跑一次筛查
+python3 -m aml_lib.cli --builtin --show-alerts 5                             # 用内置演示集跑一次
+python3 eval/evaluate.py --data data/zh_retail.csv \
+        --labels data/zh_retail_account_labels.csv --out eval/results        # E1/E2/E4 消融
+python3 eval/eval_actor.py                                                  # 角色口径（主控/通道/对手）
+python3 eval/eval_e3.py                                                     # E3 压力集 + 交易级指标
+python3 -m unittest discover -s tests                                       # 14 条单元测试
+python3 scripts/build_skill.py                                               # 重新打包技能包
+```
+
+演示三步：
+
+```bash
+uvicorn service.app:app --host 127.0.0.1 --port 8077     # 终端 1：起服务
+open web/index.html                                       # 浏览器：演示台（或经 http://127.0.0.1:8077/ 访问）
+```
+
+## 目录结构
+
+```
+aml-comp/
+├── aml_lib/            # 核心引擎（零依赖）：dataio/features/rules/graph/fusion/report/screen/explain/cli
+├── fastgpt/
+│   ├── aml-skill/      # Skill 包源码（skills/*、entrypoint.sh、requirements.txt、内置演示数据）
+│   └── http-tool-openapi.json
+├── service/app.py      # FastAPI：/health、/v1/aml/screen、/v1/aml/explain
+├── web/index.html      # 离线单页演示台
+├── eval/               # 评估脚本与结果（eval/results/）
+├── data/               # 模拟数据 + 答案表（答案表不进技能包）
+├── scripts/            # build_skill.py 等构建脚本
+├── docs/               # 设计笔记、参赛方案、接入手册、答辩脚本
+└── dist/               # 打包产物
+```
+
+## 判定口径（与方案 PDF 一致）
+
+- **规则 R01–R12**：分散转出 / 集中转入 / 阈值规避 / 睡眠户激活 / 快进快出 / 循环转账 / 多层接力 / 集散组合 / 群组对倒 / 现金通道 / 跨行跨币种 / 行为基线偏离。
+- **观察窗口** W=24h（可调 48h 现场对比），**阈值** M=100,000 元，现金 θ=50,000，划转 θ=500,000，睡眠期 D=90 天，快进快出 T=24h / ρ=80%。
+- **风险分** = min(100, 最高规则基础分 + R08 组合 +20 + 命中≥3 条 +10 + 无监督加成 10/20)；等级 **高 ≥80 / 中 60–79 / 低 40–59**，低于 50 不输出。
+- **可解释性**：每条告警携带"事实描述 + 资金路径 + 时间区间 + 涉及交易"，可直接作为可疑交易报告素材。
+
+## 合规边界
+
+- 数据最小化、脱敏；技能在沙箱内本地执行，不外传数据。
+- 结论一律表述为"线索 / 疑似 / 建议复核"，不直接断言洗钱。
+- AI 承担初筛与证据整理，最终定性由人工复核完成；误报可解释、可回溯。

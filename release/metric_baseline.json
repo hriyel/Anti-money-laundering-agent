@@ -1,0 +1,252 @@
+{
+  "schema": "aml-metric-baseline/1",
+  "generated_at": "2026-11-27T14:35:00+08:00",
+  "release": "v1.2.2",
+  "purpose": "唯一对外指标来源。任何材料（方案/答辩稿/提交清单/PDF）中的数字必须能在本文件找到同名项，否则不得使用。",
+  "generation_commands": {
+    "account_level": "python3 eval/evaluate.py",
+    "role_level": "python3 eval/eval_actor.py",
+    "supplementary": "python3 eval/eval_supplementary.py",
+    "unittest": "python3 -m unittest discover -s tests",
+    "selfcheck": "python3 selfcheck/run_selfcheck.py",
+    "package": "python3 scripts/build_skill.py"
+  },
+  "dataset": {
+    "main": {
+      "file": "data/zh_retail.csv",
+      "sha256": "5ad546a4cf2fc4785bbb596f3e4310970abdd49a9622bbaecdd938addc672d80",
+      "rows": null,
+      "accounts": 603,
+      "customers": null,
+      "positive_accounts": 171,
+      "positive_rate": 0.2836
+    },
+    "demo": {
+      "file": "data/demo.csv",
+      "sha256": "1bf2bb09983c0a59f2eb6152f3e4676b9f501b15e15ac0ee858009b2e57f14bc",
+      "note": "技能包内置演示数据；真机验证输出的 data_sha256 前 8 位应为 1bf2bb09"
+    },
+    "synthetic_notice": "全部为程序合成数据（固定种子 20261120），正样本率 28.36%，显著高于真实场景（通常 <1%），真实业务口径不可外推。"
+  },
+  "account_level": {
+    "scope": "603 户全部账户；FP 含通道/对手账户",
+    "value": {
+      "alerts": 89,
+      "tp": 67,
+      "fp": 22,
+      "fn": 104,
+      "precision": 0.7528,
+      "recall": 0.3918,
+      "f1": 0.5154,
+      "fpr": 0.0509
+    }
+  },
+  "role_level": {
+    "r_actor": {
+      "hits": 55,
+      "denominator": 57,
+      "value": 0.9649,
+      "note": "主控账户召回"
+    },
+    "r_scene": {
+      "hits": 35,
+      "denominator": 36,
+      "value": 0.9722,
+      "note": "至少命中 1 个账户的异常场景占比"
+    },
+    "core_coverage_ratio": {
+      "value": 1.1754,
+      "numerator": 67,
+      "denominator": 57,
+      "is_rate": false,
+      "note": "命中账户（含通道/对手）÷ 主控总数，分子分母不同源，可大于 1，不是召回率"
+    },
+    "mixing_rule": "P（603 户口径）与 R_actor（57 户口径）不得相乘或拼成任何 F1。"
+  },
+  "transaction_level": {
+    "full": {
+      "definition": "按 evidence.txn_ids 全量回查",
+      "value": {
+        "predicted": 533,
+        "positive": 843,
+        "tp": 297,
+        "fp": 236,
+        "fn": 546,
+        "precision": 0.5572,
+        "recall": 0.3523,
+        "f1": 0.4317
+      }
+    },
+    "display_sample": {
+      "definition": "仅报告展示的 6–9 笔/条",
+      "value": {
+        "predicted": 459,
+        "positive": 843,
+        "tp": 270,
+        "fp": 189,
+        "fn": 573,
+        "precision": 0.5882,
+        "recall": 0.3203,
+        "f1": 0.4147
+      },
+      "warning": "不得作为交易级识别性能引用"
+    },
+    "stress": {
+      "predicted": 444,
+      "positive": 843,
+      "tp": 270,
+      "fp": 174,
+      "fn": 573,
+      "precision": 0.6081,
+      "recall": 0.3203,
+      "f1": 0.4196
+    }
+  },
+  "ablation": {
+    "E1_rules_only": {
+      "alerts": 89,
+      "tp": 67,
+      "fp": 22,
+      "fn": 104,
+      "precision": 0.7528,
+      "recall": 0.3918,
+      "f1": 0.5154,
+      "fpr": 0.0509
+    },
+    "E2_rules_plus_model": {
+      "alerts": 89,
+      "tp": 67,
+      "fp": 22,
+      "fn": 104,
+      "precision": 0.7528,
+      "recall": 0.3918,
+      "f1": 0.5154,
+      "fpr": 0.0509
+    },
+    "E4_no_graph_rules": {
+      "alerts": 74,
+      "tp": 52,
+      "fp": 22,
+      "fn": 119,
+      "precision": 0.7027,
+      "recall": 0.3041,
+      "f1": 0.4245,
+      "fpr": 0.0509
+    },
+    "E4_no_baseline_rules": {
+      "alerts": 83,
+      "tp": 61,
+      "fp": 22,
+      "fn": 110,
+      "precision": 0.7349,
+      "recall": 0.3567,
+      "f1": 0.4803,
+      "fpr": 0.0509
+    },
+    "E4_no_graph_no_baseline": {
+      "alerts": 67,
+      "tp": 45,
+      "fp": 22,
+      "fn": 126,
+      "precision": 0.6716,
+      "recall": 0.2632,
+      "f1": 0.3782,
+      "fpr": 0.0509
+    }
+  },
+  "ablation_note": "E1 与 E2 逐位相同 → 无监督通道对最终入选集合无贡献。措辞只能是「当前实验未观察到最终集合增益」，不得写「提升」或「无效」。",
+  "tests": {
+    "unittest": "78 tests OK (0 skip)",
+    "selfcheck": "39/39",
+    "score_hint": 100,
+    "score_hint_note": "SCORE_HINT 只是断言入场券，不等于总分 100 或评级优秀。"
+  },
+  "artifact": {
+    "zip": "dist/fastgpt-skill-aml-screen-v1.2.2.zip",
+    "bytes": 279724,
+    "sha256": "d9d7304de616eb52ea6dd767af995d88270de24f875b97dc8970728247f62af4",
+    "files": 21
+  },
+  "deprecated_v1_1_1": {
+    "note": "旧值仅作历史追溯，任何对外材料不得使用",
+    "account_level": {
+      "alerts": 86,
+      "tp": 64,
+      "fp": 22,
+      "fn": 107,
+      "precision": 0.7442,
+      "recall": 0.3743,
+      "f1": 0.4981,
+      "fpr": 0.0509
+    },
+    "r_scene": 0.944,
+    "unittest": 14,
+    "ledger_columns": 17,
+    "manifest_keys": 15,
+    "zip_bytes": 275078
+  },
+  "unverified": [
+    "真实业务精确率与误报率：合成数据正样本率 28.36%，不可外推",
+    "性能 / 吞吐 / QPS / 内存：仅本机单次端到端耗时，无基准，不可折算",
+    "无监督通道增益：E1≡E2，当前实验未观察到最终集合增益",
+    "「50 是最优阈值」：仅测 4 个点，且 40 与 50 输出完全相同",
+    "压力集作为独立泛化证据：30000 个 txn_id 全部包含在主集内，本质是主集切片",
+    "per_pattern 明细作为类别召回：组内仅 3–36 户，不足以支撑类别级召回声明",
+    "SCORE_HINT 100 表述为「总分 100 / 优秀」"
+  ],
+  "performance": {
+    "scope": "本机 macOS arm64 / Python 3.12.6 / 单机单线程 / 端到端（含解析、特征、规则、融合、报告渲染、台账写出）",
+    "demo_8000": {
+      "seconds": [
+        0.739,
+        0.744,
+        0.751
+      ],
+      "median": 0.744
+    },
+    "main_33535": {
+      "seconds": [
+        3.292,
+        3.294
+      ],
+      "median": 3.293
+    },
+    "measure_note": "两次独立实测；同一进程内重复调用，操作系统缓存已预热，属热态数据。仅代表本机本版本，不可折算 QPS/吞吐，不可线性外推到 20 万笔",
+    "source": "lead 手工 perf_counter 实测 2026-11-27T14:12"
+  },
+  "experimental_findings": {
+    "fn_breakdown": {
+      "total_fn": 104,
+      "counterparty": 102,
+      "mastermind": 2,
+      "channel": 0,
+      "note": "对手角色占 98.1%，是账户级召回偏低的结构性原因；主控召回 55/57=0.9649"
+    },
+    "threshold": {
+      "0_or_40_or_50": "89/67/22 完全相同，因规则基础分下限=50",
+      "65": "35 告警/32TP/3FP，P 0.9143 R 0.1871",
+      "80": "6/5/1，P 0.8333 R 0.0292",
+      "negative": "65→80 精确率非单调（0.9143→0.8333），小样本离散效应，如实保留"
+    },
+    "model_channel": {
+      "model_only_total": 9,
+      "all_true_positives": true,
+      "rescued_mastermind": "AC000286 (cross_bank_fx) — 规则漏判，被 model_only_cap=69 封顶故不进告警",
+      "bonus_effect": {
+        "added": 0,
+        "removed": 0,
+        "rank_changed": "84 of 89",
+        "max_shift": 70,
+        "level_crossed": 20,
+        "rescue_window": 0
+      },
+      "conclusion": "对最终入选集合零增益，只改变复核顺序；主控召回 55/57 是该设计取舍的代价"
+    },
+    "operations": {
+      "six_full_screens_seconds": 21.3,
+      "per_screen_seconds": "约 3.3",
+      "review_hours": "全部为假设值，未经实测"
+    },
+    "source": "exp-runner 实跑 2026-11-27，脚本见 experiments/"
+  }
+}

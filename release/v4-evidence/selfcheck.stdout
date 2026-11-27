@@ -1,0 +1,73 @@
+========================================================================
+aml-comp 参赛技能包自检  v1.2.2（检查器 v1.0.0）
+项目：/Users/hriyel/Documents/deepseek/aml-comp
+时间：2026-11-27 17:28:14
+========================================================================
+
+[G1 环境与依赖]  4/4 通过
+  PASS G1-1  Python 主版本 ≥ 3.8
+  PASS G1-2  import aml_lib 成功
+  PASS G1-3  aml_lib 仅使用标准库（AST 扫描 import）
+  PASS G1-4  dist/ 恰好存在 v1.2.2 一个 zip（历史版本已归档）
+
+[G2 技能包完整性]  7/7 通过
+  PASS G2-1  v1.2.2 解压后文件数 == 21
+  PASS G2-2  入口与文档四件套齐备
+  PASS G2-3  aml_lib/baseline.py 与 ledger.py 存在
+  PASS G2-4  data/demo.csv 存在且非空
+  PASS G2-5  包内无任何 *label* CSV（标签隔离红线）
+  PASS G2-6  SKILL.md 正文含 "8,000"
+  PASS G2-7  SKILL.md 正文不含 "1 万笔"
+
+[G3 运行正确性]  8/8 通过
+  PASS G3-1  skills/aml-screen/run.py --builtin 退出码 0
+  PASS G3-2  stdout 含 "8,000"
+  PASS G3-3  stdout 含 "603"
+  PASS G3-4  高风险 10 户
+  PASS G3-5  中风险 9 户
+  PASS G3-6  低风险 1 户
+  PASS G3-7  stdout 含 "疑似正常经营"
+  PASS G3-8  单次运行耗时 < 5 秒
+
+[G4 数据契约]  6/6 通过
+  PASS G4-1  --json 输出可解析
+  PASS G4-2  顶层含 summary / alerts / params
+  PASS G4-3  summary 含三个计数字段且数值正确
+  PASS G4-4  alerts 非空且每条字段齐备
+  PASS G4-5  存在非空 model_only 键
+  PASS G4-6  evidence 同时含 rule_id 与 facts
+
+[G5 可审计性]  8/8 通过
+  PASS G5-1  台账 CSV 列数 >= 20 且含关键列（语义断言）
+  PASS G5-2  首个台账编号匹配 ^AML-.+-\d{3}$
+  PASS G5-3  manifest 含 14 基础键且增强键不越界（语义断言）
+  PASS G5-4  data_sha256 为 64 位十六进制
+  PASS G5-5  不同 --batch-id 下 result_sha256 相同
+  PASS G5-6  不同 --batch-id 下 report_sha256 不同
+  PASS G5-7  内联 CSV 的 manifest < 5000 字节
+  PASS G5-8  内联 CSV 的 data_file 为 <inline-csv>
+
+[G6 文档与产物一致性]  6/6 通过
+  PASS G6-1  提交物清单主推 v1.2.2.zip 且不含 v1.0.0.zip
+  PASS G6-2  README.md 版本标识与交付包一致
+  PASS G6-3  docs/ 与 dist/ 无过时统计数字
+  PASS G6-4  参赛方案含「对照赛题加分项」
+  PASS G6-5  答辩演示脚本-v2 含 v1.2.2
+  PASS G6-6  docs/ 存在本机FastGPT部署实况.md
+
+------------------------------------------------------------------------
+  G1 环境与依赖          4/4
+  G2 技能包完整性         7/7
+  G3 运行正确性          8/8
+  G4 数据契约           6/6
+  G5 可审计性           8/8
+  G6 文档与产物一致性       6/6
+------------------------------------------------------------------------
+
+已知偏差（不判失败，按严重度提示；warn 每条扣 2 分）：
+  [NOTE] D-02 manifest 为 17 键（14 基础 + 3 增强），赛题口径 14 键
+        在 14 个基础键之外增加 normal_context_count（疑似正常经营户数）、audit_payload_sha256、audit_payload_version 三个已登记增强键；自测以「14 基础键齐全 + 增强键不越界」的语义口径为准，不视为缺陷。
+        整改：无需整改；文档中注明 17 键 = 14 基础 + 3 增强即可。
+
+结论：全部通过（39/39）
+SCORE_HINT: 100

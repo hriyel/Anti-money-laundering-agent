@@ -1,0 +1,11 @@
+# requirements.txt —— 运行依赖声明（基线快照 2026-11-27）
+# 核心引擎零第三方依赖，仅需 Python 3.9+
+# 可选服务端：fastapi uvicorn
+
+# 说明：
+#  1) 核心引擎 aml_lib/ 只用标准库（自测 G1-3 断言第三方 import 数为 0），
+#     因此本文件不 pin 任何核心依赖，避免引入不必要的锁。
+#  2) 服务端 service/app.py 为可选项；需要 HTTP 接口时再装 fastapi + uvicorn。
+#  3) 实测环境见 selfcheck/baseline/env.txt（Python 3.12.6 / macOS 27.2.1 / arm64）。
+#  4) 本快照未提供锁定版本号：服务端依赖未做版本锁定，属已知缺口（建议 W-15 干净环境
+#     重建时一并 pin 出 requirements-lock.txt）。

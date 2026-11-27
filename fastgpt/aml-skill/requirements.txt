@@ -1,0 +1,3 @@
+# 本技能包仅使用 Python 3 标准库（csv/json/statistics/collections/datetime/urllib），
+# 无需安装任何第三方依赖。保留本文件是为了让 entrypoint.sh 的安装步骤在
+# 未来扩展（如引入 numpy 优化大样本）时可以直接启用。

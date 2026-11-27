@@ -1,0 +1,4097 @@
+{
+  "ok": true,
+  "batch_id": "B20261127092128",
+  "summary": {
+    "total_transactions": 8000,
+    "screened_accounts": 603,
+    "alert_candidates": 80,
+    "alerts_returned": 20,
+    "truncated": true,
+    "alerts_network_amount": 8473990.24,
+    "high_risk_accounts": 10,
+    "medium_risk_accounts": 9,
+    "low_risk_accounts": 1,
+    "rule_hit_counts": {
+      "R01": 10,
+      "R02": 13,
+      "R03": 9,
+      "R04": 12,
+      "R05": 36,
+      "R06": 27,
+      "R07": 28,
+      "R08": 3,
+      "R09": 6,
+      "R10": 6,
+      "R11": 1,
+      "R12": 5
+    },
+    "model_only_accounts": 9,
+    "normal_context_accounts": 1,
+    "batch_id": "B20261127092128",
+    "data_range": {
+      "start": "2026-01-01 07:13:00",
+      "end": "2026-09-28 22:07:15"
+    },
+    "total_amount": 111537710.97
+  },
+  "alerts": [
+    {
+      "account": "AC000065",
+      "cust_id": "CU00415",
+      "risk_score": 100,
+      "risk_level": "高",
+      "rules": [
+        "R08",
+        "R01",
+        "R02",
+        "R05"
+      ],
+      "patterns": [
+        "集散组合",
+        "分散转出",
+        "集中转入",
+        "快进快出"
+      ],
+      "model_percentile": 95.02,
+      "model_bonus": 10,
+      "combo_bonus": 30,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R08",
+          "rule_name": "集散组合",
+          "pattern": "Scatter-Gather 集散组合",
+          "score": 70,
+          "facts": [
+            "先由 5 个账户在 24 小时内归集 30.00 万元，随后在 2026-07-25 17:44 起向 5 个对手分散转出 27.50 万元",
+            "集散组合（Scatter-Gather）是典型的资金拆分/归集掩饰手法，两条规则同时命中显著提高可疑度"
+          ],
+          "txn_ids": [
+            "TX0025555",
+            "TX0025580",
+            "TX0025596",
+            "TX0025613",
+            "TX0025621",
+            "TX0025633",
+            "TX0025640",
+            "TX0025650",
+            "TX0025660",
+            "TX0025662"
+          ],
+          "metrics": {
+            "in_amount": 300000.0,
+            "out_amount": 275000.0,
+            "in_cp": 5,
+            "out_cp": 5
+          },
+          "path": [
+            ""
+          ],
+          "start": "2026-07-25 09:40:11",
+          "end": "2026-07-25 21:29:11"
+        },
+        {
+          "rule_id": "R01",
+          "rule_name": "分散转出",
+          "pattern": "Fan-Out 分散转出",
+          "score": 60,
+          "facts": [
+            "24 小时内向 5 个不同对手转出 5 笔、合计 27.50 万元",
+            "其中新出现对手 5 个（占比 100%），呈一次性分散转出特征"
+          ],
+          "txn_ids": [
+            "TX0025633",
+            "TX0025640",
+            "TX0025650",
+            "TX0025660",
+            "TX0025662"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 5,
+            "count": 5,
+            "amount": 275000.0,
+            "new_ratio": 1.0
+          },
+          "path": [],
+          "start": "2026-07-25 17:44:11",
+          "end": "2026-07-25 21:29:11"
+        },
+        {
+          "rule_id": "R02",
+          "rule_name": "集中转入",
+          "pattern": "Fan-In 集中转入",
+          "score": 55,
+          "facts": [
+            "24 小时内由 5 个不同对手转入 5 笔、合计 30.00 万元",
+            "资金来源分散而集中，需关注是否为多账户归集"
+          ],
+          "txn_ids": [
+            "TX0025555",
+            "TX0025580",
+            "TX0025596",
+            "TX0025613",
+            "TX0025621"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 5,
+            "count": 5,
+            "amount": 300000.0
+          },
+          "path": [],
+          "start": "2026-07-25 09:40:11",
+          "end": "2026-07-25 16:00:11"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-07-25 09:40 从 AC000323 转入 6.00 万元",
+            "此后 24 小时内转出 5 笔合计 27.50 万元（窗口转出/该笔转入 = 458%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0025555",
+            "TX0025633",
+            "TX0025640",
+            "TX0025650",
+            "TX0025660",
+            "TX0025662"
+          ],
+          "metrics": {
+            "in_amount": 60000.0,
+            "out_amount": 275000.0,
+            "ratio": 4.5833,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-07-25 09:40:11",
+          "end": "2026-07-25 21:29:11"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0025555",
+          "time": "2026-07-25 09:40:11",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000323",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025580",
+          "time": "2026-07-25 11:35:11",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000196",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025596",
+          "time": "2026-07-25 13:32:11",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000363",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025613",
+          "time": "2026-07-25 14:41:11",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000292",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025621",
+          "time": "2026-07-25 16:00:11",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000532",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025633",
+          "time": "2026-07-25 17:44:11",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000558",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025640",
+          "time": "2026-07-25 18:52:11",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000437",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025650",
+          "time": "2026-07-25 19:52:11",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000213",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025660",
+          "time": "2026-07-25 20:46:11",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000465",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0025662",
+          "time": "2026-07-25 21:29:11",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000088",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核实集中转入后分散转出的交易背景（代收代付、货款分发等），要求客户提供资金来源与用途说明。",
+        "核实收款账户与账户主体的关系，确认是否为代持、出租出借账户；调取大额转出前的资金来源凭证。",
+        "核实资金归集目的与业务背景；对上游多个转入账户做关联分析，排查是否为归集账户。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。"
+      ]
+    },
+    {
+      "account": "AC000130",
+      "cust_id": "CU00468",
+      "risk_score": 100,
+      "risk_level": "高",
+      "rules": [
+        "R08",
+        "R01",
+        "R02",
+        "R05"
+      ],
+      "patterns": [
+        "集散组合",
+        "分散转出",
+        "集中转入",
+        "快进快出"
+      ],
+      "model_percentile": 96.68,
+      "model_bonus": 10,
+      "combo_bonus": 30,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R08",
+          "rule_name": "集散组合",
+          "pattern": "Scatter-Gather 集散组合",
+          "score": 70,
+          "facts": [
+            "先由 5 个账户在 24 小时内归集 30.00 万元，随后在 2026-06-21 13:21 起向 5 个对手分散转出 27.50 万元",
+            "集散组合（Scatter-Gather）是典型的资金拆分/归集掩饰手法，两条规则同时命中显著提高可疑度"
+          ],
+          "txn_ids": [
+            "TX0021296",
+            "TX0021313",
+            "TX0021322",
+            "TX0021326",
+            "TX0021337",
+            "TX0021335",
+            "TX0021343",
+            "TX0021347",
+            "TX0021364",
+            "TX0021375"
+          ],
+          "metrics": {
+            "in_amount": 300000.0,
+            "out_amount": 275000.0,
+            "in_cp": 5,
+            "out_cp": 5
+          },
+          "path": [
+            ""
+          ],
+          "start": "2026-06-21 09:20:25",
+          "end": "2026-06-21 17:47:25"
+        },
+        {
+          "rule_id": "R01",
+          "rule_name": "分散转出",
+          "pattern": "Fan-Out 分散转出",
+          "score": 60,
+          "facts": [
+            "24 小时内向 5 个不同对手转出 5 笔、合计 27.50 万元",
+            "其中新出现对手 5 个（占比 100%），呈一次性分散转出特征"
+          ],
+          "txn_ids": [
+            "TX0021335",
+            "TX0021343",
+            "TX0021347",
+            "TX0021364",
+            "TX0021375"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 5,
+            "count": 5,
+            "amount": 275000.0,
+            "new_ratio": 1.0
+          },
+          "path": [],
+          "start": "2026-06-21 13:21:25",
+          "end": "2026-06-21 17:47:25"
+        },
+        {
+          "rule_id": "R02",
+          "rule_name": "集中转入",
+          "pattern": "Fan-In 集中转入",
+          "score": 55,
+          "facts": [
+            "24 小时内由 5 个不同对手转入 5 笔、合计 30.00 万元",
+            "资金来源分散而集中，需关注是否为多账户归集"
+          ],
+          "txn_ids": [
+            "TX0021296",
+            "TX0021313",
+            "TX0021322",
+            "TX0021326",
+            "TX0021337"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 5,
+            "count": 5,
+            "amount": 300000.0
+          },
+          "path": [],
+          "start": "2026-06-21 09:20:25",
+          "end": "2026-06-21 13:26:25"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-06-21 09:20 从 AC000454 转入 6.00 万元",
+            "此后 24 小时内转出 5 笔合计 27.50 万元（窗口转出/该笔转入 = 458%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0021296",
+            "TX0021335",
+            "TX0021343",
+            "TX0021347",
+            "TX0021364",
+            "TX0021375"
+          ],
+          "metrics": {
+            "in_amount": 60000.0,
+            "out_amount": 275000.0,
+            "ratio": 4.5833,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-06-21 09:20:25",
+          "end": "2026-06-21 17:47:25"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0021296",
+          "time": "2026-06-21 09:20:25",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000454",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021313",
+          "time": "2026-06-21 11:02:25",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000435",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021322",
+          "time": "2026-06-21 11:52:25",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000369",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021326",
+          "time": "2026-06-21 12:40:25",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000170",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021335",
+          "time": "2026-06-21 13:21:25",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000495",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021337",
+          "time": "2026-06-21 13:26:25",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000490",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021343",
+          "time": "2026-06-21 14:02:25",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000439",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021347",
+          "time": "2026-06-21 14:51:25",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000468",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021364",
+          "time": "2026-06-21 16:28:25",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000560",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021375",
+          "time": "2026-06-21 17:47:25",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000529",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核实集中转入后分散转出的交易背景（代收代付、货款分发等），要求客户提供资金来源与用途说明。",
+        "核实收款账户与账户主体的关系，确认是否为代持、出租出借账户；调取大额转出前的资金来源凭证。",
+        "核实资金归集目的与业务背景；对上游多个转入账户做关联分析，排查是否为归集账户。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。"
+      ]
+    },
+    {
+      "account": "AC000464",
+      "cust_id": "CU00259",
+      "risk_score": 100,
+      "risk_level": "高",
+      "rules": [
+        "R08",
+        "R01",
+        "R02",
+        "R05"
+      ],
+      "patterns": [
+        "集散组合",
+        "分散转出",
+        "集中转入",
+        "快进快出"
+      ],
+      "model_percentile": 94.19,
+      "model_bonus": 10,
+      "combo_bonus": 30,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R08",
+          "rule_name": "集散组合",
+          "pattern": "Scatter-Gather 集散组合",
+          "score": 70,
+          "facts": [
+            "先由 5 个账户在 24 小时内归集 30.00 万元，随后在 2026-05-24 15:35 起向 5 个对手分散转出 27.50 万元",
+            "集散组合（Scatter-Gather）是典型的资金拆分/归集掩饰手法，两条规则同时命中显著提高可疑度"
+          ],
+          "txn_ids": [
+            "TX0017810",
+            "TX0017826",
+            "TX0017843",
+            "TX0017856",
+            "TX0017879",
+            "TX0017870",
+            "TX0017897",
+            "TX0017912",
+            "TX0017921",
+            "TX0017946"
+          ],
+          "metrics": {
+            "in_amount": 300000.0,
+            "out_amount": 275000.0,
+            "in_cp": 5,
+            "out_cp": 5
+          },
+          "path": [
+            ""
+          ],
+          "start": "2026-05-24 10:54:49",
+          "end": "2026-05-24 20:53:49"
+        },
+        {
+          "rule_id": "R01",
+          "rule_name": "分散转出",
+          "pattern": "Fan-Out 分散转出",
+          "score": 60,
+          "facts": [
+            "24 小时内向 5 个不同对手转出 5 笔、合计 27.50 万元",
+            "其中新出现对手 5 个（占比 100%），呈一次性分散转出特征"
+          ],
+          "txn_ids": [
+            "TX0017870",
+            "TX0017897",
+            "TX0017912",
+            "TX0017921",
+            "TX0017946"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 5,
+            "count": 5,
+            "amount": 275000.0,
+            "new_ratio": 1.0
+          },
+          "path": [],
+          "start": "2026-05-24 15:35:49",
+          "end": "2026-05-24 20:53:49"
+        },
+        {
+          "rule_id": "R02",
+          "rule_name": "集中转入",
+          "pattern": "Fan-In 集中转入",
+          "score": 55,
+          "facts": [
+            "24 小时内由 5 个不同对手转入 5 笔、合计 30.00 万元",
+            "资金来源分散而集中，需关注是否为多账户归集"
+          ],
+          "txn_ids": [
+            "TX0017810",
+            "TX0017826",
+            "TX0017843",
+            "TX0017856",
+            "TX0017879"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 5,
+            "count": 5,
+            "amount": 300000.0
+          },
+          "path": [],
+          "start": "2026-05-24 10:54:49",
+          "end": "2026-05-24 16:00:49"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-05-24 10:54 从 AC000462 转入 6.00 万元",
+            "此后 24 小时内转出 5 笔合计 27.50 万元（窗口转出/该笔转入 = 458%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0017810",
+            "TX0017870",
+            "TX0017897",
+            "TX0017912",
+            "TX0017921",
+            "TX0017946"
+          ],
+          "metrics": {
+            "in_amount": 60000.0,
+            "out_amount": 275000.0,
+            "ratio": 4.5833,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-05-24 10:54:49",
+          "end": "2026-05-24 20:53:49"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0017810",
+          "time": "2026-05-24 10:54:49",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000462",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017826",
+          "time": "2026-05-24 12:08:49",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000599",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017843",
+          "time": "2026-05-24 13:18:49",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000222",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017856",
+          "time": "2026-05-24 14:32:49",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000025",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017870",
+          "time": "2026-05-24 15:35:49",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000477",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017879",
+          "time": "2026-05-24 16:00:49",
+          "direction": "in",
+          "amount": 60000.0,
+          "counterparty": "AC000045",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017897",
+          "time": "2026-05-24 17:05:49",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000176",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017912",
+          "time": "2026-05-24 18:19:49",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000231",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017921",
+          "time": "2026-05-24 19:19:49",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000085",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0017946",
+          "time": "2026-05-24 20:53:49",
+          "direction": "out",
+          "amount": 55000.0,
+          "counterparty": "AC000194",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核实集中转入后分散转出的交易背景（代收代付、货款分发等），要求客户提供资金来源与用途说明。",
+        "核实收款账户与账户主体的关系，确认是否为代持、出租出借账户；调取大额转出前的资金来源凭证。",
+        "核实资金归集目的与业务背景；对上游多个转入账户做关联分析，排查是否为归集账户。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。"
+      ]
+    },
+    {
+      "account": "AC000325",
+      "cust_id": "CU00031",
+      "risk_score": 80,
+      "risk_level": "高",
+      "rules": [
+        "R09",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "patterns": [
+        "群组对倒",
+        "快进快出",
+        "循环转账",
+        "多层接力"
+      ],
+      "model_percentile": 91.36,
+      "model_bonus": 10,
+      "combo_bonus": 10,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R09",
+          "rule_name": "固定群组对倒",
+          "pattern": "Bipartite 固定群组对倒",
+          "score": 60,
+          "facts": [
+            "两组账户之间 2 轮双向对倒、跨组交易 5 对：A 组 3 个账户、B 组 3 个账户",
+            "累计金额 50.37 万元，双向金额基本对称，呈固定群组对倒特征"
+          ],
+          "txn_ids": [
+            "TX0014276",
+            "TX0014287",
+            "TX0014336",
+            "TX0014324",
+            "TX0014344",
+            "TX0014342"
+          ],
+          "metrics": {
+            "side_a": 3,
+            "side_b": 3,
+            "pair_count": 5,
+            "rounds": 2,
+            "total_amount": 503655.73
+          },
+          "path": [
+            "AC000204|AC000512|AC000597",
+            "AC000325|AC000395|AC000585"
+          ],
+          "start": "2026-04-26 09:26:02",
+          "end": "2026-04-26 15:47:48"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-04-26 13:47 从 AC000512 转入 5.22 万元",
+            "此后 24 小时内转出 3 笔合计 15.28 万元（窗口转出/该笔转入 = 293%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0014325",
+            "TX0014336",
+            "TX0014417",
+            "TX0014441"
+          ],
+          "metrics": {
+            "in_amount": 52205.41,
+            "out_amount": 152810.31,
+            "ratio": 2.9271,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-04-26 13:47:21",
+          "end": "2026-04-27 11:53:58"
+        },
+        {
+          "rule_id": "R06",
+          "rule_name": "循环转账",
+          "pattern": "Cycle 循环转账",
+          "score": 50,
+          "facts": [
+            "资金链路成环：AC000325 → AC000512 → AC000325（环长 2）",
+            "环上 2 笔交易金额为 5.20 万元、4.96 万元，单程耗时 2026-04-26 14:38 至 2026-04-27 11:00"
+          ],
+          "txn_ids": [
+            "TX0014336",
+            "TX0014430"
+          ],
+          "metrics": {
+            "cycle_length": 2,
+            "max_amount": 51950.02,
+            "total_amount": 101566.82
+          },
+          "path": [
+            "AC000325",
+            "AC000512",
+            "AC000325"
+          ],
+          "start": "2026-04-26 14:38:21",
+          "end": "2026-04-27 11:00:58"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 50,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000597 → AC000325 → AC000512 → AC000585",
+            "起点金额 5.10 万元，末层保留率 99%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0014419",
+            "TX0014441",
+            "TX0014457"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 51022.84,
+            "retention": 0.9896
+          },
+          "path": [
+            "AC000597",
+            "AC000325",
+            "AC000512",
+            "AC000585"
+          ],
+          "start": "2026-04-27 09:42:22",
+          "end": "2026-04-27 13:50:18"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0014276",
+          "time": "2026-04-26 09:26:02",
+          "direction": "out",
+          "amount": 49228.77,
+          "counterparty": "AC000395",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014287",
+          "time": "2026-04-26 10:04:02",
+          "direction": "out",
+          "amount": 49405.63,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014324",
+          "time": "2026-04-26 13:47:21",
+          "direction": "out",
+          "amount": 52205.41,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014325",
+          "time": "2026-04-26 13:47:21",
+          "direction": "in",
+          "amount": 52205.41,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014336",
+          "time": "2026-04-26 14:38:21",
+          "direction": "out",
+          "amount": 51950.02,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014342",
+          "time": "2026-04-26 15:15:48",
+          "direction": "out",
+          "amount": 51238.92,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014344",
+          "time": "2026-04-26 15:47:48",
+          "direction": "out",
+          "amount": 51026.57,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014417",
+          "time": "2026-04-27 09:12:22",
+          "direction": "out",
+          "amount": 51003.92,
+          "counterparty": "AC000597",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014419",
+          "time": "2026-04-27 09:42:22",
+          "direction": "out",
+          "amount": 51022.84,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014430",
+          "time": "2026-04-27 11:00:58",
+          "direction": "out",
+          "amount": 49616.8,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014441",
+          "time": "2026-04-27 11:53:58",
+          "direction": "out",
+          "amount": 49856.37,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014457",
+          "time": "2026-04-27 13:50:18",
+          "direction": "out",
+          "amount": 50493.23,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+        "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000512",
+      "cust_id": "CU00003",
+      "risk_score": 80,
+      "risk_level": "高",
+      "rules": [
+        "R09",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "patterns": [
+        "群组对倒",
+        "快进快出",
+        "循环转账",
+        "多层接力"
+      ],
+      "model_percentile": 90.03,
+      "model_bonus": 10,
+      "combo_bonus": 10,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R09",
+          "rule_name": "固定群组对倒",
+          "pattern": "Bipartite 固定群组对倒",
+          "score": 60,
+          "facts": [
+            "两组账户之间 2 轮双向对倒、跨组交易 5 对：A 组 3 个账户、B 组 3 个账户",
+            "累计金额 50.37 万元，双向金额基本对称，呈固定群组对倒特征"
+          ],
+          "txn_ids": [
+            "TX0014276",
+            "TX0014287",
+            "TX0014336",
+            "TX0014324",
+            "TX0014344",
+            "TX0014342"
+          ],
+          "metrics": {
+            "side_a": 3,
+            "side_b": 3,
+            "pair_count": 5,
+            "rounds": 2,
+            "total_amount": 503655.73
+          },
+          "path": [
+            "AC000204|AC000512|AC000597",
+            "AC000325|AC000395|AC000585"
+          ],
+          "start": "2026-04-26 09:26:02",
+          "end": "2026-04-26 15:47:48"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-04-27 13:22 从 AC000585 转入 5.05 万元",
+            "此后 24 小时内转出 2 笔合计 10.06 万元（窗口转出/该笔转入 = 199%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0014448",
+            "TX0014457",
+            "TX0014498"
+          ],
+          "metrics": {
+            "in_amount": 50466.05,
+            "out_amount": 100553.95,
+            "ratio": 1.9925,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-04-27 13:22:18",
+          "end": "2026-04-27 18:32:22"
+        },
+        {
+          "rule_id": "R06",
+          "rule_name": "循环转账",
+          "pattern": "Cycle 循环转账",
+          "score": 50,
+          "facts": [
+            "资金链路成环：AC000325 → AC000512 → AC000325（环长 2）",
+            "环上 2 笔交易金额为 5.20 万元、4.96 万元，单程耗时 2026-04-26 14:38 至 2026-04-27 11:00"
+          ],
+          "txn_ids": [
+            "TX0014336",
+            "TX0014430"
+          ],
+          "metrics": {
+            "cycle_length": 2,
+            "max_amount": 51950.02,
+            "total_amount": 101566.82
+          },
+          "path": [
+            "AC000325",
+            "AC000512",
+            "AC000325"
+          ],
+          "start": "2026-04-26 14:38:21",
+          "end": "2026-04-27 11:00:58"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 50,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000597 → AC000325 → AC000512 → AC000585",
+            "起点金额 5.10 万元，末层保留率 99%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0014419",
+            "TX0014441",
+            "TX0014457"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 51022.84,
+            "retention": 0.9896
+          },
+          "path": [
+            "AC000597",
+            "AC000325",
+            "AC000512",
+            "AC000585"
+          ],
+          "start": "2026-04-27 09:42:22",
+          "end": "2026-04-27 13:50:18"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0014276",
+          "time": "2026-04-26 09:26:02",
+          "direction": "out",
+          "amount": 49228.77,
+          "counterparty": "AC000395",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014287",
+          "time": "2026-04-26 10:04:02",
+          "direction": "out",
+          "amount": 49405.63,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014324",
+          "time": "2026-04-26 13:47:21",
+          "direction": "out",
+          "amount": 52205.41,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014336",
+          "time": "2026-04-26 14:38:21",
+          "direction": "out",
+          "amount": 51950.02,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014342",
+          "time": "2026-04-26 15:15:48",
+          "direction": "out",
+          "amount": 51238.92,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014344",
+          "time": "2026-04-26 15:47:48",
+          "direction": "out",
+          "amount": 51026.57,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014419",
+          "time": "2026-04-27 09:42:22",
+          "direction": "out",
+          "amount": 51022.84,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014430",
+          "time": "2026-04-27 11:00:58",
+          "direction": "out",
+          "amount": 49616.8,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014441",
+          "time": "2026-04-27 11:53:58",
+          "direction": "out",
+          "amount": 49856.37,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014448",
+          "time": "2026-04-27 13:22:18",
+          "direction": "in",
+          "amount": 50466.05,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014457",
+          "time": "2026-04-27 13:50:18",
+          "direction": "out",
+          "amount": 50493.23,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014498",
+          "time": "2026-04-27 18:32:22",
+          "direction": "out",
+          "amount": 50060.72,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+        "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000585",
+      "cust_id": "CU00321",
+      "risk_score": 80,
+      "risk_level": "高",
+      "rules": [
+        "R09",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "patterns": [
+        "群组对倒",
+        "快进快出",
+        "循环转账",
+        "多层接力"
+      ],
+      "model_percentile": 91.53,
+      "model_bonus": 10,
+      "combo_bonus": 10,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R09",
+          "rule_name": "固定群组对倒",
+          "pattern": "Bipartite 固定群组对倒",
+          "score": 60,
+          "facts": [
+            "两组账户之间 2 轮双向对倒、跨组交易 5 对：A 组 3 个账户、B 组 3 个账户",
+            "累计金额 50.37 万元，双向金额基本对称，呈固定群组对倒特征"
+          ],
+          "txn_ids": [
+            "TX0014276",
+            "TX0014287",
+            "TX0014336",
+            "TX0014324",
+            "TX0014344",
+            "TX0014342"
+          ],
+          "metrics": {
+            "side_a": 3,
+            "side_b": 3,
+            "pair_count": 5,
+            "rounds": 2,
+            "total_amount": 503655.73
+          },
+          "path": [
+            "AC000204|AC000512|AC000597",
+            "AC000325|AC000395|AC000585"
+          ],
+          "start": "2026-04-26 09:26:02",
+          "end": "2026-04-26 15:47:48"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-04-26 15:47 从 AC000204 转入 5.10 万元",
+            "此后 24 小时内转出 2 笔合计 10.12 万元（窗口转出/该笔转入 = 198%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0014345",
+            "TX0014375",
+            "TX0014449"
+          ],
+          "metrics": {
+            "in_amount": 51026.57,
+            "out_amount": 101208.28,
+            "ratio": 1.9834,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-04-26 15:47:48",
+          "end": "2026-04-27 13:22:18"
+        },
+        {
+          "rule_id": "R06",
+          "rule_name": "循环转账",
+          "pattern": "Cycle 循环转账",
+          "score": 50,
+          "facts": [
+            "资金链路成环：AC000204 → AC000585 → AC000204（环长 2）",
+            "环上 2 笔交易金额为 5.10 万元、5.07 万元，单程耗时 2026-04-26 15:47 至 2026-04-26 17:53"
+          ],
+          "txn_ids": [
+            "TX0014344",
+            "TX0014375"
+          ],
+          "metrics": {
+            "cycle_length": 2,
+            "max_amount": 51026.57,
+            "total_amount": 101768.8
+          },
+          "path": [
+            "AC000204",
+            "AC000585",
+            "AC000204"
+          ],
+          "start": "2026-04-26 15:47:48",
+          "end": "2026-04-26 17:53:52"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 50,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000597 → AC000325 → AC000512 → AC000585",
+            "起点金额 5.10 万元，末层保留率 99%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0014419",
+            "TX0014441",
+            "TX0014457"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 51022.84,
+            "retention": 0.9896
+          },
+          "path": [
+            "AC000597",
+            "AC000325",
+            "AC000512",
+            "AC000585"
+          ],
+          "start": "2026-04-27 09:42:22",
+          "end": "2026-04-27 13:50:18"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0014276",
+          "time": "2026-04-26 09:26:02",
+          "direction": "out",
+          "amount": 49228.77,
+          "counterparty": "AC000395",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014287",
+          "time": "2026-04-26 10:04:02",
+          "direction": "out",
+          "amount": 49405.63,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014324",
+          "time": "2026-04-26 13:47:21",
+          "direction": "out",
+          "amount": 52205.41,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014336",
+          "time": "2026-04-26 14:38:21",
+          "direction": "out",
+          "amount": 51950.02,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014342",
+          "time": "2026-04-26 15:15:48",
+          "direction": "out",
+          "amount": 51238.92,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014344",
+          "time": "2026-04-26 15:47:48",
+          "direction": "out",
+          "amount": 51026.57,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014345",
+          "time": "2026-04-26 15:47:48",
+          "direction": "in",
+          "amount": 51026.57,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014375",
+          "time": "2026-04-26 17:53:52",
+          "direction": "out",
+          "amount": 50742.23,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014419",
+          "time": "2026-04-27 09:42:22",
+          "direction": "out",
+          "amount": 51022.84,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014441",
+          "time": "2026-04-27 11:53:58",
+          "direction": "out",
+          "amount": 49856.37,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014449",
+          "time": "2026-04-27 13:22:18",
+          "direction": "out",
+          "amount": 50466.05,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014457",
+          "time": "2026-04-27 13:50:18",
+          "direction": "out",
+          "amount": 50493.23,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+        "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000597",
+      "cust_id": "CU00512",
+      "risk_score": 80,
+      "risk_level": "高",
+      "rules": [
+        "R09",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "patterns": [
+        "群组对倒",
+        "快进快出",
+        "循环转账",
+        "多层接力"
+      ],
+      "model_percentile": 91.69,
+      "model_bonus": 10,
+      "combo_bonus": 10,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R09",
+          "rule_name": "固定群组对倒",
+          "pattern": "Bipartite 固定群组对倒",
+          "score": 60,
+          "facts": [
+            "两组账户之间 2 轮双向对倒、跨组交易 5 对：A 组 3 个账户、B 组 3 个账户",
+            "累计金额 50.37 万元，双向金额基本对称，呈固定群组对倒特征"
+          ],
+          "txn_ids": [
+            "TX0014276",
+            "TX0014287",
+            "TX0014336",
+            "TX0014324",
+            "TX0014344",
+            "TX0014342"
+          ],
+          "metrics": {
+            "side_a": 3,
+            "side_b": 3,
+            "pair_count": 5,
+            "rounds": 2,
+            "total_amount": 503655.73
+          },
+          "path": [
+            "AC000204|AC000512|AC000597",
+            "AC000325|AC000395|AC000585"
+          ],
+          "start": "2026-04-26 09:26:02",
+          "end": "2026-04-26 15:47:48"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-04-27 09:12 从 AC000325 转入 5.10 万元",
+            "此后 24 小时内转出 2 笔合计 9.94 万元（窗口转出/该笔转入 = 195%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0014416",
+            "TX0014419",
+            "TX0014472"
+          ],
+          "metrics": {
+            "in_amount": 51003.92,
+            "out_amount": 99354.43,
+            "ratio": 1.948,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-04-27 09:12:22",
+          "end": "2026-04-27 15:38:03"
+        },
+        {
+          "rule_id": "R06",
+          "rule_name": "循环转账",
+          "pattern": "Cycle 循环转账",
+          "score": 50,
+          "facts": [
+            "资金链路成环：AC000325 → AC000597 → AC000325（环长 2）",
+            "环上 2 笔交易金额为 5.10 万元、5.10 万元，单程耗时 2026-04-27 09:12 至 2026-04-27 09:42"
+          ],
+          "txn_ids": [
+            "TX0014417",
+            "TX0014419"
+          ],
+          "metrics": {
+            "cycle_length": 2,
+            "max_amount": 51022.84,
+            "total_amount": 102026.76
+          },
+          "path": [
+            "AC000325",
+            "AC000597",
+            "AC000325"
+          ],
+          "start": "2026-04-27 09:12:22",
+          "end": "2026-04-27 09:42:22"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 50,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000597 → AC000325 → AC000512 → AC000585",
+            "起点金额 5.10 万元，末层保留率 99%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0014419",
+            "TX0014441",
+            "TX0014457"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 51022.84,
+            "retention": 0.9896
+          },
+          "path": [
+            "AC000597",
+            "AC000325",
+            "AC000512",
+            "AC000585"
+          ],
+          "start": "2026-04-27 09:42:22",
+          "end": "2026-04-27 13:50:18"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0014276",
+          "time": "2026-04-26 09:26:02",
+          "direction": "out",
+          "amount": 49228.77,
+          "counterparty": "AC000395",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014287",
+          "time": "2026-04-26 10:04:02",
+          "direction": "out",
+          "amount": 49405.63,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014324",
+          "time": "2026-04-26 13:47:21",
+          "direction": "out",
+          "amount": 52205.41,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014336",
+          "time": "2026-04-26 14:38:21",
+          "direction": "out",
+          "amount": 51950.02,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014342",
+          "time": "2026-04-26 15:15:48",
+          "direction": "out",
+          "amount": 51238.92,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014344",
+          "time": "2026-04-26 15:47:48",
+          "direction": "out",
+          "amount": 51026.57,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014416",
+          "time": "2026-04-27 09:12:22",
+          "direction": "in",
+          "amount": 51003.92,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014417",
+          "time": "2026-04-27 09:12:22",
+          "direction": "out",
+          "amount": 51003.92,
+          "counterparty": "AC000597",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014419",
+          "time": "2026-04-27 09:42:22",
+          "direction": "out",
+          "amount": 51022.84,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014441",
+          "time": "2026-04-27 11:53:58",
+          "direction": "out",
+          "amount": 49856.37,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014457",
+          "time": "2026-04-27 13:50:18",
+          "direction": "out",
+          "amount": 50493.23,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014472",
+          "time": "2026-04-27 15:38:03",
+          "direction": "out",
+          "amount": 48331.59,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+        "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000395",
+      "cust_id": "CU00546",
+      "risk_score": 80,
+      "risk_level": "高",
+      "rules": [
+        "R09",
+        "R06",
+        "R07"
+      ],
+      "patterns": [
+        "群组对倒",
+        "循环转账",
+        "多层接力"
+      ],
+      "model_percentile": 91.03,
+      "model_bonus": 10,
+      "combo_bonus": 10,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R09",
+          "rule_name": "固定群组对倒",
+          "pattern": "Bipartite 固定群组对倒",
+          "score": 60,
+          "facts": [
+            "两组账户之间 2 轮双向对倒、跨组交易 5 对：A 组 3 个账户、B 组 3 个账户",
+            "累计金额 50.37 万元，双向金额基本对称，呈固定群组对倒特征"
+          ],
+          "txn_ids": [
+            "TX0014276",
+            "TX0014287",
+            "TX0014336",
+            "TX0014324",
+            "TX0014344",
+            "TX0014342"
+          ],
+          "metrics": {
+            "side_a": 3,
+            "side_b": 3,
+            "pair_count": 5,
+            "rounds": 2,
+            "total_amount": 503655.73
+          },
+          "path": [
+            "AC000204|AC000512|AC000597",
+            "AC000325|AC000395|AC000585"
+          ],
+          "start": "2026-04-26 09:26:02",
+          "end": "2026-04-26 15:47:48"
+        },
+        {
+          "rule_id": "R06",
+          "rule_name": "循环转账",
+          "pattern": "Cycle 循环转账",
+          "score": 50,
+          "facts": [
+            "资金链路成环：AC000204 → AC000395 → AC000204（环长 2）",
+            "环上 2 笔交易金额为 4.92 万元、4.94 万元，单程耗时 2026-04-26 09:26 至 2026-04-26 10:04"
+          ],
+          "txn_ids": [
+            "TX0014276",
+            "TX0014287"
+          ],
+          "metrics": {
+            "cycle_length": 2,
+            "max_amount": 49405.63,
+            "total_amount": 98634.4
+          },
+          "path": [
+            "AC000204",
+            "AC000395",
+            "AC000204"
+          ],
+          "start": "2026-04-26 09:26:02",
+          "end": "2026-04-26 10:04:02"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 50,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000395 → AC000204 → AC000585 → AC000512",
+            "起点金额 4.94 万元，末层保留率 102%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0014287",
+            "TX0014344",
+            "TX0014449"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 49405.63,
+            "retention": 1.0215
+          },
+          "path": [
+            "AC000395",
+            "AC000204",
+            "AC000585",
+            "AC000512"
+          ],
+          "start": "2026-04-26 10:04:02",
+          "end": "2026-04-27 13:22:18"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0014276",
+          "time": "2026-04-26 09:26:02",
+          "direction": "out",
+          "amount": 49228.77,
+          "counterparty": "AC000395",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014287",
+          "time": "2026-04-26 10:04:02",
+          "direction": "out",
+          "amount": 49405.63,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014324",
+          "time": "2026-04-26 13:47:21",
+          "direction": "out",
+          "amount": 52205.41,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014336",
+          "time": "2026-04-26 14:38:21",
+          "direction": "out",
+          "amount": 51950.02,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014342",
+          "time": "2026-04-26 15:15:48",
+          "direction": "out",
+          "amount": 51238.92,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014344",
+          "time": "2026-04-26 15:47:48",
+          "direction": "out",
+          "amount": 51026.57,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014449",
+          "time": "2026-04-27 13:22:18",
+          "direction": "out",
+          "amount": 50466.05,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+        "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000020",
+      "cust_id": "CU00357",
+      "risk_score": 80,
+      "risk_level": "高",
+      "rules": [
+        "R01"
+      ],
+      "patterns": [
+        "分散转出"
+      ],
+      "model_percentile": 97.18,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R01",
+          "rule_name": "分散转出",
+          "pattern": "Fan-Out 分散转出",
+          "score": 60,
+          "facts": [
+            "24 小时内向 8 个不同对手转出 8 笔、合计 40.05 万元",
+            "其中新出现对手 8 个（占比 100%），呈一次性分散转出特征"
+          ],
+          "txn_ids": [
+            "TX0032307",
+            "TX0032328",
+            "TX0032339",
+            "TX0032347",
+            "TX0032360",
+            "TX0032370",
+            "TX0032379",
+            "TX0032381"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 8,
+            "count": 8,
+            "amount": 400519.0,
+            "new_ratio": 1.0
+          },
+          "path": [],
+          "start": "2026-09-18 14:53:13",
+          "end": "2026-09-19 01:44:13"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0032307",
+          "time": "2026-09-18 14:53:13",
+          "direction": "out",
+          "amount": 44030.0,
+          "counterparty": "AC000433",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032328",
+          "time": "2026-09-18 16:36:13",
+          "direction": "out",
+          "amount": 33303.0,
+          "counterparty": "AC000126",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032339",
+          "time": "2026-09-18 17:37:13",
+          "direction": "out",
+          "amount": 54310.0,
+          "counterparty": "AC000411",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032347",
+          "time": "2026-09-18 18:35:13",
+          "direction": "out",
+          "amount": 45089.0,
+          "counterparty": "AC000215",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032360",
+          "time": "2026-09-18 20:03:13",
+          "direction": "out",
+          "amount": 59352.0,
+          "counterparty": "AC000260",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032370",
+          "time": "2026-09-18 21:24:13",
+          "direction": "out",
+          "amount": 58948.0,
+          "counterparty": "AC000037",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032379",
+          "time": "2026-09-18 23:34:13",
+          "direction": "out",
+          "amount": 58509.0,
+          "counterparty": "AC000337",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032381",
+          "time": "2026-09-19 01:44:13",
+          "direction": "out",
+          "amount": 46978.0,
+          "counterparty": "AC000576",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核实收款账户与账户主体的关系，确认是否为代持、出租出借账户；调取大额转出前的资金来源凭证。"
+      ]
+    },
+    {
+      "account": "AC000199",
+      "cust_id": "CU00102",
+      "risk_score": 80,
+      "risk_level": "高",
+      "rules": [
+        "R01"
+      ],
+      "patterns": [
+        "分散转出"
+      ],
+      "model_percentile": 99.0,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R01",
+          "rule_name": "分散转出",
+          "pattern": "Fan-Out 分散转出",
+          "score": 60,
+          "facts": [
+            "24 小时内向 8 个不同对手转出 8 笔、合计 33.73 万元",
+            "其中新出现对手 8 个（占比 100%），呈一次性分散转出特征"
+          ],
+          "txn_ids": [
+            "TX0029742",
+            "TX0029762",
+            "TX0029776",
+            "TX0029789",
+            "TX0029798",
+            "TX0029808",
+            "TX0029813",
+            "TX0029819"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 8,
+            "count": 8,
+            "amount": 337326.0,
+            "new_ratio": 1.0
+          },
+          "path": [],
+          "start": "2026-08-28 12:27:38",
+          "end": "2026-08-28 23:43:38"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0029742",
+          "time": "2026-08-28 12:27:38",
+          "direction": "out",
+          "amount": 52964.0,
+          "counterparty": "AC000360",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029762",
+          "time": "2026-08-28 14:17:38",
+          "direction": "out",
+          "amount": 40943.0,
+          "counterparty": "AC000001",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029776",
+          "time": "2026-08-28 15:58:38",
+          "direction": "out",
+          "amount": 43054.0,
+          "counterparty": "AC000191",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029789",
+          "time": "2026-08-28 17:55:38",
+          "direction": "out",
+          "amount": 37490.0,
+          "counterparty": "AC000541",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029798",
+          "time": "2026-08-28 19:08:38",
+          "direction": "out",
+          "amount": 33233.0,
+          "counterparty": "AC000312",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029808",
+          "time": "2026-08-28 20:27:38",
+          "direction": "out",
+          "amount": 56126.0,
+          "counterparty": "AC000552",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029813",
+          "time": "2026-08-28 21:34:38",
+          "direction": "out",
+          "amount": 33890.0,
+          "counterparty": "AC000097",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029819",
+          "time": "2026-08-28 23:43:38",
+          "direction": "out",
+          "amount": 39626.0,
+          "counterparty": "AC000574",
+          "channel": "网银",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核实收款账户与账户主体的关系，确认是否为代持、出租出借账户；调取大额转出前的资金来源凭证。"
+      ]
+    },
+    {
+      "account": "AC000340",
+      "cust_id": "CU00460",
+      "risk_score": 75,
+      "risk_level": "中",
+      "rules": [
+        "R02",
+        "R05"
+      ],
+      "patterns": [
+        "集中转入",
+        "快进快出"
+      ],
+      "model_percentile": 98.5,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R02",
+          "rule_name": "集中转入",
+          "pattern": "Fan-In 集中转入",
+          "score": 55,
+          "facts": [
+            "24 小时内由 6 个不同对手转入 6 笔、合计 38.29 万元",
+            "资金来源分散而集中，需关注是否为多账户归集"
+          ],
+          "txn_ids": [
+            "TX0028753",
+            "TX0028768",
+            "TX0028772",
+            "TX0028785",
+            "TX0028797",
+            "TX0028802"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 6,
+            "count": 6,
+            "amount": 382893.0
+          },
+          "path": [],
+          "start": "2026-08-20 12:52:54",
+          "end": "2026-08-20 17:46:54"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-08-20 15:00 从 AC000478 转入 6.39 万元",
+            "此后 24 小时内转出 2 笔合计 32.74 万元（窗口转出/该笔转入 = 512%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0028772",
+            "TX0028800",
+            "TX0028879"
+          ],
+          "metrics": {
+            "in_amount": 63894.0,
+            "out_amount": 327384.86,
+            "ratio": 5.1239,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-08-20 15:00:54",
+          "end": "2026-08-21 14:42:54"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0028753",
+          "time": "2026-08-20 12:52:54",
+          "direction": "in",
+          "amount": 74796.0,
+          "counterparty": "AC000299",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0028768",
+          "time": "2026-08-20 14:11:54",
+          "direction": "in",
+          "amount": 53770.0,
+          "counterparty": "AC000447",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0028772",
+          "time": "2026-08-20 15:00:54",
+          "direction": "in",
+          "amount": 63894.0,
+          "counterparty": "AC000478",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0028785",
+          "time": "2026-08-20 16:19:54",
+          "direction": "in",
+          "amount": 54276.0,
+          "counterparty": "AC000542",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0028797",
+          "time": "2026-08-20 17:17:54",
+          "direction": "in",
+          "amount": 59195.0,
+          "counterparty": "AC000207",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0028800",
+          "time": "2026-08-20 17:42:54",
+          "direction": "out",
+          "amount": 181847.67,
+          "counterparty": "AC000209",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0028802",
+          "time": "2026-08-20 17:46:54",
+          "direction": "in",
+          "amount": 76962.0,
+          "counterparty": "AC000096",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0028879",
+          "time": "2026-08-21 14:42:54",
+          "direction": "out",
+          "amount": 145537.19,
+          "counterparty": "AC000209",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核实资金归集目的与业务背景；对上游多个转入账户做关联分析，排查是否为归集账户。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。"
+      ]
+    },
+    {
+      "account": "AC000342",
+      "cust_id": "CU00393",
+      "risk_score": 75,
+      "risk_level": "中",
+      "rules": [
+        "R05",
+        "R07"
+      ],
+      "patterns": [
+        "快进快出",
+        "多层接力"
+      ],
+      "model_percentile": 99.5,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 55,
+          "facts": [
+            "2026-09-18 09:36 从 AC000089 转入 30.00 万元",
+            "此后 24 小时内转出 1 笔合计 24.00 万元（窗口转出/该笔转入 = 80%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 6.00 万元"
+          ],
+          "txn_ids": [
+            "TX0032256",
+            "TX0032296"
+          ],
+          "metrics": {
+            "in_amount": 300000.0,
+            "out_amount": 240000.0,
+            "ratio": 0.8,
+            "retention": 0.2,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-09-18 09:36:01",
+          "end": "2026-09-18 13:36:01"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 55,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000089 → AC000342 → AC000310 → AC000396",
+            "起点金额 30.00 万元，末层保留率 64%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0032255",
+            "TX0032296",
+            "TX0032356"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 300000.0,
+            "retention": 0.64
+          },
+          "path": [
+            "AC000089",
+            "AC000342",
+            "AC000310",
+            "AC000396"
+          ],
+          "start": "2026-09-18 09:36:01",
+          "end": "2026-09-18 19:36:01"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0032256",
+          "time": "2026-09-18 09:36:01",
+          "direction": "in",
+          "amount": 300000.0,
+          "counterparty": "AC000089",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032255",
+          "time": "2026-09-18 09:36:01",
+          "direction": "out",
+          "amount": 300000.0,
+          "counterparty": "AC000342",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032296",
+          "time": "2026-09-18 13:36:01",
+          "direction": "out",
+          "amount": 240000.0,
+          "counterparty": "AC000310",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032356",
+          "time": "2026-09-18 19:36:01",
+          "direction": "out",
+          "amount": 192000.0,
+          "counterparty": "AC000396",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000446",
+      "cust_id": "CU00315",
+      "risk_score": 75,
+      "risk_level": "中",
+      "rules": [
+        "R02",
+        "R05"
+      ],
+      "patterns": [
+        "集中转入",
+        "快进快出"
+      ],
+      "model_percentile": 97.84,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R02",
+          "rule_name": "集中转入",
+          "pattern": "Fan-In 集中转入",
+          "score": 55,
+          "facts": [
+            "24 小时内由 6 个不同对手转入 6 笔、合计 38.96 万元",
+            "资金来源分散而集中，需关注是否为多账户归集"
+          ],
+          "txn_ids": [
+            "TX0024747",
+            "TX0024753",
+            "TX0024760",
+            "TX0024769",
+            "TX0024777",
+            "TX0024791"
+          ],
+          "metrics": {
+            "window_hours": 24,
+            "distinct_cp": 6,
+            "count": 6,
+            "amount": 389571.0
+          },
+          "path": [],
+          "start": "2026-07-18 12:03:06",
+          "end": "2026-07-18 16:45:06"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-07-18 12:03 从 AC000177 转入 7.78 万元",
+            "此后 24 小时内转出 2 笔合计 34.08 万元（窗口转出/该笔转入 = 438%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0024747",
+            "TX0024787",
+            "TX0024844"
+          ],
+          "metrics": {
+            "in_amount": 77815.0,
+            "out_amount": 340809.95,
+            "ratio": 4.3797,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-07-18 12:03:06",
+          "end": "2026-07-19 07:37:06"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0024747",
+          "time": "2026-07-18 12:03:06",
+          "direction": "in",
+          "amount": 77815.0,
+          "counterparty": "AC000177",
+          "channel": "网银",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0024753",
+          "time": "2026-07-18 12:43:06",
+          "direction": "in",
+          "amount": 68259.0,
+          "counterparty": "AC000450",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0024760",
+          "time": "2026-07-18 13:59:06",
+          "direction": "in",
+          "amount": 53961.0,
+          "counterparty": "AC000078",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0024769",
+          "time": "2026-07-18 14:47:06",
+          "direction": "in",
+          "amount": 62130.0,
+          "counterparty": "AC000423",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0024777",
+          "time": "2026-07-18 15:30:06",
+          "direction": "in",
+          "amount": 64324.0,
+          "counterparty": "AC000270",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0024787",
+          "time": "2026-07-18 16:37:06",
+          "direction": "out",
+          "amount": 169805.94,
+          "counterparty": "AC000288",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0024791",
+          "time": "2026-07-18 16:45:06",
+          "direction": "in",
+          "amount": 63082.0,
+          "counterparty": "AC000189",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0024844",
+          "time": "2026-07-19 07:37:06",
+          "direction": "out",
+          "amount": 171004.01,
+          "counterparty": "AC000288",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核实资金归集目的与业务背景；对上游多个转入账户做关联分析，排查是否为归集账户。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。"
+      ]
+    },
+    {
+      "account": "AC000496",
+      "cust_id": "CU00255",
+      "risk_score": 75,
+      "risk_level": "中",
+      "rules": [
+        "R05",
+        "R07"
+      ],
+      "patterns": [
+        "快进快出",
+        "多层接力"
+      ],
+      "model_percentile": 97.34,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 55,
+          "facts": [
+            "2026-08-25 09:44 从 AC000147 转入 30.00 万元",
+            "此后 24 小时内转出 1 笔合计 24.00 万元（窗口转出/该笔转入 = 80%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 6.00 万元"
+          ],
+          "txn_ids": [
+            "TX0029337",
+            "TX0029357"
+          ],
+          "metrics": {
+            "in_amount": 300000.0,
+            "out_amount": 240000.0,
+            "ratio": 0.8,
+            "retention": 0.2,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-08-25 09:44:19",
+          "end": "2026-08-25 11:44:19"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 55,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000147 → AC000496 → AC000374 → AC000005",
+            "起点金额 30.00 万元，末层保留率 64%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0029336",
+            "TX0029357",
+            "TX0029381"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 300000.0,
+            "retention": 0.64
+          },
+          "path": [
+            "AC000147",
+            "AC000496",
+            "AC000374",
+            "AC000005"
+          ],
+          "start": "2026-08-25 09:44:19",
+          "end": "2026-08-25 15:44:19"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0029337",
+          "time": "2026-08-25 09:44:19",
+          "direction": "in",
+          "amount": 300000.0,
+          "counterparty": "AC000147",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029336",
+          "time": "2026-08-25 09:44:19",
+          "direction": "out",
+          "amount": 300000.0,
+          "counterparty": "AC000496",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029357",
+          "time": "2026-08-25 11:44:19",
+          "direction": "out",
+          "amount": 240000.0,
+          "counterparty": "AC000374",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029381",
+          "time": "2026-08-25 15:44:19",
+          "direction": "out",
+          "amount": 192000.0,
+          "counterparty": "AC000005",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000183",
+      "cust_id": "CU00225",
+      "risk_score": 75,
+      "risk_level": "中",
+      "rules": [
+        "R05"
+      ],
+      "patterns": [
+        "快进快出"
+      ],
+      "model_percentile": 99.34,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 55,
+          "facts": [
+            "2026-08-22 11:12 从 AC000145 转入 20.00 万元",
+            "此后 24 小时内转出 1 笔合计 19.00 万元（窗口转出/该笔转入 = 95%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 1.00 万元"
+          ],
+          "txn_ids": [
+            "TX0028980",
+            "TX0029026"
+          ],
+          "metrics": {
+            "in_amount": 200000.0,
+            "out_amount": 190000.0,
+            "ratio": 0.95,
+            "retention": 0.05,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-08-22 11:12:18",
+          "end": "2026-08-22 16:16:18"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0028980",
+          "time": "2026-08-22 11:12:18",
+          "direction": "in",
+          "amount": 200000.0,
+          "counterparty": "AC000145",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0029026",
+          "time": "2026-08-22 16:16:18",
+          "direction": "out",
+          "amount": 190000.0,
+          "counterparty": "AC000098",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。"
+      ]
+    },
+    {
+      "account": "AC000396",
+      "cust_id": "CU00557",
+      "risk_score": 75,
+      "risk_level": "中",
+      "rules": [
+        "R07"
+      ],
+      "patterns": [
+        "多层接力"
+      ],
+      "model_percentile": 97.51,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 55,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000089 → AC000342 → AC000310 → AC000396",
+            "起点金额 30.00 万元，末层保留率 64%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0032255",
+            "TX0032296",
+            "TX0032356"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 300000.0,
+            "retention": 0.64
+          },
+          "path": [
+            "AC000089",
+            "AC000342",
+            "AC000310",
+            "AC000396"
+          ],
+          "start": "2026-09-18 09:36:01",
+          "end": "2026-09-18 19:36:01"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0032255",
+          "time": "2026-09-18 09:36:01",
+          "direction": "out",
+          "amount": 300000.0,
+          "counterparty": "AC000342",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032296",
+          "time": "2026-09-18 13:36:01",
+          "direction": "out",
+          "amount": 240000.0,
+          "counterparty": "AC000310",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032356",
+          "time": "2026-09-18 19:36:01",
+          "direction": "out",
+          "amount": 192000.0,
+          "counterparty": "AC000396",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000204",
+      "cust_id": "CU00222",
+      "risk_score": 70,
+      "risk_level": "中",
+      "rules": [
+        "R09",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "patterns": [
+        "群组对倒",
+        "快进快出",
+        "循环转账",
+        "多层接力"
+      ],
+      "model_percentile": 87.71,
+      "model_bonus": 0,
+      "combo_bonus": 10,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R09",
+          "rule_name": "固定群组对倒",
+          "pattern": "Bipartite 固定群组对倒",
+          "score": 60,
+          "facts": [
+            "两组账户之间 2 轮双向对倒、跨组交易 5 对：A 组 3 个账户、B 组 3 个账户",
+            "累计金额 50.37 万元，双向金额基本对称，呈固定群组对倒特征"
+          ],
+          "txn_ids": [
+            "TX0014276",
+            "TX0014287",
+            "TX0014336",
+            "TX0014324",
+            "TX0014344",
+            "TX0014342"
+          ],
+          "metrics": {
+            "side_a": 3,
+            "side_b": 3,
+            "pair_count": 5,
+            "rounds": 2,
+            "total_amount": 503655.73
+          },
+          "path": [
+            "AC000204|AC000512|AC000597",
+            "AC000325|AC000395|AC000585"
+          ],
+          "start": "2026-04-26 09:26:02",
+          "end": "2026-04-26 15:47:48"
+        },
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-04-26 11:14 从 AC000395 转入 5.09 万元",
+            "此后 24 小时内转出 3 笔合计 15.24 万元（窗口转出/该笔转入 = 300%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0014300",
+            "TX0014305",
+            "TX0014344",
+            "TX0014355"
+          ],
+          "metrics": {
+            "in_amount": 50865.77,
+            "out_amount": 152379.6,
+            "ratio": 2.9957,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-04-26 11:14:45",
+          "end": "2026-04-26 17:01:52"
+        },
+        {
+          "rule_id": "R06",
+          "rule_name": "循环转账",
+          "pattern": "Cycle 循环转账",
+          "score": 50,
+          "facts": [
+            "资金链路成环：AC000204 → AC000585 → AC000204（环长 2）",
+            "环上 2 笔交易金额为 5.10 万元、5.07 万元，单程耗时 2026-04-26 15:47 至 2026-04-26 17:53"
+          ],
+          "txn_ids": [
+            "TX0014344",
+            "TX0014375"
+          ],
+          "metrics": {
+            "cycle_length": 2,
+            "max_amount": 51026.57,
+            "total_amount": 101768.8
+          },
+          "path": [
+            "AC000204",
+            "AC000585",
+            "AC000204"
+          ],
+          "start": "2026-04-26 15:47:48",
+          "end": "2026-04-26 17:53:52"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 50,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000395 → AC000204 → AC000585 → AC000512",
+            "起点金额 4.94 万元，末层保留率 102%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0014287",
+            "TX0014344",
+            "TX0014449"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 49405.63,
+            "retention": 1.0215
+          },
+          "path": [
+            "AC000395",
+            "AC000204",
+            "AC000585",
+            "AC000512"
+          ],
+          "start": "2026-04-26 10:04:02",
+          "end": "2026-04-27 13:22:18"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0014276",
+          "time": "2026-04-26 09:26:02",
+          "direction": "out",
+          "amount": 49228.77,
+          "counterparty": "AC000395",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014287",
+          "time": "2026-04-26 10:04:02",
+          "direction": "out",
+          "amount": 49405.63,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014300",
+          "time": "2026-04-26 11:14:45",
+          "direction": "in",
+          "amount": 50865.77,
+          "counterparty": "AC000395",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014305",
+          "time": "2026-04-26 12:05:45",
+          "direction": "out",
+          "amount": 50617.08,
+          "counterparty": "AC000395",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014324",
+          "time": "2026-04-26 13:47:21",
+          "direction": "out",
+          "amount": 52205.41,
+          "counterparty": "AC000325",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014336",
+          "time": "2026-04-26 14:38:21",
+          "direction": "out",
+          "amount": 51950.02,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014342",
+          "time": "2026-04-26 15:15:48",
+          "direction": "out",
+          "amount": 51238.92,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014344",
+          "time": "2026-04-26 15:47:48",
+          "direction": "out",
+          "amount": 51026.57,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014355",
+          "time": "2026-04-26 17:01:52",
+          "direction": "out",
+          "amount": 50735.95,
+          "counterparty": "AC000585",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014375",
+          "time": "2026-04-26 17:53:52",
+          "direction": "out",
+          "amount": 50742.23,
+          "counterparty": "AC000204",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0014449",
+          "time": "2026-04-27 13:22:18",
+          "direction": "out",
+          "amount": 50466.05,
+          "counterparty": "AC000512",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+        "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000012",
+      "cust_id": "CU00447",
+      "risk_score": 70,
+      "risk_level": "中",
+      "rules": [
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "patterns": [
+        "快进快出",
+        "循环转账",
+        "多层接力"
+      ],
+      "model_percentile": 93.19,
+      "model_bonus": 10,
+      "combo_bonus": 10,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R05",
+          "rule_name": "快进快出",
+          "pattern": "Fast-In-Out 快进快出",
+          "score": 50,
+          "facts": [
+            "2026-06-20 09:50 从 AC000418 转入 5.05 万元",
+            "此后 24 小时内转出 4 笔合计 19.97 万元（窗口转出/该笔转入 = 395%；窗口内可能含其他资金来源，非唯一资金来源占比），窗口净留存 0.00 元"
+          ],
+          "txn_ids": [
+            "TX0021132",
+            "TX0021139",
+            "TX0021155",
+            "TX0021183",
+            "TX0021235"
+          ],
+          "metrics": {
+            "in_amount": 50524.61,
+            "out_amount": 199675.45,
+            "ratio": 3.952,
+            "retention": 0.0,
+            "hours": 24
+          },
+          "path": [],
+          "start": "2026-06-20 09:50:03",
+          "end": "2026-06-20 17:51:26"
+        },
+        {
+          "rule_id": "R06",
+          "rule_name": "循环转账",
+          "pattern": "Cycle 循环转账",
+          "score": 50,
+          "facts": [
+            "资金链路成环：AC000012 → AC000418 → AC000434 → AC000335 → AC000012（环长 4）",
+            "环上 4 笔交易金额为 5.17 万元、4.96 万元、5.12 万元、5.22 万元，单程耗时 2026-06-19 16:12 至 2026-06-20 17:20"
+          ],
+          "txn_ids": [
+            "TX0021057",
+            "TX0021079",
+            "TX0021195",
+            "TX0021228"
+          ],
+          "metrics": {
+            "cycle_length": 4,
+            "max_amount": 52160.58,
+            "total_amount": 204658.15
+          },
+          "path": [
+            "AC000012",
+            "AC000418",
+            "AC000434",
+            "AC000335",
+            "AC000012"
+          ],
+          "start": "2026-06-19 16:12:43",
+          "end": "2026-06-20 17:20:26"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 50,
+          "facts": [
+            "资金经 5 个账户层层转移：AC000382 → AC000418 → AC000012 → AC000335 → AC000434",
+            "起点金额 5.13 万元，末层保留率 100%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0021023",
+            "TX0021047",
+            "TX0021155",
+            "TX0021202"
+          ],
+          "metrics": {
+            "layers": 4,
+            "start_amount": 51283.06,
+            "retention": 1.0005
+          },
+          "path": [
+            "AC000382",
+            "AC000418",
+            "AC000012",
+            "AC000335",
+            "AC000434"
+          ],
+          "start": "2026-06-19 13:38:30",
+          "end": "2026-06-20 15:28:22"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0021023",
+          "time": "2026-06-19 13:38:30",
+          "direction": "out",
+          "amount": 51283.06,
+          "counterparty": "AC000418",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021047",
+          "time": "2026-06-19 15:29:43",
+          "direction": "out",
+          "amount": 51541.77,
+          "counterparty": "AC000012",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021057",
+          "time": "2026-06-19 16:12:43",
+          "direction": "out",
+          "amount": 51651.93,
+          "counterparty": "AC000418",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021079",
+          "time": "2026-06-19 18:10:41",
+          "direction": "out",
+          "amount": 49633.37,
+          "counterparty": "AC000434",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021132",
+          "time": "2026-06-20 09:50:03",
+          "direction": "in",
+          "amount": 50524.61,
+          "counterparty": "AC000418",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021139",
+          "time": "2026-06-20 10:14:03",
+          "direction": "out",
+          "amount": 50574.54,
+          "counterparty": "AC000418",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021155",
+          "time": "2026-06-20 11:58:38",
+          "direction": "out",
+          "amount": 48584.81,
+          "counterparty": "AC000335",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021183",
+          "time": "2026-06-20 13:54:19",
+          "direction": "out",
+          "amount": 48163.79,
+          "counterparty": "AC000418",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021195",
+          "time": "2026-06-20 15:07:22",
+          "direction": "out",
+          "amount": 51212.27,
+          "counterparty": "AC000335",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021202",
+          "time": "2026-06-20 15:28:22",
+          "direction": "out",
+          "amount": 51308.64,
+          "counterparty": "AC000434",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021228",
+          "time": "2026-06-20 17:20:26",
+          "direction": "out",
+          "amount": 52160.58,
+          "counterparty": "AC000012",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0021235",
+          "time": "2026-06-20 17:51:26",
+          "direction": "out",
+          "amount": 52352.31,
+          "counterparty": "AC000335",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+        "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000427",
+      "cust_id": "CU00124",
+      "risk_score": 70,
+      "risk_level": "中",
+      "rules": [
+        "R06",
+        "R07"
+      ],
+      "patterns": [
+        "循环转账",
+        "多层接力"
+      ],
+      "model_percentile": 99.67,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": null,
+      "evidence": [
+        {
+          "rule_id": "R06",
+          "rule_name": "循环转账",
+          "pattern": "Cycle 循环转账",
+          "score": 50,
+          "facts": [
+            "资金链路成环：AC000269 → AC000427 → AC000269（环长 2）",
+            "环上 2 笔交易金额为 4.95 万元、4.81 万元，单程耗时 2026-09-16 14:04 至 2026-09-16 17:11"
+          ],
+          "txn_ids": [
+            "TX0032040",
+            "TX0032063"
+          ],
+          "metrics": {
+            "cycle_length": 2,
+            "max_amount": 49535.29,
+            "total_amount": 97597.28
+          },
+          "path": [
+            "AC000269",
+            "AC000427",
+            "AC000269"
+          ],
+          "start": "2026-09-16 14:04:00",
+          "end": "2026-09-16 17:11:35"
+        },
+        {
+          "rule_id": "R07",
+          "rule_name": "多层接力",
+          "pattern": "Stack 多层接力",
+          "score": 50,
+          "facts": [
+            "资金经 4 个账户层层转移：AC000427 → AC000269 → AC000105 → AC000472",
+            "起点金额 4.81 万元，末层保留率 101%，相邻转出间隔均不超过 24 小时"
+          ],
+          "txn_ids": [
+            "TX0032063",
+            "TX0032162",
+            "TX0032189"
+          ],
+          "metrics": {
+            "layers": 3,
+            "start_amount": 48061.99,
+            "retention": 1.0122
+          },
+          "path": [
+            "AC000427",
+            "AC000269",
+            "AC000105",
+            "AC000472"
+          ],
+          "start": "2026-09-16 17:11:35",
+          "end": "2026-09-17 15:57:30"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0032040",
+          "time": "2026-09-16 14:04:00",
+          "direction": "out",
+          "amount": 49535.29,
+          "counterparty": "AC000427",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032063",
+          "time": "2026-09-16 17:11:35",
+          "direction": "out",
+          "amount": 48061.99,
+          "counterparty": "AC000269",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032162",
+          "time": "2026-09-17 13:26:26",
+          "direction": "out",
+          "amount": 47570.17,
+          "counterparty": "AC000105",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032189",
+          "time": "2026-09-17 15:57:30",
+          "direction": "out",
+          "amount": 48647.48,
+          "counterparty": "AC000472",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+        "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。"
+      ]
+    },
+    {
+      "account": "AC000188",
+      "cust_id": "CU00087",
+      "risk_score": 59,
+      "risk_level": "低",
+      "rules": [
+        "R12"
+      ],
+      "patterns": [
+        "基线偏离"
+      ],
+      "model_percentile": 97.01,
+      "model_bonus": 20,
+      "combo_bonus": 0,
+      "normal_context": {
+        "kind": "疑似熟人互转组",
+        "reasons": [
+          "与 AC000022、AC000057、AC000091、AC000108 构成 5 户互转组，双向关系 4/10 对，单笔中位数 1.38 万元，组内总流入 31.68 万元，呈疑似熟人资金互助特征；是否为亲属关系需外部 KYC 或人工核实"
+        ],
+        "confidence": 0.79,
+        "adjustment": 16
+      },
+      "evidence": [
+        {
+          "rule_id": "R12",
+          "rule_name": "行为基线偏离",
+          "pattern": "Baseline-Deviation 行为基线偏离",
+          "score": 55,
+          "facts": [
+            "2026-09-16 起 7 天内交易额 20.01 万元（12 笔），较该账户历史 7 天均值 4,119.95 元 偏离 40.2 个标准差",
+            "偏离幅度同时满足均值 +3σ 与 5 倍均值双阈值，属历史基线偏离，是否正常增长需结合业务背景核实（流水本身不能判定）"
+          ],
+          "txn_ids": [
+            "TX0032504",
+            "TX0032588",
+            "TX0032593",
+            "TX0032619",
+            "TX0032728",
+            "TX0032816",
+            "TX0032846",
+            "TX0032512",
+            "TX0032602",
+            "TX0032737",
+            "TX0032771",
+            "TX0032840"
+          ],
+          "metrics": {
+            "block_amount": 200110.0,
+            "hist_mean": 4119.95,
+            "hist_std": 4874.48,
+            "z": 40.21,
+            "count": 12
+          },
+          "path": [],
+          "start": "2026-09-16 09:42:22",
+          "end": "2026-09-23 09:42:22"
+        }
+      ],
+      "transactions": [
+        {
+          "txn_id": "TX0032504",
+          "time": "2026-09-20 09:35:56",
+          "direction": "out",
+          "amount": 14578.0,
+          "counterparty": "AC000022",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032512",
+          "time": "2026-09-20 10:44:13",
+          "direction": "in",
+          "amount": 27809.0,
+          "counterparty": "AC000108",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032588",
+          "time": "2026-09-20 18:45:29",
+          "direction": "out",
+          "amount": 12127.0,
+          "counterparty": "AC000057",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032593",
+          "time": "2026-09-20 19:18:14",
+          "direction": "out",
+          "amount": 1819.0,
+          "counterparty": "MC000066",
+          "channel": "第三方支付",
+          "type": "消费"
+        },
+        {
+          "txn_id": "TX0032602",
+          "time": "2026-09-20 20:18:57",
+          "direction": "in",
+          "amount": 25920.0,
+          "counterparty": "AC000091",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032619",
+          "time": "2026-09-20 22:25:55",
+          "direction": "out",
+          "amount": 1099.0,
+          "counterparty": "MC000066",
+          "channel": "手机银行",
+          "type": "消费"
+        },
+        {
+          "txn_id": "TX0032728",
+          "time": "2026-09-21 19:32:46",
+          "direction": "out",
+          "amount": 12895.0,
+          "counterparty": "AC000108",
+          "channel": "手机银行",
+          "type": "转账"
+        },
+        {
+          "txn_id": "TX0032737",
+          "time": "2026-09-21 20:37:35",
+          "direction": "in",
+          "amount": 26429.0,
+          "counterparty": "AC000057",
+          "channel": "手机银行",
+          "type": "转账"
+        }
+      ],
+      "suggestion": [
+        "重新核实近期大额交易背景，补充收集客户职业、收入与资产状况材料，必要时重评风险等级。"
+      ]
+    }
+  ],
+  "model_only": [
+    {
+      "account": "AC000279",
+      "model_percentile": 100.0,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    },
+    {
+      "account": "AC000274",
+      "model_percentile": 99.83,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    },
+    {
+      "account": "AC000096",
+      "model_percentile": 99.17,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    },
+    {
+      "account": "AC000433",
+      "model_percentile": 98.84,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    },
+    {
+      "account": "AC000001",
+      "model_percentile": 98.67,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    },
+    {
+      "account": "AC000288",
+      "model_percentile": 98.34,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    },
+    {
+      "account": "AC000191",
+      "model_percentile": 98.17,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    },
+    {
+      "account": "AC000312",
+      "model_percentile": 98.01,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    },
+    {
+      "account": "AC000165",
+      "model_percentile": 97.67,
+      "risk_score": 69,
+      "note": "仅无监督异常分命中，无规则证据支撑，仅作线索提示"
+    }
+  ],
+  "warnings": [],
+  "params": {
+    "window_hours": 24,
+    "min_counterparties": 5,
+    "amount_threshold": 100000.0,
+    "cash_threshold": 50000.0,
+    "transfer_threshold": 500000.0,
+    "dormant_days": 90,
+    "fast_out_hours": 24,
+    "fast_out_ratio": 0.8,
+    "spike_multiple": 5.0,
+    "evade_window_days": 7,
+    "cycle_max_len": 6,
+    "chain_max_len": 5,
+    "group_window_days": 7,
+    "baseline_days": 90,
+    "sensitivity": "medium",
+    "max_alerts": 20,
+    "min_amount_for_graph": 20000.0,
+    "output_language": "zh",
+    "seed": 20261120,
+    "rule_base_score": 50,
+    "model_percentile_low": 90.0,
+    "model_percentile_high": 97.0,
+    "model_only_cap": 69,
+    "min_alert_score": 50
+  },
+  "truncated": true,
+  "alert_candidates": 80,
+  "alerts_returned": 20,
+  "ledger_rows": [
+    {
+      "台账编号": "AML-B20261127092128-001",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000065",
+      "客户号": "CU00415",
+      "风险等级": "高",
+      "风险分": "100",
+      "疑点类型": "集散组合/分散转出/集中转入/快进快出",
+      "命中规则": "R08;R01;R02;R05",
+      "账户流水总额（转入+转出）": "575411.56",
+      "转入金额": "300000.00",
+      "转出金额": "275411.56",
+      "证据涉及金额（含跨账户）": "575000.00",
+      "资金去向": "转出对手 6 户／最大下游 AC000558",
+      "核查建议": "核实集中转入后分散转出的交易背景（代收代付、货款分发等），要求客户提供资金来源与用途说明。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-002",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000130",
+      "客户号": "CU00468",
+      "风险等级": "高",
+      "风险分": "100",
+      "疑点类型": "集散组合/分散转出/集中转入/快进快出",
+      "命中规则": "R08;R01;R02;R05",
+      "账户流水总额（转入+转出）": "584000.00",
+      "转入金额": "309000.00",
+      "转出金额": "275000.00",
+      "证据涉及金额（含跨账户）": "575000.00",
+      "资金去向": "转出对手 5 户／最大下游 AC000560",
+      "核查建议": "核实集中转入后分散转出的交易背景（代收代付、货款分发等），要求客户提供资金来源与用途说明。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-003",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000464",
+      "客户号": "CU00259",
+      "风险等级": "高",
+      "风险分": "100",
+      "疑点类型": "集散组合/分散转出/集中转入/快进快出",
+      "命中规则": "R08;R01;R02;R05",
+      "账户流水总额（转入+转出）": "583080.60",
+      "转入金额": "308000.00",
+      "转出金额": "275080.60",
+      "证据涉及金额（含跨账户）": "575000.00",
+      "资金去向": "转出对手 6 户／最大下游 AC000477",
+      "核查建议": "核实集中转入后分散转出的交易背景（代收代付、货款分发等），要求客户提供资金来源与用途说明。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-004",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000325",
+      "客户号": "CU00031",
+      "风险等级": "高",
+      "风险分": "80",
+      "疑点类型": "群组对倒/快进快出/循环转账/多层接力",
+      "命中规则": "R09;R05;R06;R07",
+      "账户流水总额（转入+转出）": "411589.65",
+      "转入金额": "210176.64",
+      "转出金额": "201413.01",
+      "证据涉及金额（含跨账户）": "609253.89",
+      "资金去向": "转出对手 3 户／最大下游 AC000512",
+      "核查建议": "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-005",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000512",
+      "客户号": "CU00003",
+      "风险等级": "高",
+      "风险分": "80",
+      "疑点类型": "群组对倒/快进快出/循环转账/多层接力",
+      "命中规则": "R09;R05;R06;R07",
+      "账户流水总额（转入+转出）": "404801.88",
+      "转入金额": "202262.96",
+      "转出金额": "202538.92",
+      "证据涉及金额（含跨账户）": "606571.33",
+      "资金去向": "转出对手 3 户／最大下游 AC000325",
+      "核查建议": "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-006",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000585",
+      "客户号": "CU00321",
+      "风险等级": "高",
+      "风险分": "80",
+      "疑点类型": "群组对倒/快进快出/循环转账/多层接力",
+      "命中规则": "R09;R05;R06;R07",
+      "账户流水总额（转入+转出）": "406538.10",
+      "转入金额": "202316.47",
+      "转出金额": "204221.63",
+      "证据涉及金额（含跨账户）": "608662.61",
+      "资金去向": "转出对手 4 户／最大下游 AC000204",
+      "核查建议": "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-007",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000597",
+      "客户号": "CU00512",
+      "风险等级": "高",
+      "风险分": "80",
+      "疑点类型": "群组对倒/快进快出/循环转账/多层接力",
+      "命中规则": "R09;R05;R06;R07",
+      "账户流水总额（转入+转出）": "198965.18",
+      "转入金额": "99457.00",
+      "转出金额": "99508.18",
+      "证据涉及金额（含跨账户）": "606767.19",
+      "资金去向": "转出对手 2 户／最大下游 AC000325",
+      "核查建议": "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-008",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000395",
+      "客户号": "CU00546",
+      "风险等级": "高",
+      "风险分": "80",
+      "疑点类型": "群组对倒/循环转账/多层接力",
+      "命中规则": "R09;R06;R07",
+      "账户流水总额（转入+转出）": "200692.43",
+      "转入金额": "99845.85",
+      "转出金额": "100846.58",
+      "证据涉及金额（含跨账户）": "355521.37",
+      "资金去向": "转出对手 2 户／最大下游 AC000204",
+      "核查建议": "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-009",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000020",
+      "客户号": "CU00357",
+      "风险等级": "高",
+      "风险分": "80",
+      "疑点类型": "分散转出",
+      "命中规则": "R01",
+      "账户流水总额（转入+转出）": "402773.35",
+      "转入金额": "1843.21",
+      "转出金额": "400930.14",
+      "证据涉及金额（含跨账户）": "400519.00",
+      "资金去向": "转出对手 9 户／最大下游 AC000260",
+      "核查建议": "核实收款账户与账户主体的关系，确认是否为代持、出租出借账户；调取大额转出前的资金来源凭证。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-010",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000199",
+      "客户号": "CU00102",
+      "风险等级": "高",
+      "风险分": "80",
+      "疑点类型": "分散转出",
+      "命中规则": "R01",
+      "账户流水总额（转入+转出）": "343326.00",
+      "转入金额": "6000.00",
+      "转出金额": "337326.00",
+      "证据涉及金额（含跨账户）": "337326.00",
+      "资金去向": "转出对手 8 户／最大下游 AC000552",
+      "核查建议": "核实收款账户与账户主体的关系，确认是否为代持、出租出借账户；调取大额转出前的资金来源凭证。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：1 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-011",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000340",
+      "客户号": "CU00460",
+      "风险等级": "中",
+      "风险分": "75",
+      "疑点类型": "集中转入/快进快出",
+      "命中规则": "R02;R05",
+      "账户流水总额（转入+转出）": "712209.93",
+      "转入金额": "382893.00",
+      "转出金额": "329316.93",
+      "证据涉及金额（含跨账户）": "710277.86",
+      "资金去向": "转出对手 2 户／最大下游 AC000209",
+      "核查建议": "核实资金归集目的与业务背景；对上游多个转入账户做关联分析，排查是否为归集账户。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-012",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000342",
+      "客户号": "CU00393",
+      "风险等级": "中",
+      "风险分": "75",
+      "疑点类型": "快进快出/多层接力",
+      "命中规则": "R05;R07",
+      "账户流水总额（转入+转出）": "545000.00",
+      "转入金额": "305000.00",
+      "转出金额": "240000.00",
+      "证据涉及金额（含跨账户）": "1032000.00",
+      "资金去向": "转出对手 1 户／最大下游 AC000310",
+      "核查建议": "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-013",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000446",
+      "客户号": "CU00315",
+      "风险等级": "中",
+      "风险分": "75",
+      "疑点类型": "集中转入/快进快出",
+      "命中规则": "R02;R05",
+      "账户流水总额（转入+转出）": "730637.45",
+      "转入金额": "389735.72",
+      "转出金额": "340901.73",
+      "证据涉及金额（含跨账户）": "730380.95",
+      "资金去向": "转出对手 2 户／最大下游 AC000288",
+      "核查建议": "核实资金归集目的与业务背景；对上游多个转入账户做关联分析，排查是否为归集账户。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-014",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000496",
+      "客户号": "CU00255",
+      "风险等级": "中",
+      "风险分": "75",
+      "疑点类型": "快进快出/多层接力",
+      "命中规则": "R05;R07",
+      "账户流水总额（转入+转出）": "540042.81",
+      "转入金额": "300000.00",
+      "转出金额": "240042.81",
+      "证据涉及金额（含跨账户）": "1032000.00",
+      "资金去向": "转出对手 2 户／最大下游 AC000374",
+      "核查建议": "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-015",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000183",
+      "客户号": "CU00225",
+      "风险等级": "中",
+      "风险分": "75",
+      "疑点类型": "快进快出",
+      "命中规则": "R05",
+      "账户流水总额（转入+转出）": "390020.04",
+      "转入金额": "200000.00",
+      "转出金额": "190020.04",
+      "证据涉及金额（含跨账户）": "390000.00",
+      "资金去向": "转出对手 2 户／最大下游 AC000098",
+      "核查建议": "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-016",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000396",
+      "客户号": "CU00557",
+      "风险等级": "中",
+      "风险分": "75",
+      "疑点类型": "多层接力",
+      "命中规则": "R07",
+      "账户流水总额（转入+转出）": "192607.35",
+      "转入金额": "192000.00",
+      "转出金额": "607.35",
+      "证据涉及金额（含跨账户）": "732000.00",
+      "资金去向": "转出对手 1 户／最大下游 MC000009",
+      "核查建议": "核查多层转移的业务实质，识别最终受益所有人；对中间层账户做开户资料与职业收入匹配性核查。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-017",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000204",
+      "客户号": "CU00222",
+      "风险等级": "中",
+      "风险分": "70",
+      "疑点类型": "群组对倒/快进快出/循环转账/多层接力",
+      "命中规则": "R09;R05;R06;R07",
+      "账户流水总额（转入+转出）": "417860.92",
+      "转入金额": "216252.55",
+      "转出金额": "201608.37",
+      "证据涉及金额（含跨账户）": "558482.40",
+      "资金去向": "转出对手 2 户／最大下游 AC000585",
+      "核查建议": "核查是否同一控制人控制的账户群，关注通过互转制造流水、虚增交易规模的嫌疑。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-018",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000012",
+      "客户号": "CU00447",
+      "风险等级": "中",
+      "风险分": "70",
+      "疑点类型": "快进快出/循环转账/多层接力",
+      "命中规则": "R05;R06;R07",
+      "账户流水总额（转入+转出）": "599401.89",
+      "转入金额": "299413.97",
+      "转出金额": "299987.92",
+      "证据涉及金额（含跨账户）": "608991.68",
+      "资金去向": "转出对手 5 户／最大下游 AC000418",
+      "核查建议": "核查过手资金是否对应真实经营/劳务背景，关注是否为过渡账户或被用于资金清洗通道。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-019",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000427",
+      "客户号": "CU00124",
+      "风险等级": "中",
+      "风险分": "70",
+      "疑点类型": "循环转账/多层接力",
+      "命中规则": "R06;R07",
+      "账户流水总额（转入+转出）": "302459.60",
+      "转入金额": "155696.30",
+      "转出金额": "146763.30",
+      "证据涉及金额（含跨账户）": "193814.93",
+      "资金去向": "转出对手 2 户／最大下游 AC000269",
+      "核查建议": "核查环内各账户实际控制人及交易背景，评估是否存在虚增交易、资金回流或自我交易。",
+      "疑似正常经营": "N",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：3 个工作日"
+    },
+    {
+      "台账编号": "AML-B20261127092128-020",
+      "筛查批次": "B20261127092128",
+      "账户号": "AC000188",
+      "客户号": "CU00087",
+      "风险等级": "低",
+      "风险分": "59",
+      "疑点类型": "基线偏离",
+      "命中规则": "R12",
+      "账户流水总额（转入+转出）": "326783.61",
+      "转入金额": "176918.00",
+      "转出金额": "149865.61",
+      "证据涉及金额（含跨账户）": "200110.00",
+      "资金去向": "转出对手 27 户／最大下游 AC000091",
+      "核查建议": "重新核实近期大额交易背景，补充收集客户职业、收入与资产状况材料，必要时重评风险等级。",
+      "疑似正常经营": "Y（疑似熟人互转组）",
+      "处置状态": "待核查",
+      "经办人": "",
+      "复核人": "",
+      "登记时间": "2026-11-27 09:21:28+00:00",
+      "办理时限": "内部 SLA：5 个工作日"
+    }
+  ],
+  "timings": {
+    "features_seconds": 0.013,
+    "rules_seconds": 0.219,
+    "total_seconds": 0.649
+  }
+}

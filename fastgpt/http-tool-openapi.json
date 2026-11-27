@@ -1,0 +1,751 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "零售客户反洗钱异常行为甄别 · HTTP 工具",
+    "description": "零售客户反洗钱异常行为甄别服务的 HTTP 工具描述，供 FastGPT「工作台 → 我的工具 → 新建 → HTTP 工具 → 通过 OpenAPI 导入」使用。共两个能力：amlScreen（交易流水 → 可疑账户清单 + Markdown 报告）与 amlExplain（单账户证据链与资金路径）。服务为本地 FastAPI，默认监听 127.0.0.1:8077，不依赖外网；输入交易流水 CSV（中文表头，UTF-8），输出风险分级、规则命中统计与可回溯证据链。",
+    "version": "1.2.1",
+    "contact": {
+      "name": "AML Screening Service"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8077",
+      "description": "本地 FastAPI 服务。启动命令（在项目根目录执行）：uvicorn service.app:app --host 127.0.0.1 --port 8077"
+    }
+  ],
+  "tags": [
+    {
+      "name": "反洗钱筛查",
+      "description": "零售客户交易流水异常行为识别：规则引擎 + 资金图谱 + 无监督异常融合"
+    }
+  ],
+  "paths": {
+    "/v1/aml/screen": {
+      "post": {
+        "tags": [
+          "反洗钱筛查"
+        ],
+        "operationId": "amlScreen",
+        "summary": "反洗钱异常行为筛查：交易流水 → 可疑账户清单",
+        "description": "何时调用：用户提供了一份零售客户交易流水（CSV 文本、可下载链接，或直接要求跑内置演示数据），需要找出分散转出、集中转入、阈值规避、快进快出、循环转账、多层接力、集散组合、固定群组对倒、现金通道异常等可疑账户时调用。\n\n要传什么：data、url、dataset 三选一（优先级 data > url > dataset）。data 传 CSV 文本（UTF-8，首行表头，必需列：交易编号、交易时间、客户编号、账号、交易方向、交易金额、对手账号）；url 传可直接下载的 CSV 链接；dataset 传内置数据名 demo（异常富集，现场演示）/ stress（低信噪比压力集）/ full（全量）。可用 params 覆盖 window_hours、amount_threshold 等阈值，或用 sensitivity 一键切换低/中/高灵敏度。\n\n返回什么：ok、summary（交易笔数、账户数、高/中/低风险账户数、各规则命中次数、数据区间、总金额）、alerts（按风险分排序：账号、风险分、风险等级、命中规则、证据链、核查建议）、model_only（仅模型命中账户）、warnings（数据质量问题，不阻断）、params（本次生效参数）、timings（耗时）、report_markdown（可直接展示或导出的完整中文报告）。单次建议 10 万笔以内，演示数据约 1 秒返回。",
+        "requestBody": {
+          "required": true,
+          "description": "交易流水与筛查参数。所有字段均可选：不传数据来源时默认使用内置 demo 数据集。",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScreenRequest"
+              },
+              "examples": {
+                "内置演示数据": {
+                  "value": {
+                    "dataset": "demo",
+                    "max_alerts": 10,
+                    "want_report_markdown": true
+                  }
+                },
+                "现场调参（窗口 48 小时、金额阈值 5 万）": {
+                  "value": {
+                    "dataset": "demo",
+                    "params": {
+                      "window_hours": 48,
+                      "amount_threshold": 50000
+                    },
+                    "sensitivity": "high",
+                    "max_alerts": 20
+                  }
+                },
+                "上传 CSV 文本": {
+                  "value": {
+                    "data": "交易编号,交易时间,客户编号,账号,交易方向,交易金额,交易后余额,对手账号,交易渠道,交易类型\nTX0000001,2026-01-01 07:07:25,CU00179,AC000292,转入,118.42,26361.04,MC000024,ATM,现金存取",
+                    "max_alerts": 5
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "筛查完成。ok 为 true 时 summary/alerts 可信；ok 为 false 表示输入为空或无法解析（此时 summary 为 0，warnings 说明原因，不抛异常）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScreenResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "请求参数不合法，或数据读取/下载/解析过程失败（detail 为中文原因）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "请求体超过 20MB 上限；请改用 url 或 dataset，或先对 CSV 抽样。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/aml/explain": {
+      "post": {
+        "tags": [
+          "反洗钱筛查"
+        ],
+        "operationId": "amlExplain",
+        "summary": "单账户证据链展开：为什么报警、钱从哪来到哪去",
+        "description": "何时调用：amlScreen 已返回可疑账户清单后，用户追问某个账号「为什么被标记」「命中哪几条规则」「资金路径是什么」「最近有哪些交易」，需要给出可审计、可回溯的逐条证据时调用。\n\n要传什么：account（必填，取自 amlScreen 返回的 alerts[].account）；数据来源与筛查时保持一致（data / url / dataset 三选一），否则证据链可能与筛查结果对不上；window_hours 建议与筛查时一致（24 或 48）；max_rows 控制交易明细展示条数（默认 40）。\n\n返回什么：markdown —— 该账户的中文 Markdown 证据链，含：账户概览（交易笔数、累计流入流出、现金/夜间占比、对手数）、风险判定（风险分、等级、命中规则、异常模式、模型分位）、逐条证据（每条含金额/时间/对手等事实与资金路径）、资金往来路径表、交易明细表、核查建议。markdown 可直接拼进对话或导出为 .md 文件。",
+        "requestBody": {
+          "required": true,
+          "description": "要展开的账号与数据来源。account 必填，其余可选。",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExplainRequest"
+              },
+              "examples": {
+                "展开演示账户": {
+                  "value": {
+                    "dataset": "demo",
+                    "account": "AC000038",
+                    "window_hours": 24,
+                    "max_rows": 40
+                  }
+                },
+                "上传数据后展开": {
+                  "value": {
+                    "data": "交易编号,交易时间,客户编号,账号,交易方向,交易金额,交易后余额,对手账号,交易渠道,交易类型\nTX0000001,2026-01-01 07:07:25,CU00179,AC000292,转入,118.42,26361.04,MC000024,ATM,现金存取",
+                    "account": "AC000292",
+                    "max_rows": 20
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "返回该账户的 Markdown 证据链。账号不存在时不报错，markdown 中会明确提示「未找到该账户」。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplainResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "account 为空、数据读取/下载失败或参数不合法（detail 为中文原因）。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ScreenRequest": {
+        "type": "object",
+        "description": "筛查请求：数据来源（data / url / dataset 三选一）+ 可选调参。",
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "交易流水 CSV 文本（UTF-8，首行表头，逗号分隔）。与 url、dataset 三选一，优先级最高。必需列：交易编号、交易时间（YYYY-MM-DD HH:MM:SS）、客户编号、账号（付款方转出视角）、交易方向（转入/转出）、交易金额（非负）、对手账号；可选列：交易后余额、交易渠道、交易类型、币种、本方银行、对手银行。单次建议不超过 10 万行，超过 20MB 会被拒绝。",
+            "example": "交易编号,交易时间,客户编号,账号,交易方向,交易金额,交易后余额,对手账号,交易渠道,交易类型\nTX0000001,2026-01-01 07:07:25,CU00179,AC000292,转入,118.42,26361.04,MC000024,ATM,现金存取\nTX0000002,2026-01-01 07:13:00,CU00255,AC000321,转出,807.16,7508.65,MC000065,柜面,现金存取"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "可直接下载的 CSV 文件链接（http/https）。服务端用 urllib 拉取到临时文件后筛查，适合文件已放在对象存储/内部文件服务的场景；下载体积同样受 20MB 限制。",
+            "example": "http://127.0.0.1:8077/files/transactions.csv"
+          },
+          "dataset": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "stress",
+              "full"
+            ],
+            "default": "demo",
+            "description": "内置数据集：demo=异常富集演示集（约 8000 笔，现场演示首选）；stress=低信噪比压力集（约 3 万笔，异常占比 2%–3%）；full=全量合成数据（约 3.1 万笔）。若对应文件缺失，服务会自动回退到可用的数据集，并在返回的 input_source.resolved 与 fallback 字段中如实说明。",
+            "example": "demo"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "高级参数覆盖（JSON 对象），用于现场调参。常用键：window_hours（观察窗口，默认 24）、amount_threshold（金额阈值 M，默认 100000 元）、min_counterparties（对手数阈值 N，默认 5）、fast_out_hours（快进快出时滞 T，默认 24）、fast_out_ratio（快进快出比例 ρ，默认 0.8）、dormant_days（睡眠天数 D，默认 90）、cash_threshold（现金阈值，默认 50000 元）。未知字段不会报错，只会出现在 warnings 中并保持默认参数。",
+            "example": {
+              "window_hours": 48,
+              "amount_threshold": 50000,
+              "fast_out_hours": 48
+            }
+          },
+          "sensitivity": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "default": "medium",
+            "description": "灵敏度预设：low=严格（少报，适合正式排查）；medium=默认均衡；high=宽松（多报，适合现场演示与漏检复盘）。切换后会自动调整对手数阈值、金额阈值、快进快出比例与突变倍数。",
+            "example": "medium"
+          },
+          "max_alerts": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20,
+            "description": "最多返回的告警账户数（1–200）。现场演示建议 10，正式排查可放大到 50。",
+            "example": 10
+          },
+          "want_report_markdown": {
+            "type": "boolean",
+            "default": true,
+            "description": "是否在响应中返回完整 Markdown 报告全文（report_markdown）。需要展示或导出报告时传 true；只消费结构化结果时可传 false 以减小响应体积。",
+            "example": true
+          },
+          "want_transactions": {
+            "type": "boolean",
+            "default": false,
+            "description": "是否在每条告警中附带代表性交易明细（transactions，最多 12 笔）。默认 false，避免把大量明细塞进大模型上下文；需要核对原始交易时传 true。",
+            "example": false
+          }
+        }
+      },
+      "ScreenResponse": {
+        "type": "object",
+        "description": "筛查响应：结构化结果 + 中文报告。",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "是否成功完成筛查。false 表示输入为空或无法解析（此时 summary 全为 0，warnings 说明原因，HTTP 仍为 200）。",
+            "example": true
+          },
+          "summary": {
+            "type": "object",
+            "description": "全局摘要，用于对话开场白与看板。",
+            "properties": {
+              "total_transactions": {
+                "type": "integer",
+                "description": "解析成功的交易笔数（脏数据会在 warnings 中说明被跳过的行）。",
+                "example": 8000
+              },
+              "screened_accounts": {
+                "type": "integer",
+                "description": "参与筛查的账户数。",
+                "example": 480
+              },
+              "high_risk_accounts": {
+                "type": "integer",
+                "description": "风险等级为「高」的账户数（风险分 ≥ 80）。",
+                "example": 4
+              },
+              "medium_risk_accounts": {
+                "type": "integer",
+                "description": "风险等级为「中」的账户数（风险分 60–79）。",
+                "example": 3
+              },
+              "low_risk_accounts": {
+                "type": "integer",
+                "description": "风险等级为「低」的账户数（风险分 40–59，仍进入告警清单）。",
+                "example": 0
+              },
+              "rule_hit_counts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "description": "各规则命中账户数，键为规则编号 R01–R12（R01 分散转出、R02 集中转入、R03 阈值规避、R05 快进快出、R06 循环转账、R07 多层接力、R08 集散组合、R09 对倒群组、R10 现金异常、R11 跨行跨币种、R12 基线偏离），值为命中账户数。",
+                "example": {
+                  "R01": 3,
+                  "R02": 3,
+                  "R05": 12,
+                  "R06": 5,
+                  "R08": 2
+                }
+              },
+              "model_only_accounts": {
+                "type": "integer",
+                "description": "仅被无监督模型标记、未命中任何规则的账户数（封顶 69 分，仅作补充线索）。",
+                "example": 2
+              },
+              "data_range": {
+                "type": "object",
+                "description": "数据时间范围。",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "description": "最早交易时间。",
+                    "example": "2026-01-01 07:07:25"
+                  },
+                  "end": {
+                    "type": "string",
+                    "description": "最晚交易时间。",
+                    "example": "2026-09-28 22:31:19"
+                  }
+                }
+              },
+              "total_amount": {
+                "type": "number",
+                "description": "全部交易金额合计（元）。",
+                "example": 97265898.35
+              }
+            }
+          },
+          "alerts": {
+            "type": "array",
+            "description": "告警账户清单，已按风险分降序排列。",
+            "items": {
+              "$ref": "#/components/schemas/Alert"
+            }
+          },
+          "model_only": {
+            "type": "array",
+            "description": "仅模型命中（无规则证据）的账户列表，元素含 account 与 model_percentile；仅作召回补充，不作为主要结论。",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "description": "数据质量与参数提示（如缺列、时间解析失败、参数未知、样本量过大），不阻断筛查，应在回答中向用户转述。",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "缺少交易后余额字段，快进快出与留存率规则改用时间序推算"
+            ]
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "本次实际生效的全部参数（含灵敏度预设调整后的阈值），便于审计复跑。",
+            "example": {
+              "window_hours": 24,
+              "amount_threshold": 100000,
+              "sensitivity": "medium",
+              "max_alerts": 10
+            }
+          },
+          "timings": {
+            "type": "object",
+            "description": "各阶段耗时（秒）。",
+            "properties": {
+              "features_seconds": {
+                "type": "number",
+                "description": "特征构建耗时。",
+                "example": 0.241
+              },
+              "rules_seconds": {
+                "type": "number",
+                "description": "规则引擎耗时。",
+                "example": 0.302
+              },
+              "total_seconds": {
+                "type": "number",
+                "description": "端到端总耗时。",
+                "example": 0.861
+              }
+            }
+          },
+          "report_markdown": {
+            "type": "string",
+            "description": "完整中文 Markdown 报告（可审计留痕）：含数据概况、风险总览、规则命中统计、高风险账户证据链、核查建议与免责声明。want_report_markdown=false 时不返回该字段。",
+            "example": "# 零售客户反洗钱异常行为筛查报告\n\n## 一、数据概况\n- 交易笔数：8,000 笔\n- 涉及账户：480 个"
+          },
+          "input_source": {
+            "type": "object",
+            "description": "本次实际使用的数据来源，便于审计与复跑。",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "upload",
+                  "url",
+                  "dataset"
+                ],
+                "description": "数据来源类型：upload=请求体 CSV 文本；url=链接下载；dataset=内置数据。",
+                "example": "dataset"
+              },
+              "requested": {
+                "type": "string",
+                "description": "请求的 dataset 名（仅 dataset 来源）。",
+                "example": "demo"
+              },
+              "resolved": {
+                "type": "string",
+                "description": "实际解析到的文件名（仅 dataset 来源）。",
+                "example": "demo.csv"
+              },
+              "fallback": {
+                "type": "boolean",
+                "description": "是否发生了数据集回退（请求 demo 但实际用了 zh_retail.csv 时为 true）。",
+                "example": false
+              },
+              "detail": {
+                "type": "string",
+                "description": "来源说明（upload / url 来源使用）。",
+                "example": "内联 CSV 文本（1,234,567 字符）"
+              }
+            }
+          }
+        }
+      },
+      "Alert": {
+        "type": "object",
+        "description": "单个告警账户。",
+        "properties": {
+          "account": {
+            "type": "string",
+            "description": "账号，用于调用 amlExplain 展开证据链。",
+            "example": "AC000038"
+          },
+          "cust_id": {
+            "type": "string",
+            "description": "客户编号。",
+            "example": "CU00179"
+          },
+          "risk_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "风险分（0–100）：规则基础分 + 组合加成 + 模型加成，封顶 100。",
+            "example": 100
+          },
+          "risk_level": {
+            "type": "string",
+            "enum": [
+              "高",
+              "中",
+              "低"
+            ],
+            "description": "风险等级：高 ≥ 80；中 60–79；低 40–59。",
+            "example": "高"
+          },
+          "rules": {
+            "type": "array",
+            "description": "命中的规则编号列表。",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "R08",
+              "R01",
+              "R02",
+              "R05"
+            ]
+          },
+          "patterns": {
+            "type": "array",
+            "description": "命中的异常模式中文名。",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Scatter-Gather 集散组合",
+              "Fan-Out 分散转出"
+            ]
+          },
+          "model_percentile": {
+            "type": "number",
+            "description": "无监督异常分位（0–100），用于解释模型加成。",
+            "example": 99.2
+          },
+          "model_bonus": {
+            "type": "integer",
+            "description": "模型加成分数。",
+            "example": 20
+          },
+          "combo_bonus": {
+            "type": "integer",
+            "description": "组合规则加成分数。",
+            "example": 20
+          },
+          "evidence": {
+            "type": "array",
+            "description": "证据链，每条证据可回溯到具体交易。",
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            }
+          },
+          "transactions": {
+            "type": "array",
+            "description": "代表性交易明细（最多 12 笔）。仅当请求 want_transactions=true 时返回。",
+            "items": {
+              "$ref": "#/components/schemas/Transaction"
+            }
+          },
+          "suggestion": {
+            "type": "array",
+            "description": "核查建议（人工复核动作）。",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "核实账户近期资金来源与用途，重点询问大额分散转出的交易背景"
+            ]
+          }
+        }
+      },
+      "Evidence": {
+        "type": "object",
+        "description": "单条规则证据。",
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "description": "规则编号，如 R01。",
+            "example": "R01"
+          },
+          "rule_name": {
+            "type": "string",
+            "description": "规则中文名，如「分散转出」。",
+            "example": "分散转出"
+          },
+          "pattern": {
+            "type": "string",
+            "description": "异常模式名。",
+            "example": "Fan-Out 分散转出"
+          },
+          "score": {
+            "type": "integer",
+            "description": "该条规则的贡献分。",
+            "example": 60
+          },
+          "facts": {
+            "type": "array",
+            "description": "可读事实描述，每条都能对应到具体交易/对手/时间。",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "24 小时内向 7 个不同对手转出 26 笔，合计 38.50 万元"
+            ]
+          },
+          "metrics": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "该证据的结构化指标（对手数、金额、笔数、时间跨度等）。",
+            "example": {
+              "counterparties": 7,
+              "amount": 385000.0
+            }
+          },
+          "path": {
+            "type": "array",
+            "description": "资金路径（涉及多个账户时），如 A → B → C。",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "AC000038",
+              "AC000112",
+              "AC000207"
+            ]
+          },
+          "start": {
+            "type": "string",
+            "description": "证据时间区间起点。",
+            "example": "2026-03-02 09:12:00"
+          },
+          "end": {
+            "type": "string",
+            "description": "证据时间区间终点。",
+            "example": "2026-03-03 08:55:00"
+          }
+        }
+      },
+      "Transaction": {
+        "type": "object",
+        "description": "交易明细。",
+        "properties": {
+          "txn_id": {
+            "type": "string",
+            "description": "交易编号。",
+            "example": "TX0000123"
+          },
+          "time": {
+            "type": "string",
+            "description": "交易时间。",
+            "example": "2026-03-02 09:12:00"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ],
+            "description": "方向：in=转入，out=转出。",
+            "example": "out"
+          },
+          "amount": {
+            "type": "number",
+            "description": "交易金额（元）。",
+            "example": 49800.0
+          },
+          "counterparty": {
+            "type": "string",
+            "description": "对手账号。",
+            "example": "MC000042"
+          },
+          "channel": {
+            "type": "string",
+            "description": "交易渠道。",
+            "example": "手机银行"
+          },
+          "type": {
+            "type": "string",
+            "description": "交易类型。",
+            "example": "转账"
+          }
+        }
+      },
+      "ExplainRequest": {
+        "type": "object",
+        "description": "单账户证据链请求。",
+        "required": [
+          "account"
+        ],
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "交易流水 CSV 文本（UTF-8，首行表头）。需与筛查时使用同一份数据，否则证据链可能对不上；与 url、dataset 三选一。",
+            "example": "交易编号,交易时间,客户编号,账号,交易方向,交易金额,交易后余额,对手账号\nTX0000001,2026-01-01 07:07:25,CU00179,AC000292,转入,118.42,26361.04,MC000024"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "description": "可下载的 CSV 链接（http/https），需与筛查时一致。",
+            "example": "http://127.0.0.1:8077/files/transactions.csv"
+          },
+          "dataset": {
+            "type": "string",
+            "enum": [
+              "demo",
+              "stress",
+              "full"
+            ],
+            "description": "内置数据集名，需与筛查时一致。与 data、url 三选一。",
+            "example": "demo"
+          },
+          "account": {
+            "type": "string",
+            "description": "要展开的账号，取自 amlScreen 返回的 alerts[].account。必填。",
+            "example": "AC000038"
+          },
+          "window_hours": {
+            "type": "integer",
+            "description": "观察窗口（小时），建议与筛查时一致（24 或 48），用于复算命中规则与证据。不传则用默认 24。",
+            "example": 24
+          },
+          "max_rows": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 40,
+            "description": "交易明细最多展示的笔数（1–500），默认 40。现场演示建议 20–60。",
+            "example": 40
+          }
+        }
+      },
+      "ExplainResponse": {
+        "type": "object",
+        "description": "证据链响应。",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "是否成功生成证据链。",
+            "example": true
+          },
+          "account": {
+            "type": "string",
+            "description": "本次展开的账号。",
+            "example": "AC000038"
+          },
+          "markdown": {
+            "type": "string",
+            "description": "中文 Markdown 证据链：账户概览、风险判定、逐条证据（含资金路径）、资金往来路径表、交易明细、核查建议。可直接展示或导出为 .md。",
+            "example": "# 账户 AC000038 资金路径与判定依据\n\n- 客户编号：CU00179\n- 交易笔数：126 笔（转入 64 / 转出 62）\n\n## 一、风险判定\n\n| 项目 | 结果 |\n|---|---|\n| 风险分 | **100** 分 |\n| 风险等级 | 高 |"
+          },
+          "max_rows": {
+            "type": "integer",
+            "description": "本次交易明细实际展示上限。",
+            "example": 40
+          },
+          "input_source": {
+            "type": "object",
+            "description": "本次实际使用的数据来源（结构同 amlScreen 的 input_source）。",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "upload",
+                  "url",
+                  "dataset"
+                ],
+                "description": "数据来源类型。",
+                "example": "dataset"
+              },
+              "resolved": {
+                "type": "string",
+                "description": "实际解析到的文件名（dataset 来源）。",
+                "example": "demo.csv"
+              },
+              "requested": {
+                "type": "string",
+                "description": "请求的 dataset 名（dataset 来源）。",
+                "example": "demo"
+              },
+              "fallback": {
+                "type": "boolean",
+                "description": "是否发生了数据集回退。",
+                "example": false
+              },
+              "detail": {
+                "type": "string",
+                "description": "来源说明（upload / url 来源）。",
+                "example": "内联 CSV 文本（1,234,567 字符）"
+              }
+            }
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "错误响应。FastGPT 会把 detail 写入工具错误消息，便于排障。",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "固定为 false。",
+            "example": false
+          },
+          "detail": {
+            "type": "string",
+            "description": "中文错误原因，例如「缺少必需字段: 交易编号」或「请求体超过 20MB 上限」。",
+            "example": "请求参数校验失败：account: Field required"
+          }
+        }
+      }
+    }
+  }
+}

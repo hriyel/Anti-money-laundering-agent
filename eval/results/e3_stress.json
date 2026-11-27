@@ -1,0 +1,57 @@
+{
+  "threshold": 50,
+  "cases": {
+    "E3_stress_30k": {
+      "data": "data/stress.csv",
+      "transactions": 30000,
+      "accounts": 603,
+      "elapsed_seconds": 0.794,
+      "account_level": {
+        "alerts": 86,
+        "tp": 64,
+        "fp": 22,
+        "fn": 107,
+        "precision": 0.7442,
+        "recall": 0.3743,
+        "f1": 0.4981,
+        "fpr": 0.0509
+      },
+      "txn_level": {
+        "alerts": 430,
+        "tp": 256,
+        "fp": 174,
+        "fn": 587,
+        "precision": 0.5953,
+        "recall": 0.3037,
+        "f1": 0.4022,
+        "fpr": 0.006
+      }
+    },
+    "zh_retail_33k": {
+      "data": "data/zh_retail.csv",
+      "transactions": 33535,
+      "accounts": 603,
+      "elapsed_seconds": 0.833,
+      "account_level": {
+        "alerts": 86,
+        "tp": 64,
+        "fp": 22,
+        "fn": 107,
+        "precision": 0.7442,
+        "recall": 0.3743,
+        "f1": 0.4981,
+        "fpr": 0.0509
+      },
+      "txn_level": {
+        "alerts": 445,
+        "tp": 256,
+        "fp": 189,
+        "fn": 587,
+        "precision": 0.5753,
+        "recall": 0.3037,
+        "f1": 0.3975,
+        "fpr": 0.0058
+      }
+    }
+  }
+}

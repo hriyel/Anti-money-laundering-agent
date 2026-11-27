@@ -1,0 +1,25 @@
+# 被测对象校验清单（sha256.txt）
+# 采集时间: 2026-11-27 12:46:05 CST (+0800)  |  版本: v1.2.0
+# 校验方式: shasum -a 256 -c <(grep -E '^[0-9a-f]{64}  ' selfcheck/baseline/sha256.txt)
+
+## aml_lib（13 个 .py）
+eff045b8a664682340b44ea68eb964b7095de0bb30c22bc314932d42f98e907f  aml_lib/__init__.py
+7fb5911c97fee6c89c2a3132aff6ce8df3a0848c1d5df7ce3c4dafaca41a5ffc  aml_lib/baseline.py
+eefa5d8c188796ff2abb1488addb9f892655eb3e21b556420c77c7e7ada5e43a  aml_lib/cli.py
+49e0d7bd4e9f6543be3828f35ea5c701354a09dc72f4cca826bb9bdad5a45e83  aml_lib/dataio.py
+fef2a3fdabedfee760b6c1f4bce51b62720481a42b998a6f9ec7e0ac3e545829  aml_lib/explain.py
+15a001cca57c22cf72b3a82627374f05a75e3d254d73b0ecf68c6c730512eeb1  aml_lib/features.py
+33c61de784bfc4abb50de8014fbeb798dcd3afeb1ac21a8da7eff4482ed59d64  aml_lib/fusion.py
+2c426c810e9b2aab5ca5e29237ab739d366e0f4883a4e0d5fe7087b913b5c498  aml_lib/graph.py
+cf905858e700d78d2e6c284460e26f7349ee96dd259920c3daec41be92f7971f  aml_lib/ledger.py
+3451ecd8bbc9f69a7832c078666322dcd68c4bad0bf71dab3bdb7dc9911a569f  aml_lib/params.py
+c18881b56218d65858eedc8b9731899b247c3a20ffe7a46aae0285fa9377793c  aml_lib/report.py
+fa71222d7a7555cbd7e62aada81632a14d1fb2b11112cef8e2fb8d787cd20d8d  aml_lib/rules.py
+b0876e13b13a492f3e78b127edd98fb6f31e5e034a3fc39803084caf6692ff83  aml_lib/screen.py
+
+## 基线数据
+1bf2bb09983c0a59f2eb6152f3e4676b9f501b15e15ac0ee858009b2e57f14bc  data/demo.csv
+5ad546a4cf2fc4785bbb596f3e4310970abdd49a9622bbaecdd938addc672d80  data/zh_retail.csv
+
+## 交付包 v1.2.0
+6b1f95c1e6d3ac7947fa5da2b99ed9582b090f8bab2781e7ff173522d5ed001b  dist/fastgpt-skill-aml-screen-v1.2.0.zip

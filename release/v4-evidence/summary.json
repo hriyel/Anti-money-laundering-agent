@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-11-27T17:28:30+08:00",
+  "engine_version": "1.2.2",
+  "selfcheck": {
+    "passed": 39,
+    "failed": 0,
+    "total": 39,
+    "score_hint": 100,
+    "conclusion": "全部通过（39/39）"
+  },
+  "unittest": {
+    "ran": 78,
+    "result": "OK",
+    "note": "日志中 [基线指纹] 未命中与缺失标签告警来自测试夹具（临时改写标签副本），非缺陷"
+  },
+  "fingerprints_vs_baseline": {
+    "data_sha256": "5ad546a4cf2fc4785bbb596f3e4310970abdd49a9622bbaecdd938addc672d80",
+    "labels_sha256": "7bf7c804bd0f1578c51669801a8c369aae60162d0fac6a4576557026ba671e90"
+  },
+  "baseline_declared": {
+    "data_sha256": "5ad546a4cf2fc4785bbb596f3e4310970abdd49a9622bbaecdd938addc672d80",
+    "labels_sha256": "7bf7c804bd0f1578c51669801a8c369aae60162d0fac6a4576557026ba671e90"
+  },
+  "baseline_match": true
+}

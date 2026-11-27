@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>零售客户反洗钱异常行为甄别 · 演示台</title>
+<style>
+  :root{
+    --navy:#0b2545; --navy2:#13315c; --blue:#1d4e89; --blue2:#2f74c0;
+    --ink:#1c2b3a; --muted:#5b6b7c; --line:#dbe3ec; --bg:#f4f7fb; --card:#ffffff;
+    --gold:#c8a45c; --red:#b3261e; --amber:#b45309; --green:#157347;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC","Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:14px; line-height:1.55;
+  }
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+  header.top{
+    background:linear-gradient(120deg,#0b2545 0%,#13315c 55%,#1d4e89 100%);
+    color:#fff; padding:12px 24px; display:flex; align-items:center; justify-content:space-between; gap:16px;
+    box-shadow:0 2px 8px rgba(11,37,69,.18);
+  }
+  .brand{display:flex; align-items:center; gap:14px; min-width:0}
+  .logo{
+    width:42px; height:42px; flex:0 0 42px; border:1px solid rgba(200,164,92,.85); border-radius:9px;
+    display:flex; align-items:center; justify-content:center; font-weight:700; letter-spacing:1px;
+    color:var(--gold); font-size:13px; background:rgba(255,255,255,.06);
+  }
+  header h1{font-size:18px; margin:0; font-weight:600; letter-spacing:.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .sub{color:#c9d6e6; font-size:12px; margin-top:2px}
+  .status{
+    flex:0 0 auto; font-size:12px; padding:5px 12px; border-radius:14px;
+    background:rgba(21,115,71,.9); border:1px solid rgba(255,255,255,.28); white-space:nowrap;
+  }
+  .status.checking{background:rgba(255,255,255,.14); color:#dbe6f3}
+  .status.off{background:rgba(179,38,30,.92)}
+  .banner{
+    background:#b3261e; color:#fff; padding:9px 24px; font-size:13px;
+    display:flex; align-items:flex-start; justify-content:space-between; gap:18px;
+  }
+  .banner code{background:rgba(0,0,0,.22); padding:1px 7px; border-radius:4px; color:#ffe9e7}
+  .retry{
+    flex:0 0 auto; background:#fff; color:#8e1f18; border:0; border-radius:5px; padding:5px 12px;
+    font-size:12px; cursor:pointer; font-weight:600;
+  }
+  .layout{
+    display:grid; grid-template-columns:318px minmax(0,1fr); gap:16px;
+    padding:16px 20px 8px; max-width:1680px; margin:0 auto; align-items:start;
+  }
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:10px; box-shadow:0 1px 2px rgba(16,40,70,.06)}
+  .panel-head{
+    padding:11px 16px; border-bottom:1px solid var(--line); font-weight:600; color:var(--navy);
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+  }
+  .panel-body{padding:14px 16px 18px}
+  .field{margin-bottom:12px}
+  .field > label{display:block; font-size:12px; color:var(--muted); margin-bottom:5px}
+  select, input[type=number], input[type=file]{
+    width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:6px;
+    background:#fff; color:var(--ink); font-size:13px;
+  }
+  input[type=number]:focus, select:focus{outline:2px solid rgba(47,116,192,.25); border-color:var(--blue2)}
+  .radio-row{display:flex; gap:14px; flex-wrap:wrap; padding-top:2px}
+  .radio{display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink); cursor:pointer}
+  .radio input{accent-color:var(--blue)}
+  .hint{font-size:11.5px; color:var(--muted); margin-top:5px; word-break:break-all}
+  .hint.foot{margin-top:10px; padding-top:9px; border-top:1px dashed var(--line)}
+  button.primary{
+    width:100%; margin-top:4px; padding:10px; background:var(--navy); color:#fff; border:0;
+    border-radius:6px; font-size:14px; letter-spacing:1px; cursor:pointer; transition:background .15s;
+  }
+  button.primary:hover:not(:disabled){background:var(--navy2)}
+  button.primary:disabled{opacity:.55; cursor:not-allowed}
+  button.ghost{
+    background:#fff; color:var(--blue); border:1px solid #b9cbe0; border-radius:6px;
+    padding:6px 12px; font-size:12.5px; cursor:pointer;
+  }
+  button.ghost:hover:not(:disabled){background:#eef4fb}
+  button.ghost:disabled{opacity:.45; cursor:not-allowed}
+  button.link{background:none; border:0; color:var(--blue); font-size:12.5px; cursor:pointer; padding:0}
+  .actions{display:flex; gap:8px; align-items:center}
+  .overview{display:grid; grid-template-columns:repeat(auto-fit,minmax(108px,1fr)); gap:10px}
+  .kpi{
+    border:1px solid var(--line); border-radius:8px; padding:9px 12px;
+    background:linear-gradient(180deg,#fff,#f7fafd); min-width:0;
+  }
+  .kpi .v{font-size:20px; font-weight:700; color:var(--navy); line-height:1.25}
+  .kpi .k{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kpi.danger .v{color:var(--red)}
+  .kpi.warn .v{color:var(--amber)}
+  .kpi.ok .v{color:var(--green)}
+  .meta{font-size:12px; color:var(--muted); margin:10px 2px 12px; word-break:break-all}
+  .results-grid{display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:14px; align-items:start}
+  .card{border:1px solid var(--line); border-radius:8px; background:#fff; min-width:0}
+  .card-head{
+    padding:9px 12px; border-bottom:1px solid var(--line); font-size:13px; font-weight:600;
+    color:var(--navy); display:flex; justify-content:space-between; align-items:center; gap:10px;
+  }
+  .card-hint{font-size:11.5px; color:var(--muted); font-weight:400}
+  .table-wrap{overflow:auto; max-height:322px}
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  thead th{
+    position:sticky; top:0; z-index:1; background:#f1f5fa; color:#3c4e60; text-align:left;
+    font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  tbody td{padding:8px 10px; border-bottom:1px solid #edf1f6; vertical-align:top}
+  tbody tr[data-account]{cursor:pointer; transition:background .12s}
+  tbody tr[data-account]:hover{background:#f2f7fd}
+  tbody tr.selected{background:#e6f0fb; box-shadow:inset 3px 0 0 var(--blue2)}
+  td .ev{color:#43566a; display:block; max-width:360px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .normal-note{display:block; margin-top:3px; font-size:11px; color:#8a6a2f; white-space:normal}
+  td.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; color:var(--navy); white-space:nowrap}
+  .lvl{display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; white-space:nowrap}
+  .lv-high{background:#fde8e6; color:var(--red)}
+  .lv-mid{background:#fdf1e0; color:var(--amber)}
+  .lv-low{background:#e8f3ec; color:var(--green)}
+  .bars{padding:10px 12px 12px}
+  .bar-row{display:grid; grid-template-columns:118px minmax(0,1fr) 30px; gap:8px; align-items:center; margin:5px 0; font-size:12px}
+  .bar-label{color:#3c4e60; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .bar-track{height:10px; background:#e9eef5; border-radius:5px; overflow:hidden}
+  .bar-fill{height:100%; border-radius:5px; background:linear-gradient(90deg,var(--blue),var(--blue2)); transition:width .4s ease}
+  .bar-num{text-align:right; color:var(--muted); font-variant-numeric:tabular-nums}
+  .explain{margin-top:14px}
+  .md{padding:6px 18px 18px; max-height:62vh; overflow:auto; font-size:13px}
+  .md h1{font-size:17px; color:var(--navy); margin:14px 0 8px}
+  .md h2{font-size:15px; color:var(--navy2); margin:16px 0 8px; padding-top:6px; border-top:1px solid #edf1f6}
+  .md h3{font-size:13.5px; margin:12px 0 6px; color:#22384f}
+  .md p{margin:6px 0}
+  .md ul, .md ol{margin:6px 0; padding-left:20px}
+  .md li{margin:3px 0}
+  .md table{margin:8px 0; font-size:12px}
+  .md th, .md td{border:1px solid var(--line); padding:5px 7px; text-align:left; vertical-align:top}
+  .md th{background:#f3f7fb}
+  .md blockquote, .md .quote{margin:8px 0; padding:6px 10px; border-left:3px solid var(--gold); background:#fbf7ee; color:#5c4a24}
+  .md strong{color:#122b45}
+  .empty{padding:36px 16px; text-align:center; color:var(--muted); font-size:13px}
+  .error{
+    padding:9px 12px; margin-bottom:10px; border-radius:7px; font-size:12.5px;
+    background:#fdecea; border:1px solid #f2c2bc; color:#8e1f18; white-space:pre-wrap;
+  }
+  .warns{
+    padding:8px 12px; margin-bottom:10px; border-radius:7px; font-size:12px;
+    background:#fff8e6; border:1px solid #f0d9a8; color:#7a5200;
+  }
+  .warns ul{margin:4px 0 0; padding-left:18px}
+  .disclaimer{font-size:11.5px; color:var(--muted); margin-top:12px; border-top:1px dashed var(--line); padding-top:8px}
+  .muted{color:var(--muted)}
+  .hidden{display:none !important}
+  footer{max-width:1680px; margin:0 auto; padding:4px 20px 22px; font-size:11.5px; color:#7c8a99}
+  @media (max-width:1420px){ .results-grid{grid-template-columns:1fr} .table-wrap{max-height:300px} }
+  @media (max-width:980px){
+    .layout{grid-template-columns:1fr; padding:12px}
+    header.top{flex-wrap:wrap; padding:10px 14px}
+    header h1{font-size:16px; white-space:normal}
+    .md{max-height:none}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">AML</div>
+    <div style="min-width:0">
+      <h1>零售客户反洗钱异常行为甄别 · 演示台</h1>
+      <div class="sub">规则引擎 + 资金图谱 + 无监督融合　·　本地离线演示，数据不出本机</div>
+    </div>
+  </div>
+  <div id="statusPill" class="status checking">检测本地服务…</div>
+</header>
+
+<div id="offlineBar" class="banner hidden">
+  <span>⚠ 未连接本地服务：请先在项目根目录运行
+    <code>uvicorn service.app:app --host 127.0.0.1 --port 8077</code>
+    后点击「重试连接」。当前仅展示页面骨架与内置样例预览，不执行真实计算。</span>
+  <button id="retryBtn" class="retry" type="button">重试连接</button>
+</div>
+
+<main class="layout">
+  <aside class="panel">
+    <div class="panel-head"><span>演示参数</span></div>
+    <div class="panel-body">
+      <div class="field">
+        <label>数据来源</label>
+        <div class="radio-row">
+          <label class="radio"><input type="radio" name="src" value="dataset" checked> 内置演示数据</label>
+          <label class="radio"><input type="radio" name="src" value="upload"> 上传本地 CSV 文件</label>
+        </div>
+      </div>
+
+      <div class="field" id="datasetRow">
+        <label>内置数据集</label>
+        <select id="datasetSel">
+          <option value="demo" selected>演示集 demo（异常富集）</option>
+          <option value="stress">压力集 stress（低信噪比）</option>
+          <option value="full">全量 full（约 3.1 万笔）</option>
+        </select>
+      </div>
+
+      <div class="field hidden" id="uploadRow">
+        <label>交易流水 CSV（UTF-8，含表头）</label>
+        <input type="file" id="fileInput" accept=".csv,text/csv">
+        <div class="hint" id="fileHint">未选择文件。Excel 请另存为「CSV UTF-8」编码。</div>
+      </div>
+
+      <div class="field">
+        <label>观察窗口 W（小时）</label>
+        <select id="windowSel">
+          <option value="24" selected>24 小时</option>
+          <option value="48">48 小时</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>金额阈值 M（元）</label>
+        <input type="number" id="amountInput" value="100000" min="1000" step="10000">
+      </div>
+
+      <div class="field">
+        <label>灵敏度</label>
+        <select id="sensSel">
+          <option value="low">低（严格，少报）</option>
+          <option value="medium" selected>中（默认）</option>
+          <option value="high">高（宽松，多报）</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>最多告警数</label>
+        <input type="number" id="maxAlertsInput" value="10" min="1" max="200" step="1">
+      </div>
+
+      <button id="runBtn" class="primary" type="button">开始筛查</button>
+      <div class="hint foot">同源服务 127.0.0.1:8077 · 请求体上限 20MB · 本地计算，无外网依赖</div>
+    </div>
+  </aside>
+
+  <section class="panel">
+    <div class="panel-head">
+      <span>筛查结果</span>
+      <div class="actions">
+        <button id="exportBtn" class="ghost" type="button" disabled>导出报告 (.md)</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="errorBox" class="error hidden"></div>
+      <div id="warnBox" class="warns hidden"></div>
+
+      <div id="emptyState" class="empty">
+        尚未开始筛查。选择左侧参数后点击「开始筛查」，或直接使用「内置演示数据」跑一遍完整流程。
+      </div>
+
+      <div id="resultArea" class="hidden">
+        <div id="overview" class="overview"></div>
+        <div id="metaLine" class="meta"></div>
+
+        <div class="results-grid">
+          <div class="card">
+            <div class="card-head"><span>告警账户</span><span class="card-hint">点击任意一行展开证据链</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>账号</th><th>风险分</th><th>等级</th><th>命中规则</th><th>主要证据（首条）</th></tr>
+                </thead>
+                <tbody id="alertBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><span>规则命中统计</span><span class="card-hint">按账户计</span></div>
+            <div id="ruleBars" class="bars"></div>
+          </div>
+        </div>
+
+        <div id="explainBox" class="card explain hidden">
+          <div class="card-head">
+            <span id="explainTitle">证据链</span>
+            <button id="closeExplain" class="link" type="button">收起</button>
+          </div>
+          <div id="explainMd" class="md"></div>
+        </div>
+
+        <div class="disclaimer">
+          本页面结论由规则 + 模型自动生成，仅作为人工复核的线索；所有判断需结合客户身份、职业、收入与业务背景最终确认，不构成合规结论。
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>演示台为单文件离线页面，无 CDN、无外部请求；筛查与证据链均由本机 FastAPI 服务在内存中完成，不落盘报告。</footer>
+
+<script type="text/plain" id="sampleCsv">
+交易编号,交易时间,客户编号,账号,交易方向,交易金额,交易后余额,对手账号,交易渠道,交易类型,币种,本方银行,对手银行
+TX0000001,2026-01-01 07:07:25,CU00329,AC000047,转入,118.42,12464.04,MC000024,ATM,现金存取,CNY,建设银行,建设银行
+TX0000002,2026-01-01 07:13:00,CU00016,AC000048,转出,807.16,18337.65,MC000065,柜面,现金存取,CNY,农业银行,农业银行
+TX0000003,2026-01-01 07:37:32,CU00173,AC000174,转出,659.85,30638.91,MC000246,第三方支付,消费,CNY,建设银行,微信支付
+TX0000004,2026-01-01 07:43:22,CU00367,AC000566,转出,281.67,8327.14,MC000077,手机银行,消费,CNY,招商银行,农业银行
+TX0000005,2026-01-01 07:46:01,CU00278,AC000229,转出,238.16,27058.00,MC000261,手机银行,消费,CNY,农业银行,农业银行
+TX0000006,2026-01-01 07:55:58,CU00282,AC000022,转出,260.40,8316.00,MC000167,第三方支付,消费,CNY,农业银行,支付宝
+TX0000007,2026-01-01 08:00:25,CU00054,AC000071,转入,1015.50,22287.41,AC000233,网银,转账,CNY,农业银行,招商银行
+TX0000008,2026-01-01 08:00:25,CU00263,AC000233,转出,1015.50,9927.85,AC000071,网银,转账,CNY,招商银行,农业银行
+TX0000009,2026-01-01 08:01:20,CU00016,AC000048,转出,48.65,18289.00,MC000111,第三方支付,消费,CNY,农业银行,微信支付
+TX0000010,2026-01-01 08:11:20,CU00581,AC000152,转出,166.01,25031.28,MC000109,第三方支付,消费,CNY,中国银行,支付宝
+TX0000011,2026-01-01 08:20:03,CU00500,AC000107,转入,117.41,21076.49,AC000553,网银,转账,CNY,招商银行,农业银行
+TX0000012,2026-01-01 08:20:03,CU00057,AC000553,转出,117.41,12746.28,AC000107,网银,转账,CNY,农业银行,招商银行
+TX0000013,2026-01-01 08:44:02,CU00414,AC000311,转出,21.64,40857.45,MC000088,手机银行,消费,CNY,中国银行,农业银行
+TX0000014,2026-01-01 08:46:54,CU00175,AC000409,转入,1542.03,37309.02,MC000077,柜面,现金存取,CNY,中国银行,中国银行
+TX0000015,2026-01-01 09:13:22,CU00306,AC000599,转出,3596.12,18049.16,MC000053,网银,理财,CNY,农业银行,建设银行
+TX0000016,2026-01-01 09:14:52,CU00105,AC000434,转入,48020.66,57304.66,MC000093,ATM,现金存取,CNY,中国银行,中国银行
+TX0000017,2026-01-01 09:27:44,CU00498,AC000551,转出,424.59,13502.69,MC000197,第三方支付,消费,CNY,中国银行,支付宝
+TX0000018,2026-01-01 09:28:47,CU00433,AC000300,转入,650.85,26764.87,AC000212,手机银行,转账,CNY,农业银行,工商银行
+TX0000019,2026-01-01 09:28:47,CU00218,AC000212,转出,650.85,20625.71,AC000300,手机银行,转账,CNY,工商银行,农业银行
+TX0000020,2026-01-01 09:40:26,CU00239,AC000151,转出,186.94,4475.52,MC000155,第三方支付,消费,CNY,建设银行,支付宝
+TX0000021,2026-01-01 09:46:27,CU00303,AC000339,转出,458.85,15260.90,MC000048,网银,消费,CNY,工商银行,招商银行
+TX0000022,2026-01-01 09:49:16,CU00111,AC000556,转入,48490.25,64038.25,MC000036,柜面,现金存取,CNY,工商银行,工商银行
+TX0000023,2026-01-01 10:02:43,CU00535,AC000252,转出,151.21,14759.30,MC000128,手机银行,消费,CNY,农业银行,农业银行
+TX0000024,2026-01-01 10:08:43,CU00489,AC000243,转出,126.89,13614.40,MC000203,第三方支付,消费,CNY,中国银行,支付宝
+TX0000025,2026-01-01 10:10:00,CU00245,AC000147,转出,160.63,22262.80,MC000270,手机银行,消费,CNY,招商银行,农业银行
+TX0000026,2026-01-01 10:15:22,CU00468,AC000023,转出,684.68,14445.15,MC000086,手机银行,消费,CNY,中国银行,工商银行
+TX0000027,2026-01-01 10:30:09,CU00255,AC000587,转出,748.14,26396.87,MC000075,第三方支付,消费,CNY,农业银行,微信支付
+TX0000028,2026-01-01 10:33:54,CU00011,AC000384,转出,134.34,20741.00,MC000256,第三方支付,消费,CNY,农业银行,微信支付
+TX0000029,2026-01-01 10:45:10,CU00528,AC000361,转出,565.76,10172.99,MC000168,第三方支付,消费,CNY,建设银行,微信支付
+TX0000030,2026-01-01 10:59:19,CU00117,AC000185,转出,22.82,20557.00,MC000060,第三方支付,消费,CNY,中国银行,微信支付
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+  var PATTERNS = {
+    R01: '分散转出', R02: '集中转入', R03: '阈值规避', R04: '睡眠户激活',
+    R05: '快进快出', R06: '循环转账', R07: '多层接力', R08: '集散组合',
+    R09: '对倒群组', R10: '现金异常', R11: '跨行跨币种', R12: '基线偏离'
+  };
+  var state = { mode: 'dataset', fileText: null, fileName: '', last: null, lastBody: null, online: false };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function fmt(n) { return Number(n || 0).toLocaleString('zh-CN'); }
+  function kpi(k, v, cls) {
+    return '<div class="kpi ' + (cls || '') + '"><div class="v">' + v + '</div><div class="k">' + k + '</div></div>';
+  }
+  function levelClass(lv) { return lv === '高' ? 'lv-high' : (lv === '中' ? 'lv-mid' : 'lv-low'); }
+  function showError(msg) { var el = $('#errorBox'); el.textContent = msg; el.classList.remove('hidden'); }
+  function hideError() { $('#errorBox').classList.add('hidden'); }
+
+  function renderWarnings(list) {
+    var box = $('#warnBox');
+    if (!list || !list.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.innerHTML = '<strong>数据提示（' + list.length + ' 条，不阻断筛查）</strong><ul>' +
+      list.slice(0, 6).map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
+    box.classList.remove('hidden');
+  }
+
+  /* 轻量 Markdown 渲染：标题 / 表格 / 列表 / 加粗 / 引用（无第三方库） */
+  function mdToHtml(md) {
+    var out = [], table = false, list = '';
+    var inl = function (s) {
+      return esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>');
+    };
+    var flush = function () {
+      if (table) { out.push('</tbody></table>'); table = false; }
+      if (list) { out.push('</' + list + '>'); list = ''; }
+    };
+    String(md || '').split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim(), m;
+      if (!line) { flush(); return; }
+      if ((m = line.match(/^(#{1,4})\s+(.+)$/))) {
+        flush(); var n = m[1].length; out.push('<h' + n + '>' + inl(m[2]) + '</h' + n + '>'); return;
+      }
+      if (line.charAt(0) === '|') {
+        var cells = line.replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); });
+        if (cells.every(function (c) { return /^:?-{2,}:?$/.test(c); })) return;
+        if (!table) { out.push('<table><tbody>'); table = true; }
+        out.push('<tr>' + cells.map(function (c) { return '<td>' + inl(c) + '</td>'; }).join('') + '</tr>');
+        return;
+      }
+      if ((m = line.match(/^(?:([-*])|(\d+)\.)\s+(.+)$/))) {
+        var tag = m[2] ? 'ol' : 'ul';
+        if (table) flush();
+        if (list && list !== tag) flush();
+        if (!list) { out.push('<' + tag + '>'); list = tag; }
+        out.push('<li>' + inl(m[3]) + '</li>'); return;
+      }
+      if ((m = line.match(/^>\s?(.*)$/))) { flush(); out.push('<p class="quote">' + inl(m[1]) + '</p>'); return; }
+      flush(); out.push('<p>' + inl(line) + '</p>');
+    });
+    flush();
+    return out.join('');
+  }
+
+  function updateSourceUI() {
+    var upload = state.mode === 'upload';
+    $('#datasetRow').classList.toggle('hidden', upload);
+    $('#uploadRow').classList.toggle('hidden', !upload);
+  }
+
+  function setStatus(online, text) {
+    var pill = $('#statusPill');
+    pill.textContent = text;
+    pill.classList.remove('checking');
+    pill.classList.toggle('off', !online);
+  }
+
+  async function checkHealth() {
+    try {
+      var ctl = new AbortController();
+      var timer = setTimeout(function () { ctl.abort(); }, 4000);
+      var res = await fetch('/health', { cache: 'no-store', signal: ctl.signal });
+      clearTimeout(timer);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var j = await res.json();
+      if (!j || j.ok !== true) throw new Error('服务未就绪');
+      state.online = true;
+      setStatus(true, '服务在线 · v' + (j.version || '未知'));
+      $('#offlineBar').classList.add('hidden');
+      $('#runBtn').disabled = false;
+      $('#runBtn').textContent = '开始筛查';
+      if (!state.last) {
+        $('#resultArea').classList.add('hidden');
+        $('#emptyState').classList.remove('hidden');
+      }
+    } catch (err) {
+      state.online = false;
+      setStatus(false, '离线模式');
+      $('#offlineBar').classList.remove('hidden');
+      $('#runBtn').disabled = true;
+      $('#runBtn').textContent = '服务未连接';
+      if (!state.last) renderOfflinePreview();
+    }
+  }
+
+  function parseSample() {
+    var raw = ($('#sampleCsv').textContent || '').replace(/^\uFEFF/, '').trim();
+    var lines = raw.split(/\r?\n/).filter(Boolean);
+    var header = (lines.shift() || '').split(',');
+    var iAcct = header.indexOf('账号');
+    var accts = {};
+    lines.forEach(function (l) {
+      var cells = l.split(',');
+      if (iAcct >= 0 && cells[iAcct]) accts[cells[iAcct]] = (accts[cells[iAcct]] || 0) + 1;
+    });
+    var top = Object.keys(accts).slice(0, 5).map(function (a) { return [a, accts[a]]; });
+    return { rows: lines.length, accounts: Object.keys(accts).length, top: top };
+  }
+
+  function renderOfflinePreview() {
+    var s = parseSample();
+    $('#errorBox').classList.add('hidden');
+    $('#emptyState').classList.add('hidden');
+    $('#resultArea').classList.remove('hidden');
+    $('#explainBox').classList.add('hidden');
+    $('#exportBtn').disabled = true;
+    $('#overview').innerHTML =
+      kpi('交易笔数（样例）', fmt(s.rows)) + kpi('账户数（样例）', fmt(s.accounts)) +
+      kpi('高风险', '—', 'danger') + kpi('中风险', '—', 'warn') + kpi('低风险', '—', 'ok') +
+      kpi('模型补充', '—') + kpi('耗时', '—');
+    $('#metaLine').textContent = '离线骨架预览：页内内置 ' + s.rows + ' 行样例交易（' + s.accounts +
+      ' 个账户），未连接本地服务，不执行规则计算。启动服务后点击「重试连接」即可完成真实筛查。';
+    $('#alertBody').innerHTML = s.top.length
+      ? s.top.map(function (x) {
+          return '<tr data-preview="1" class="muted"><td class="mono">' + esc(x[0]) +
+            '</td><td>—</td><td>—</td><td>—</td><td>样例交易 ' + x[1] + ' 笔</td></tr>';
+        }).join('')
+      : '<tr><td colspan="5" class="muted">样例数据解析失败</td></tr>';
+    $('#ruleBars').innerHTML = Object.keys(PATTERNS).map(function (rid) {
+      return '<div class="bar-row"><span class="bar-label">' + rid + ' ' + PATTERNS[rid] +
+        '</span><div class="bar-track"><div class="bar-fill" style="width:0%"></div></div><span class="bar-num">—</span></div>';
+    }).join('');
+  }
+
+  function buildBody() {
+    var p = { window_hours: Number($('#windowSel').value), amount_threshold: Number($('#amountInput').value) };
+    var body = {
+      params: p,
+      sensitivity: $('#sensSel').value,
+      max_alerts: Number($('#maxAlertsInput').value),
+      want_report_markdown: true,
+      want_transactions: false
+    };
+    if (state.mode === 'upload') body.data = state.fileText;
+    else body.dataset = $('#datasetSel').value;
+    return body;
+  }
+
+  function renderResult(d) {
+    var s = d.summary || {};
+    var alerts = d.alerts || [];
+    state.last = d;
+    state.alerts = alerts;
+
+    $('#emptyState').classList.add('hidden');
+    $('#resultArea').classList.remove('hidden');
+    $('#explainBox').classList.add('hidden');
+    $('#overview').innerHTML =
+      kpi('交易笔数', fmt(s.total_transactions)) +
+      kpi('筛查账户', fmt(s.screened_accounts)) +
+      kpi('高风险', fmt(s.high_risk_accounts), 'danger') +
+      kpi('中风险', fmt(s.medium_risk_accounts), 'warn') +
+      kpi('低风险', fmt(s.low_risk_accounts), 'ok') +
+      kpi('模型补充', fmt(s.model_only_accounts)) +
+      kpi('耗时', (d.timings && d.timings.total_seconds != null ? d.timings.total_seconds : 0).toFixed(2) + ' s');
+
+    var range = s.data_range || {};
+    var src = d.input_source || {};
+    var srcLabel = src.kind === 'upload' ? ('上传文件 ' + (state.fileName || 'CSV'))
+      : (src.kind === 'url' ? '链接数据' : ('内置数据 ' + (src.resolved || $('#datasetSel').value)));
+    var p = d.params || {};
+    $('#metaLine').textContent =
+      '数据区间 ' + (range.start || '—') + ' ~ ' + (range.end || '—') +
+      '　·　' + srcLabel +
+      '　·　W=' + (p.window_hours != null ? p.window_hours : '—') + 'h' +
+      '，M=' + fmt(p.amount_threshold) + ' 元' +
+      '，灵敏度 ' + (p.sensitivity || '—') +
+      '　·　输出告警 ' + alerts.length + ' 条 / 共 ' + fmt(s.screened_accounts) + ' 个账户';
+
+    $('#alertBody').innerHTML = alerts.length ? alerts.map(function (a) {
+      var ev = (a.evidence && a.evidence[0]) ? (a.evidence[0].facts && a.evidence[0].facts[0]) || a.evidence[0].rule_name : '';
+      var nc = a.normal_context;
+      var note = nc ? '<span class="normal-note">◆ 疑似正常经营：' + esc(nc.kind || '') +
+        '（降 ' + esc(nc.adjustment != null ? nc.adjustment : 0) + ' 分）</span>' : '';
+      return '<tr data-account="' + esc(a.account) + '">' +
+        '<td class="mono">' + esc(a.account) + '</td>' +
+        '<td><strong>' + esc(a.risk_score) + '</strong></td>' +
+        '<td><span class="lvl ' + levelClass(a.risk_level) + '">' + esc(a.risk_level || '—') + '</span></td>' +
+        '<td>' + esc((a.rules || []).join(' / ') || '—') + '</td>' +
+        '<td><span class="ev" title="' + esc(ev) + '">' + esc(ev || '—') + '</span>' + note + '</td>' +
+        '</tr>';
+    }).join('') : '<tr><td colspan="5" class="muted">本次没有账户达到告警阈值（可提高灵敏度或放大窗口后重试）。</td></tr>';
+
+    var hits = s.rule_hit_counts || {};
+    var entries = Object.keys(hits).map(function (k) { return [k, hits[k]]; })
+      .sort(function (a, b) { return b[1] - a[1]; });
+    var max = entries.length ? Math.max.apply(null, entries.map(function (e) { return e[1]; })) : 1;
+    $('#ruleBars').innerHTML = entries.length ? entries.map(function (e) {
+      var w = Math.max(3, Math.round(e[1] / max * 100));
+      return '<div class="bar-row"><span class="bar-label" title="' + esc(e[0] + ' ' + (PATTERNS[e[0]] || '')) + '">' +
+        e[0] + ' ' + (PATTERNS[e[0]] || '') + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + w + '%"></div></div>' +
+        '<span class="bar-num">' + fmt(e[1]) + '</span></div>';
+    }).join('') : '<div class="muted" style="font-size:12px">本次没有规则命中</div>';
+
+    $('#exportBtn').disabled = !d.report_markdown;
+    renderWarnings(d.warnings);
+  }
+
+  async function runScreen() {
+    hideError();
+    if (!state.online) { showError('本地服务未连接，请先启动 uvicorn 后点击「重试连接」。'); return; }
+    if (state.mode === 'upload' && !state.fileText) { showError('请先选择要筛查的 CSV 文件（UTF-8 编码，含表头）。'); return; }
+    var amount = Number($('#amountInput').value);
+    if (!(amount > 0)) { showError('金额阈值 M 必须为正数（单位：元）。'); return; }
+    var body = buildBody();
+    var btn = $('#runBtn');
+    btn.disabled = true; btn.textContent = '筛查中…';
+    try {
+      var res = await fetch('/v1/aml/screen', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      if (!res.ok || !data || data.ok !== true) {
+        showError((data && data.detail) || ('请求失败：HTTP ' + res.status));
+        if (data && data.warnings) renderWarnings(data.warnings);
+        return;
+      }
+      state.lastBody = body;
+      renderResult(data);
+    } catch (err) {
+      showError('无法连接本地服务：' + err.message + '（确认 uvicorn 已启动在 127.0.0.1:8077）');
+    } finally {
+      btn.disabled = false; btn.textContent = '开始筛查';
+    }
+  }
+
+  async function loadExplain(account, tr) {
+    Array.prototype.forEach.call(document.querySelectorAll('#alertBody tr.selected'), function (x) {
+      x.classList.remove('selected');
+    });
+    if (tr) tr.classList.add('selected');
+    var box = $('#explainBox');
+    box.classList.remove('hidden');
+    $('#explainTitle').textContent = '证据链 · ' + account;
+    $('#explainMd').innerHTML = '<p class="muted">正在加载账户证据链（复算规则与资金路径）…</p>';
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var body = { account: account, max_rows: 60 };
+    if (state.lastBody) {
+      if (state.lastBody.data) body.data = state.lastBody.data;
+      else body.dataset = state.lastBody.dataset || 'demo';
+      if (state.lastBody.params) body.window_hours = state.lastBody.params.window_hours;
+    }
+    try {
+      var res = await fetch('/v1/aml/explain', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+      });
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      if (!res.ok || !data || data.ok !== true) {
+        $('#explainMd').innerHTML = '<p class="error" style="display:block">加载失败：' +
+          esc((data && data.detail) || ('HTTP ' + res.status)) + '</p>';
+        return;
+      }
+      $('#explainMd').innerHTML = mdToHtml(data.markdown || '（无内容）');
+    } catch (err) {
+      $('#explainMd').innerHTML = '<p class="error" style="display:block">无法连接本地服务：' + esc(err.message) + '</p>';
+    }
+  }
+
+  function exportReport() {
+    var md = state.last && state.last.report_markdown;
+    if (!md) { showError('当前没有可导出的报告，请先执行一次筛查。'); return; }
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var name = 'aml_report_' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) +
+      '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.md';
+    var blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
+
+  document.querySelectorAll('input[name="src"]').forEach(function (r) {
+    r.addEventListener('change', function () {
+      state.mode = r.value === 'upload' ? 'upload' : 'dataset';
+      updateSourceUI();
+    });
+  });
+
+  $('#fileInput').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    if (f.size > 18 * 1024 * 1024) {
+      showError('文件过大（' + (f.size / 1024 / 1024).toFixed(1) + 'MB，上限 18MB）；请先抽样后上传，或使用内置数据集。');
+      e.target.value = '';
+      return;
+    }
+    var reader = new FileReader();
+    reader.onerror = function () { showError('文件读取失败，请确认文件可读且为 CSV 文本。'); };
+    reader.onload = function () {
+      state.fileText = String(reader.result || '').replace(/^\uFEFF/, '');
+      state.fileName = f.name;
+      $('#fileHint').textContent = '已选择 ' + f.name + '（' + (f.size / 1024).toFixed(1) +
+        ' KB，约 ' + Math.max(0, state.fileText.split(/\r?\n/).length - 1).toLocaleString('zh-CN') + ' 行）。仅支持 UTF-8 编码。';
+    };
+    reader.readAsText(f, 'utf-8');
+  });
+
+  $('#runBtn').addEventListener('click', runScreen);
+  $('#exportBtn').addEventListener('click', exportReport);
+  $('#retryBtn').addEventListener('click', checkHealth);
+  $('#closeExplain').addEventListener('click', function () {
+    $('#explainBox').classList.add('hidden');
+    Array.prototype.forEach.call(document.querySelectorAll('#alertBody tr.selected'), function (x) {
+      x.classList.remove('selected');
+    });
+  });
+  $('#alertBody').addEventListener('click', function (e) {
+    var tr = e.target.closest ? e.target.closest('tr[data-account]') : null;
+    if (!tr) return;
+    loadExplain(tr.getAttribute('data-account'), tr);
+  });
+
+  updateSourceUI();
+  checkHealth();
+})();
+</script>
+</body>
+</html>
