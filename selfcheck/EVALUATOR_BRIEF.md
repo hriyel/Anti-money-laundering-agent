@@ -87,7 +87,7 @@ python3 selfcheck/run_selfcheck.py --group G5 -v
 
 # ⑤ 单元测试
 python3 -m unittest discover -s tests
-# 预期：Ran 80 tests in ~16s / OK
+# 预期：Ran 89 tests in ~16s / OK
 
 # ⑥ 本地 CLI 主路径（人读摘要；--no-files 不落盘，遵守「不改项目」）
 python3 -m aml_lib.cli --builtin --show-alerts 3 --no-files
