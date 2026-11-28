@@ -1,0 +1,219 @@
+{
+  "schema": "aml-selftest/1.0",
+  "generated_at": "2026-11-28T12:25:08",
+  "git_commit": "665e67b",
+  "environment": {
+    "python": "3.12.6",
+    "platform": "macOS-27.2.1-arm64-arm-64bit"
+  },
+  "score_hint": 100,
+  "weights_total": 100,
+  "weights_earned": 100,
+  "gate_passed": true,
+  "runtime_seconds": 12.89,
+  "checks": [
+    {
+      "id": "unit_tests",
+      "name": "全量单元测试通过",
+      "weight": 15,
+      "required": true,
+      "status": "pass",
+      "detail": "Ran 92 tests, OK（exit 0）",
+      "evidence": {
+        "tests": 92,
+        "tail": [
+          "----------------------------------------------------------------------",
+          "Ran 92 tests in 6.738s",
+          "OK"
+        ]
+      }
+    },
+    {
+      "id": "demo_contract",
+      "name": "现场演示 data/live.csv 保持 1,199 笔 / 57 户 / 9 告警",
+      "weight": 12,
+      "required": true,
+      "status": "pass",
+      "detail": "1199 笔 / 57 户 / 9 告警（契约 1,199 / 57 / 9）",
+      "evidence": {
+        "got": {
+          "transactions": 1199,
+          "accounts": 57,
+          "alerts": 9
+        },
+        "expected": {
+          "transactions": 1199,
+          "accounts": 57,
+          "alerts": 9
+        }
+      }
+    },
+    {
+      "id": "real_queue",
+      "name": "real_120k 人工队列 60 告警、TP30、FN0",
+      "weight": 13,
+      "required": true,
+      "status": "pass",
+      "detail": "队列 60 告警 / TP30 FP30 FN0 / P0.500 R1.000",
+      "evidence": {
+        "metrics": {
+          "alerts": 60,
+          "tp": 30,
+          "fp": 30,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0
+        },
+        "expected": {
+          "alerts": 60,
+          "tp": 30,
+          "fp": 30,
+          "fn": 0
+        },
+        "elapsed_seconds": 2.25
+      }
+    },
+    {
+      "id": "perf_budget",
+      "name": "real_120k 端到端 ≤ 30s",
+      "weight": 5,
+      "required": true,
+      "status": "pass",
+      "detail": "端到端 2.25s（预算 ≤30s，指南 T7 目标）",
+      "evidence": {
+        "elapsed_seconds": 2.25,
+        "budget_seconds": 30
+      }
+    },
+    {
+      "id": "caliber_section",
+      "name": "报告含 3.1 指标口径声明且双口径并列",
+      "weight": 10,
+      "required": true,
+      "status": "pass",
+      "detail": "3.1 口径声明齐全且队列行为 60/30/30/0/0.500/1.000",
+      "evidence": {
+        "missing": [],
+        "queue_row_ok": true
+      }
+    },
+    {
+      "id": "real_full_scope",
+      "name": "real_120k 全量口径 136 告警、TP30、召回 1.000",
+      "weight": 10,
+      "required": true,
+      "status": "pass",
+      "detail": "全量 136 告警 / TP30 FP106 FN0 / R1.000（期望 136/30/106/0）",
+      "evidence": {
+        "experiment": {
+          "tp": 30,
+          "fp": 106,
+          "fn": 0,
+          "precision": 0.2206,
+          "recall": 1.0,
+          "f1": 0.3614,
+          "fpr": 0.0338,
+          "alerts": 136
+        },
+        "timings": {
+          "features_seconds": 0.249,
+          "rules_seconds": 0.881,
+          "total_seconds": 2.134
+        }
+      }
+    },
+    {
+      "id": "zh_retail",
+      "name": "zh_retail 合同 89 告警 / P0.7528 / R0.3918 / F1 0.5154",
+      "weight": 10,
+      "required": true,
+      "status": "pass",
+      "detail": "89 告警 / TP67 FP22 FN104 / P0.7528 R0.3918 F1 0.5154（合同 89 / 0.7528 / 0.3918 / 0.5154）",
+      "evidence": {
+        "experiment": {
+          "tp": 67,
+          "fp": 22,
+          "fn": 104,
+          "precision": 0.7528,
+          "recall": 0.3918,
+          "f1": 0.5154,
+          "fpr": 0.0509,
+          "alerts": 89
+        }
+      }
+    },
+    {
+      "id": "mutex_constraint",
+      "name": "降分互斥约束生效（结构类/互斥≥2/ρ≥阈值均禁止降分）",
+      "weight": 10,
+      "required": true,
+      "status": "pass",
+      "detail": "四类禁止降分判据均生效，弱规则单条仍可降分",
+      "evidence": {
+        "blocked": {
+          "R01+R05(ρ0.5)": "同时命中互斥规则 R01/R05（≥2 条），禁止降分",
+          "R06 单独": "命中结构类规则 R06，禁止降分",
+          "R05 单条 ρ≥阈值": "窗口快出比例 85% ≥ 80%，禁止降分"
+        },
+        "allowed_weak": null
+      }
+    },
+    {
+      "id": "cycle_bonus",
+      "name": "R06 环形成员加成 +12 且在 fuse 与 recompute 两侧同源",
+      "weight": 5,
+      "required": false,
+      "status": "pass",
+      "detail": "加成常量 12，fuse 使用=True，recompute 同步=True",
+      "evidence": {
+        "bonus": 12,
+        "fuse": true,
+        "recompute": true
+      }
+    },
+    {
+      "id": "scenes_coverage",
+      "name": "--scenes S01–S12 可生成全部 12 类手法",
+      "weight": 10,
+      "required": true,
+      "status": "pass",
+      "detail": "生成 12 类手法：S01,S02,S03,S04,S05,S06,S07,S08,S09,S10,S11,S12",
+      "evidence": {
+        "got": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12"
+        ],
+        "expected": [
+          "S01",
+          "S02",
+          "S03",
+          "S04",
+          "S05",
+          "S06",
+          "S07",
+          "S08",
+          "S09",
+          "S10",
+          "S11",
+          "S12"
+        ],
+        "accounts": 192
+      }
+    }
+  ],
+  "interpretation": {
+    "score_hint": "只作闸门，不作总分；满分仅表示事实层无误",
+    "gate_passed": "全部 required 检查通过",
+    "cap_rule": "score_hint < 100 → 评价总分上限 70；score_hint < 85 → 上限 55"
+  }
+}
