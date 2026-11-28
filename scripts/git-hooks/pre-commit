@@ -1,0 +1,23 @@
+#!/bin/sh
+# aml-comp pre-commit 闸门（WP-6）：机械自测（全量）+ 全量单元测试。
+#
+# 安装：bash scripts/install_hooks.sh
+# 卸载：rm "$(git rev-parse --git-dir)/hooks/pre-commit"
+#
+# 与计划 WP-6 原文的偏差（证据见 docs/交接文档.md 第十二节）：
+#   原文写「跑 python3 scripts/selftest.py --skip-zh」，实测：
+#   1) --skip-zh 仅省 1.3s（11.8s vs 全量 13.1s）；
+#   2) zh_retail 是 required 项（scripts/selftest.py:52），--skip-zh 记 skip 后闸门恒 fail、退出码 1，
+#      会拦住每一次提交。
+#   故钩子跑全量（13s 级），与验收口径「安装钩子后 selftest 10/10 绿」一致。
+# 自测产物写 /tmp，不重写 eval/selftest/ 入库证据，保持提交时工作区干净。
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+echo "[pre-commit] 1/2 python3 scripts/selftest.py（全量闸门，约 13s）"
+python3 scripts/selftest.py --json /tmp/aml-selftest-hook.json
+
+echo "[pre-commit] 2/2 python3 -m unittest discover -s tests（92 项，约 7s）"
+python3 -m unittest discover -s tests
+
+echo "[pre-commit] 通过，允许提交"

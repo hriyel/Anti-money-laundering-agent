@@ -18,3 +18,6 @@ out/
 .env
 *.key
 *.pem
+
+# 覆盖率数据文件（报告见 eval/coverage/coverage.txt）
+.coverage

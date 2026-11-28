@@ -8,7 +8,7 @@
 
 | 交付物 | 路径 | 用途 |
 |---|---|---|
-| FastGPT 技能包 | `dist/fastgpt-skill-aml-screen-v1.2.3.zip` | 工作台 → 技能 → 导入 ZIP，主路径 |
+| FastGPT 技能包 | `dist/fastgpt-skill-aml-screen-v1.3.0.zip` | 工作台 → 技能 → 导入 ZIP，主路径 |
 | 技能源码 | `fastgpt/aml-skill/` | `skills/aml-screen`、`skills/aml-explain`、`entrypoint.sh` |
 | 核心引擎 | `aml_lib/` | 校验、特征、规则、图分析、融合、报告，纯标准库 |
 | HTTP 服务 | `service/app.py` | `uvicorn service.app:app --port 8077`，次路径 |
@@ -69,3 +69,9 @@ aml-comp/
 - 数据最小化、脱敏；技能在沙箱内本地执行，不外传数据。
 - 结论一律表述为"线索 / 疑似 / 建议复核"，不直接断言洗钱。
 - AI 承担初筛与证据整理，最终定性由人工复核完成；误报可解释、可回溯。
+
+## 本轮变更摘要（v1.2.3 → v1.3.0）
+
+**T1–T7 改造**（第一轮，详见 `docs/交接文档.md` 第十一节）：T1 互斥降分——结构类证据/多规则/快出比例过高等情形禁止降分、家庭群门槛 3→4 户；T2 报告新增 3.1 口径声明（人工队列与全量口径并列）；T3 队列配额放宽 `max_alerts` 20→60（门槛 50 不动）；T4 环形加成 `CYCLE_MEMBER_BONUS=12`；T5 生成器时间戳改对数正态抖动；T6 新增十二类手法场景 S01–S12；T7 特征缓存修复性能热点（88.4s → 2.17s）。其中 T1/T3/T4 为行为破坏性变更，故版本 bump 至 v1.3.0。
+
+**第二轮收尾**（防呆与一致性）：技能包副本 `fastgpt/aml-skill/aml_lib/` 与主库整体同步，自测新增 `skill_copy_sync` 逐文件一致性闸门防再分叉；交易级标签表改名 `real_120k_txn_labels.csv`，`eval/evaluate.py` 误用时在报错中给出「改用 real_120k_account_labels.csv」的纠正指引；技能包入口 `run.py --max-alerts` 默认值对齐主库 60；报告无标签分支补禁止性说明（告警数不得单独对外引用）。

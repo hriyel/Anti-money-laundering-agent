@@ -1,0 +1,35 @@
+# aml-comp 最小 CI（WP-6）：机械自测全量闸门 + 92 项单元测试 + 覆盖率基线报告。
+# 基线口径、复现命令与门槛状态见 docs/交接文档.md 第十二节。
+# 本轮按计划 WP-6「先不设门槛」，未配置 fail-under；启用方式见交接文档。
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # 依赖 = 本机实测版本（复现：python3 -m pip show fastapi httpx coverage）。
+      # fastapi/httpx 不能少：tests/test_service_api.py:25-33 缺依赖时整组跳过，CI 会假绿。
+      - name: 安装依赖
+        run: python3 -m pip install coverage==7.17.5 fastapi==0.114.2 httpx==0.27.2
+      - name: 机械自测（全量闸门）
+        run: python3 scripts/selftest.py
+      - name: 单元测试 + 覆盖率
+        run: |
+          python3 -m coverage run -m unittest discover -s tests
+          mkdir -p eval/coverage
+          python3 -m coverage report | tee eval/coverage/coverage.txt
+      - name: 上传自测与覆盖率证据
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-evidence
+          path: |
+            eval/selftest/
+            eval/coverage/

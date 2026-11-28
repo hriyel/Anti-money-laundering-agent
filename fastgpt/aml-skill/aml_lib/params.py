@@ -46,7 +46,14 @@ class Params:
     baseline_days: int = 90
     # 输出控制
     sensitivity: str = "medium"          # low / medium / high
-    max_alerts: int = 20
+    # T3：真实分布（可疑占比 ≈1%）下 20 个名额对应队列召回仅 0.53，漏检全部落在 50–54 分段，
+    # 原因是 Top-N 截断而非规则失灵。默认配额 20→60，使 50 分以上的全部候选进入人工队列。
+    # 门槛保持 50：模板报告与现场演示（data/live.csv 1,199 笔 / 57 户 / 9 告警）依赖该值，
+    # 实测 real_120k 在 50 分 + 60 条下仍 FN=0、R=1.000；同时抬高门槛会把这批 50–54 分账户
+    # 重新挤出队列，与「补回漏检」的目标相反。
+    # eval/evaluate.py 用 overrides 把两者拉满（max_alerts=10000, min_alert_score=1）评测，
+    # 故此处只影响演示/生产默认体验，不影响评测口径。
+    max_alerts: int = 60
     min_amount_for_graph: float = 20000.0  # 图规则只看有意义的金额
     output_language: str = "zh"
     seed: int = 20261120
@@ -55,7 +62,7 @@ class Params:
     model_percentile_low: float = 90.0
     model_percentile_high: float = 97.0
     model_only_cap: int = 69
-    min_alert_score: int = 50          # 低于该分不输出告警
+    min_alert_score: int = 50          # T3：保持 50（演示契约 + 补回 50–54 分段漏检，见上）
 
     def as_dict(self) -> dict:
         return asdict(self)

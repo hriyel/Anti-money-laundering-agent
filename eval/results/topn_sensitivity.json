@@ -1,0 +1,152 @@
+{
+  "generated_at": "2026-11-28T17:08:08+08:00",
+  "dataset": "data/real_like/real_120k.csv",
+  "labels": "data/real_like/real_120k_account_labels.csv",
+  "queue_threshold_min_alert_score": 50,
+  "grid": [
+    20,
+    30,
+    40,
+    60,
+    80,
+    120,
+    200
+  ],
+  "pool_uncapped": {
+    "tp": 30,
+    "fp": 106,
+    "fn": 0,
+    "precision": 0.2206,
+    "recall": 1.0,
+    "f1": 0.3614,
+    "fpr": 0.0338,
+    "alerts": 136
+  },
+  "rows": [
+    {
+      "top_n": 20,
+      "alerts": 20,
+      "tp": 20,
+      "fp": 0,
+      "fn": 10,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8,
+      "truncation_loss_tp": 10
+    },
+    {
+      "top_n": 30,
+      "alerts": 30,
+      "tp": 25,
+      "fp": 5,
+      "fn": 5,
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "f1": 0.8333,
+      "truncation_loss_tp": 5
+    },
+    {
+      "top_n": 40,
+      "alerts": 40,
+      "tp": 28,
+      "fp": 12,
+      "fn": 2,
+      "precision": 0.7,
+      "recall": 0.9333,
+      "f1": 0.8,
+      "truncation_loss_tp": 2
+    },
+    {
+      "top_n": 60,
+      "alerts": 60,
+      "tp": 30,
+      "fp": 30,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6667,
+      "truncation_loss_tp": 0
+    },
+    {
+      "top_n": 80,
+      "alerts": 80,
+      "tp": 30,
+      "fp": 50,
+      "fn": 0,
+      "precision": 0.375,
+      "recall": 1.0,
+      "f1": 0.5455,
+      "truncation_loss_tp": 0
+    },
+    {
+      "top_n": 120,
+      "alerts": 120,
+      "tp": 30,
+      "fp": 90,
+      "fn": 0,
+      "precision": 0.25,
+      "recall": 1.0,
+      "f1": 0.4,
+      "truncation_loss_tp": 0
+    },
+    {
+      "top_n": 200,
+      "alerts": 136,
+      "tp": 30,
+      "fp": 106,
+      "fn": 0,
+      "precision": 0.2206,
+      "recall": 1.0,
+      "f1": 0.3614,
+      "truncation_loss_tp": 0
+    }
+  ],
+  "positive_rank_analysis": {
+    "positive_count": 30,
+    "first_positive_rank": 1,
+    "last_positive_rank": 57,
+    "margin_at_60": 3,
+    "last_five": [
+      {
+        "rank": 31,
+        "account": "AC202757",
+        "score": 60
+      },
+      {
+        "rank": 32,
+        "account": "AC202767",
+        "score": 60
+      },
+      {
+        "rank": 33,
+        "account": "AC202772",
+        "score": 60
+      },
+      {
+        "rank": 56,
+        "account": "AC202751",
+        "score": 55
+      },
+      {
+        "rank": 57,
+        "account": "AC202776",
+        "score": 55
+      }
+    ]
+  },
+  "contract_n60_checked": true,
+  "contract_n60_mismatch": [],
+  "recompute_mirror": {
+    "score_drift": [],
+    "solo_r06_checked": 6,
+    "r06_bonus_bad": []
+  },
+  "conclusion": "max_alerts=60 是「队列不漏真可疑（R=1.000）」口径下的合理工作点：它是网格中达成 FN=0 的最小档位（真实拐点 N=57），再抬档位只增 FP 不增 TP（P 从 0.500 一路掉到全池 0.221），压低到 60 以下则从 N=58 起截掉真可疑；但余量极薄——最末真可疑排在第 57 名，仅富余 3 个名额，R=1.000 是条件性成立，数据分布漂移即破。机械按 F1 最优会选 N=30（F1=0.833），但那会截掉 5 户真可疑，违反合同口径，不采纳。建议：维持 60，把「真可疑末位排名 ≤ 60」纳入回归护栏监控漂移。",
+  "repro_command": "python3 scripts/topn_sensitivity.py",
+  "elapsed_seconds": 16.53,
+  "label_report": {
+    "accounts_in_data": 3164,
+    "accounts_in_labels": 3164,
+    "positive_accounts": 30
+  }
+}

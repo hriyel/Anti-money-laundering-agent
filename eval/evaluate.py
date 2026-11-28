@@ -97,6 +97,9 @@ def load_labels(path: str) -> Dict[str, Tuple[int, str]]:
             problems.append(f"重复标签 {len(duplicates)} 条（同一账号出现多行，以首次出现为准）："
                             + "、".join(duplicates[:10])
                             + ("" if len(duplicates) <= 10 else f" …（共 {len(duplicates)} 条）"))
+            problems.append("纠正指引：同一账号多行多半是误传了交易级标签表"
+                            "（如 real_120k_txn_labels.csv）；"
+                            "这是交易级标签，请改用账户级标签 real_120k_account_labels.csv")
         if blank_rows:
             problems.append(f"空账号行 {blank_rows} 条：账号列为空，无法归属到任何账户")
         raise LabelValidationError(_format_problems(problems))

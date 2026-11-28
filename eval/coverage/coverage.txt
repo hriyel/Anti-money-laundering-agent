@@ -1,0 +1,27 @@
+Name                                    Stmts   Miss  Cover
+-----------------------------------------------------------
+aml_lib/__init__.py                         5      0   100%
+aml_lib/baseline.py                       237     21    91%
+aml_lib/dataio.py                         190     42    78%
+aml_lib/explain.py                        104      4    96%
+aml_lib/features.py                       208      5    98%
+aml_lib/fusion.py                         116      1    99%
+aml_lib/graph.py                          223     15    93%
+aml_lib/ledger.py                         194     34    82%
+aml_lib/params.py                          54      3    94%
+aml_lib/report.py                         207     15    93%
+aml_lib/rules.py                          384     11    97%
+aml_lib/screen.py                         174     70    60%
+eval/evaluate.py                          192    107    44%
+service/app.py                            277     46    83%
+tests/test_aml.py                         131      3    98%
+tests/test_eval_contract.py               120      3    98%
+tests/test_false_positive_patterns.py     108      1    99%
+tests/test_ledger_amount.py                25      1    96%
+tests/test_metrics.py                      81      2    98%
+tests/test_output_contract.py             109      1    99%
+tests/test_profiles.py                    111      1    99%
+tests/test_rule_regression.py             119      1    99%
+tests/test_service_api.py                 185      8    96%
+-----------------------------------------------------------
+TOTAL                                    3554    395    89%

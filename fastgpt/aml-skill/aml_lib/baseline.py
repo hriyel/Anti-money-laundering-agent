@@ -201,7 +201,7 @@ def _business_profile(acct: str, bundle: FeatureBundle) -> Optional[NormalProfil
 
 
 def _family_groups(bundle: FeatureBundle) -> Dict[str, Dict[str, object]]:
-    """找出 3–5 户、双向互转的小圈子，返回 账户 -> 组信息。"""
+    """找出 4–6 户、双向互转的小圈子，返回 账户 -> 组信息（T1：最小群体规模 3→4）。"""
     accounts = set(bundle.accounts)
     out_edges: Dict[str, set] = {}
     for acct, txns in bundle.accounts.items():
@@ -234,7 +234,7 @@ def _family_groups(bundle: FeatureBundle) -> Dict[str, Dict[str, object]]:
     result: Dict[str, Dict[str, object]] = {}
     for _root, members in groups.items():
         n = len(members)
-        if n < 3 or n > 5:      # 家庭群至少 3 户；2 户双向互转属于 R09 对倒规则的打击对象
+        if n < 4 or n > 6:      # T1：家庭群至少 4 户（2 户属 R09 对倒对象，3 户样本过小易误判）
             continue
         internal: List[Txn] = []
         total_in = 0.0

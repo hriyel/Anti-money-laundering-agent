@@ -21,18 +21,24 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
+import importlib.util
 import json
+import math
 import os
 import platform
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Dict, List, Optional, Sequence
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # 允许直接以脚本方式运行并 import aml_lib
@@ -42,17 +48,22 @@ OUT_DIR = ROOT / "eval" / "selftest"
 SCHEMA = "aml-selftest/1.0"
 
 # 权重合计 100；required=True 的检查构成闸门。
+# WP-1 新增 skill_copy_sync（10 分），由既有 10 项各抽 1 分调平（见 docs/评价方案与自测说明.md 4.2）。
+# WP-4 新增 ts_dist/tail_rank_guard（各 5 分）并把 cycle_bonus 改为行为级对拍，由大项各抽 1–2 分调平，合计仍 100。
 WEIGHTS = {
-    "unit_tests": (15, True, "全量单元测试通过"),
-    "demo_contract": (12, True, "现场演示 data/live.csv 保持 1,199 笔 / 57 户 / 9 告警"),
-    "real_queue": (13, True, "real_120k 人工队列 60 告警、TP30、FN0"),
-    "real_full_scope": (10, True, "real_120k 全量口径 136 告警、TP30、召回 1.000"),
-    "zh_retail": (10, True, "zh_retail 合同 89 告警 / P0.7528 / R0.3918 / F1 0.5154"),
-    "caliber_section": (10, True, "报告含 3.1 指标口径声明且双口径并列"),
-    "mutex_constraint": (10, True, "降分互斥约束生效（结构类/互斥≥2/ρ≥阈值均禁止降分）"),
-    "cycle_bonus": (5, False, "R06 环形成员加成 +12 且在 fuse 与 recompute 两侧同源"),
-    "scenes_coverage": (10, True, "--scenes S01–S12 可生成全部 12 类手法"),
-    "perf_budget": (5, True, "real_120k 端到端 ≤ 30s"),
+    "unit_tests": (12, True, "全量单元测试通过"),
+    "demo_contract": (11, True, "现场演示 data/live.csv 保持 1,199 笔 / 57 户 / 9 告警"),
+    "real_queue": (10, True, "real_120k 人工队列 60 告警、TP30、FN0"),
+    "real_full_scope": (8, True, "real_120k 全量口径 136 告警、TP30、召回 1.000"),
+    "zh_retail": (8, True, "zh_retail 合同 89 告警 / P0.7528 / R0.3918 / F1 0.5154"),
+    "caliber_section": (8, True, "报告含 3.1 指标口径声明且双口径并列"),
+    "mutex_constraint": (8, True, "降分互斥约束生效（结构类/互斥≥2/ρ≥阈值均禁止降分）"),
+    "cycle_bonus": (4, False, "R06 环形成员加成：fuse A/B 分差恰为常量 12 且与 recompute 对拍一致"),
+    "scenes_coverage": (8, True, "--scenes S01–S12 可生成全部 12 类手法"),
+    "perf_budget": (4, True, "real_120k 端到端 ≤ 30s"),
+    "skill_copy_sync": (9, True, "技能包副本与 aml_lib 逐文件一致，且技能包入口 smoke 输出 9 告警（高2/中5/低2）"),
+    "ts_dist": (5, True, "T5 时间戳抖动：窗内相邻间隔中位 20–80 分钟、取值 >20、截断边界点质量在场"),
+    "tail_rank_guard": (5, True, "real_120k 真可疑末位截断排名 ≤ 60（R=1.000 余量护栏）"),
 }
 
 CHECKS: List[Dict[str, object]] = []
@@ -283,19 +294,215 @@ def check_mutex() -> None:
         record("mutex_constraint", "fail", f"执行异常：{e}")
 
 
-def check_cycle_bonus() -> None:
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _ts_stats(rows) -> Dict[str, object]:
+    """同账户相邻笔间隔（≤240 分钟 = T5 截断窗内）的行为级统计。"""
+    by: Dict[str, List[datetime]] = {}
+    for r in rows:
+        by.setdefault(r[3], []).append(datetime.strptime(r[1], "%Y-%m-%d %H:%M:%S"))
+    gaps: List[float] = []
+    for ts in by.values():
+        ts.sort()
+        for a, b in zip(ts, ts[1:]):
+            g = (b - a).total_seconds() / 60
+            if 1 <= g <= 240:
+                gaps.append(g)
+    gaps.sort()
+    n = len(gaps)
+    return {
+        "window_gaps": n,
+        "median_min": round(statistics.median(gaps), 1) if gaps else -1.0,
+        "distinct_minutes": len({int(x) for x in gaps}),
+        "ln_sd": round(statistics.stdev([math.log(x) for x in gaps]), 3) if n > 2 else -1.0,
+        "max_gap_min": round(gaps[-1], 1) if gaps else -1.0,
+    }
+
+
+def _t_atom_probe(glc, n: int = 8000) -> Dict[str, int]:
+    """截断边界行为检验：直接抽 _t()（span=1 消日偏移），看 d = t - m0。
+
+    jitter 截断到 240 分钟（4 整点）会在 d ≡ 0 (mod 60) 处留下点质量
+    （连续分布没有精确 240.0 的原子）；均匀化实现该原子必然消失。"""
+    g = glc.Gen(20261230)
+    m0 = datetime(2026, 3, 1, 0, 0, 0)
+    hits = 0
+    for _ in range(n):
+        d = (g._t(m0, 1) - m0).total_seconds() / 60
+        if abs(d - round(d)) < 1e-6 and int(round(d)) % 60 == 0:
+            hits += 1
+    return {"samples": n, "truncation_atom_hits": hits}
+
+
+def _uniform_t(self, m0: datetime, span: int = 30) -> datetime:
+    """负向探针注入：_t() 改回均匀分布（分钟抹平），不动生成器文件。"""
+    base = m0 + timedelta(days=self.rng.randint(0, max(0, span - 1)),
+                          hours=self.rng.randint(7, 21))
+    return base + timedelta(minutes=self.rng.uniform(0, 60))
+
+
+def _ts_assert(stats: Dict[str, object], atom: Dict[str, int]) -> bool:
+    return (stats["window_gaps"] >= 30
+            and 20 <= stats["median_min"] <= 80
+            and stats["distinct_minutes"] > 20
+            and 0.4 <= stats["ln_sd"] <= 1.4
+            and atom["truncation_atom_hits"] >= 1)
+
+
+def check_ts_dist() -> None:
+    """WP-4：T5 时间戳抖动行为级分布检验（替代"生成过就行"的空白）。
+
+    样本 = 默认生成器 build_real 出的新样本；population = 同账户相邻笔间隔 ≤240min
+    （T5 截断窗内）。断言（计划 §4 WP-4 改动点 1）：中位 20–80 分钟、整数分钟取值 >20；
+    另加 σ 非退化（ln_sd 带）与截断边界点质量行为检验。负向探针：_t() 进程内改回
+    均匀分布（0–60 分钟抹平）→ 检查必须 fail，还原后 pass。"""
     try:
-        from aml_lib.fusion import CYCLE_MEMBER_BONUS  # noqa: WPS433
-        fuse_src = (ROOT / "aml_lib" / "fusion.py").read_text(encoding="utf-8")
-        eval_src = (ROOT / "eval" / "evaluate.py").read_text(encoding="utf-8")
-        fuse_uses = "CYCLE_MEMBER_BONUS" in fuse_src and "e.rule_id == \"R06\"" in fuse_src
-        recompute_uses = "CYCLE_MEMBER_BONUS" in eval_src
-        ok = CYCLE_MEMBER_BONUS == 12 and fuse_uses and recompute_uses
-        record("cycle_bonus", "pass" if ok else "fail",
-               f"加成常量 {CYCLE_MEMBER_BONUS}，fuse 使用={fuse_uses}，recompute 同步={recompute_uses}",
-               {"bonus": CYCLE_MEMBER_BONUS, "fuse": fuse_uses, "recompute": recompute_uses})
+        glc = _load_module("aml_gen_live_case", ROOT / "scripts" / "gen_live_case.py")
+        rows = glc.build_real(20261230, 0.01, 6, days=120,
+                              target_rows=3000, scenes=glc.DEFAULT_SCENES).rows
+        stats = _ts_stats(rows)
+        atom = _t_atom_probe(glc)
+        ok = _ts_assert(stats, atom)
+        with mock.patch.object(glc.Gen, "_t", _uniform_t):
+            probe_rows = glc.build_real(20261231, 0.01, 6, days=120,
+                                        target_rows=3000, scenes=glc.DEFAULT_SCENES).rows
+            probe_stats = _ts_stats(probe_rows)
+            probe_atom = _t_atom_probe(glc)
+        probe_ok = _ts_assert(probe_stats, probe_atom)
+        detected = not probe_ok
+        record("ts_dist", "pass" if (ok and detected) else "fail",
+               f"窗内相邻间隔 n={stats['window_gaps']} 中位={stats['median_min']}min（要求 20–80），"
+               f"取值 {stats['distinct_minutes']} 种（要求 >20），ln_sd={stats['ln_sd']}，"
+               f"截断原子 {atom['truncation_atom_hits']}/8000（要求 ≥1）；"
+               f"负向探针(均匀抹平) {'被检出→fail' if detected else '未被检出！'}",
+               {"sample": stats, "truncation_atom": atom,
+                "negative_probe": {"injected": "_t()→均匀分布 U(0,60) 分钟抹平",
+                                   "check_failed_as_expected": detected,
+                                   "probe_stats": probe_stats, "probe_atom": probe_atom,
+                                   "restored_pass": ok}})
+    except Exception as e:  # noqa: BLE001
+        record("ts_dist", "fail", f"执行异常：{e}")
+
+
+def check_cycle_bonus() -> None:
+    """WP-4 行为级：R06 环加成 fuse() A/B 分差 + recompute 对拍（替代源码字符串匹配）。
+
+    同输入带/不带环成员加分，分差恰为 CYCLE_MEMBER_BONUS（aml_lib.fusion 单源 import），
+    并与 eval/evaluate.py 的 recompute 对拍同一输入。负向探针：进程内把常量改 11
+    → 检查必须 fail（A/B 分差 11≠12 且 fuse-vs-recompute 漂移），还原后 pass。"""
+    try:
+        import aml_lib.fusion as fusion_mod  # noqa: WPS433
+        from aml_lib.fusion import CYCLE_MEMBER_BONUS, fuse  # noqa: WPS433
+        from aml_lib.params import Params  # noqa: WPS433
+        from aml_lib.rules import Evidence  # noqa: WPS433
+        evaluate_mod = _load_module("aml_eval_evaluate", ROOT / "eval" / "evaluate.py")
+        recompute = evaluate_mod.recompute
+
+        def core(bonus_override: Optional[int]):
+            def ev(rule: str) -> Evidence:
+                return Evidence(rule_id=rule, rule_name=rule, pattern=rule,
+                                account="AC_CYCLE", score=80, facts=[],
+                                txn_ids=[], txns=[], path=[], metrics={})
+            ds = SimpleNamespace(accounts={"AC_CYCLE": []})
+            bundle = SimpleNamespace(anomaly={})
+            with mock.patch.object(fusion_mod, "profile_accounts", return_value={}):
+                if bonus_override is not None:
+                    fusion_mod.CYCLE_MEMBER_BONUS = bonus_override
+                try:
+                    a_with = fuse(ds, bundle,
+                                  SimpleNamespace(by_account=lambda: {"AC_CYCLE": [ev("R06")]}),
+                                  Params())[0]
+                    a_without = fuse(ds, bundle,
+                                     SimpleNamespace(by_account=lambda: {"AC_CYCLE": [ev("R02")]}),
+                                     Params())[0]
+                finally:
+                    if bonus_override is not None:
+                        fusion_mod.CYCLE_MEMBER_BONUS = CYCLE_MEMBER_BONUS
+            bonus = bonus_override if bonus_override is not None else CYCLE_MEMBER_BONUS
+            alert = {"account": "AC_CYCLE",
+                     "evidence": [{"rule_id": e.rule_id, "score": e.score}
+                                  for e in a_with.evidences],
+                     "model_bonus": a_with.model_bonus}
+            rc = recompute(alert)
+            diff = a_with.risk_score - a_without.risk_score
+            checks = {
+                "score_is_min100_base_plus_bonus": a_with.risk_score == min(100, 80 + bonus),
+                "ab_diff_is_bonus": diff == bonus,
+                "ab_diff_is_contract_12": diff == 12,
+                "combo_bonus_field": a_with.combo_bonus == bonus,
+                "fuse_matches_recompute": rc == a_with.risk_score,
+            }
+            return all(checks.values()), {
+                "module_bonus": fusion_mod.CYCLE_MEMBER_BONUS, "used_bonus": bonus,
+                "score_with_r06": a_with.risk_score, "score_without_r06": a_without.risk_score,
+                "diff": diff, "recompute_same_input": rc, "checks": checks}
+
+        ok, detail = core(None)
+        probe_ok, probe_detail = core(11)
+        detected = not probe_ok
+        record("cycle_bonus", "pass" if (ok and detected) else "fail",
+               f"fuse A/B 分差={detail['diff']}（要求恰为常量 12），"
+               f"recompute 对拍={detail['recompute_same_input']}；"
+               f"负向探针(常量改 11) {'被检出→fail' if detected else '未被检出！'}",
+               {"detail": detail,
+                "negative_probe": {"injected": "aml_lib.fusion.CYCLE_MEMBER_BONUS=11（进程内，不动文件）",
+                                   "check_failed_as_expected": detected,
+                                   "probe_detail": probe_detail["checks"],
+                                   "restored_pass": ok}})
     except Exception as e:  # noqa: BLE001
         record("cycle_bonus", "fail", f"执行异常：{e}")
+
+
+def check_tail_rank_guard() -> None:
+    """WP-4：real_120k 真可疑末位截断排名 ≤ 60 回归护栏（WP-3 末位 57/60，余量仅 3）。
+
+    行为级：跑引擎（max_alerts 拉满取全候选池），按 fuse 截断口径
+    rank_key = (-recompute, -len(evidence), account) 排名（与 scripts/topn_sensitivity.py
+    同口径），断言真可疑末位排名 ≤ 60。负向探针：把末位真可疑挪到第 61 名 → 必须 fail。"""
+    try:
+        from aml_lib.params import Params  # noqa: WPS433
+        from aml_lib.report import alert_to_dict  # noqa: WPS433
+        from aml_lib.screen import aml_screen  # noqa: WPS433
+        evaluate_mod = _load_module("aml_eval_evaluate", ROOT / "eval" / "evaluate.py")
+        recompute = evaluate_mod.recompute
+
+        res = aml_screen(data="data/real_like/real_120k.csv", out_dir=None,
+                         write_files=False, write_ledger=False,
+                         params=Params(max_alerts=10000))
+        alerts = res["alerts"] if isinstance(res, dict) else res.alerts
+        pool = [a if isinstance(a, dict) else alert_to_dict(a) for a in alerts]
+        ordered = sorted(pool, key=lambda x: (-recompute(x, use_model=True),
+                                              -len(x["evidence"]), x["account"]))
+        truth = {k for k, v in load_account_labels(
+            "data/real_like/real_120k_account_labels.csv").items() if v}
+        pos_ranks = [i + 1 for i, x in enumerate(ordered) if x["account"] in truth]
+        last = pos_ranks[-1] if pos_ranks else None
+        ok = len(pos_ranks) == 30 and last is not None and last <= 60
+        # 负向探针：把末位真可疑挪到第 61 名，护栏必须 fail
+        probe_order = list(ordered)
+        if last:
+            moved = probe_order.pop(last - 1)
+            probe_order.insert(60, moved)
+        probe_last = ([i + 1 for i, x in enumerate(probe_order)
+                       if x["account"] in truth] or [None])[-1]
+        detected = not (probe_last is not None and probe_last <= 60)
+        record("tail_rank_guard", "pass" if (ok and detected) else "fail",
+               f"候选池 {len(ordered)} 户，真可疑 {len(pos_ranks)}/30 在池内，"
+               f"末位排名 {last}（要求 ≤60）；"
+               f"负向探针(末位挪到 61 名) {'被检出→fail' if detected else '未被检出！'}",
+               {"pool_size": len(ordered), "true_suspicious_in_pool": len(pos_ranks),
+                "first_true_rank": pos_ranks[0] if pos_ranks else None,
+                "last_true_rank": last,
+                "negative_probe": {"injected": "末位真可疑挪至第 61 名",
+                                   "check_failed_as_expected": detected,
+                                   "probe_last_rank": probe_last, "restored_pass": ok}})
+    except Exception as e:  # noqa: BLE001
+        record("tail_rank_guard", "fail", f"执行异常：{e}")
 
 
 def check_scenes() -> None:
@@ -327,6 +534,84 @@ def check_scenes() -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def check_skill_copy_sync() -> None:
+    """WP-1：技能包副本一致性闸门（P1-1 防复发）。
+
+    两段行为级断言：
+    1. 逐文件比对 aml_lib/ 与 fastgpt/aml-skill/aml_lib/（内容哈希，忽略 __pycache__），
+       等价 diff -r -x __pycache__ 无差异；
+    2. 技能包入口 run.py 跑 data/live.csv，断言输出 9 告警且等级分布 高2/中5/低2
+       （告警逐条 risk_level 计数与 summary 计数双向核对）。
+    """
+    src = ROOT / "aml_lib"
+    dst = ROOT / "fastgpt" / "aml-skill" / "aml_lib"
+
+    def snapshot(root: Path) -> Dict[str, str]:
+        out: Dict[str, str] = {}
+        for p in sorted(root.rglob("*")):
+            if not p.is_file() or "__pycache__" in p.parts:
+                continue
+            out[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+        return out
+
+    try:
+        a, b = snapshot(src), snapshot(dst)
+        only_src = sorted(set(a) - set(b))
+        only_dst = sorted(set(b) - set(a))
+        content_diff = sorted(k for k in set(a) & set(b) if a[k] != b[k])
+        files_ok = not (only_src or only_dst or content_diff)
+    except Exception as e:  # noqa: BLE001
+        record("skill_copy_sync", "fail", f"文件比对异常：{e}")
+        return
+
+    smoke_ok = False
+    smoke_detail = ""
+    smoke_ev: Dict[str, object] = {}
+    tmp = Path(tempfile.mkdtemp(prefix="st_skill_"))
+    try:
+        p = run([PY, "fastgpt/aml-skill/skills/aml-screen/run.py",
+                 "--input", "data/live.csv", "--json", "--out", str(tmp)], timeout=300)
+        result = json.loads(p.stdout or "{}")
+        s = result.get("summary") or {}
+        alerts = result.get("alerts") or []
+        levels = {"高": 0, "中": 0, "低": 0}
+        for al in alerts:
+            lv = al.get("risk_level")
+            if lv in levels:
+                levels[lv] += 1
+        got = {"alerts": len(alerts), "高": levels["高"], "中": levels["中"], "低": levels["低"]}
+        want = {"alerts": 9, "高": 2, "中": 5, "低": 2}
+        summary_ok = (s.get("high_risk_accounts"), s.get("medium_risk_accounts"),
+                      s.get("low_risk_accounts")) == (2, 5, 2)
+        smoke_ok = (p.returncode == 0 and bool(result.get("ok"))
+                    and got == want and summary_ok)
+        smoke_detail = (f"入口 smoke {got['alerts']} 告警（高{got['高']}/中{got['中']}/低{got['低']}）"
+                        f"，summary 计数一致={summary_ok}")
+        smoke_ev = {"got": got, "expected": want, "summary_counts_ok": summary_ok,
+                    "exit": p.returncode}
+    except Exception as e:  # noqa: BLE001
+        smoke_detail = f"入口 smoke 异常：{e}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+    ok = files_ok and smoke_ok
+    if ok:
+        detail = f"逐文件一致（忽略 __pycache__，共 {len(a)} 个文件）；{smoke_detail}"
+    else:
+        diffs = []
+        if only_src:
+            diffs.append(f"仅主库有：{only_src[:5]}")
+        if only_dst:
+            diffs.append(f"仅技能包有：{only_dst[:5]}")
+        if content_diff:
+            diffs.append(f"内容不一致：{content_diff[:5]}")
+        detail = "；".join(diffs) or "文件一致"
+        detail += f"；{smoke_detail}"
+    record("skill_copy_sync", "pass" if ok else "fail", detail,
+           {"files_compared": len(a), "only_in_aml_lib": only_src, "only_in_skill": only_dst,
+            "content_diff": content_diff, "smoke": smoke_ev})
+
+
 # ---------------------------------------------------------------- main
 def git_commit() -> str:
     try:
@@ -352,6 +637,9 @@ def main() -> int:
     check_mutex()
     check_cycle_bonus()
     check_scenes()
+    check_ts_dist()
+    check_skill_copy_sync()
+    check_tail_rank_guard()
     runtime = time.perf_counter() - t0
 
     total = sum(w for w, _, _ in WEIGHTS.values())

@@ -13,19 +13,25 @@ from .screen import aml_screen
 
 def main(argv: List[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="零售客户反洗钱异常行为甄别（规则+图+无监督）")
-    ap.add_argument("--input", help="CSV/TSV 交易流水路径；省略则使用内置演示数据")
+    # 兼容分发指南中的写法：`python3 -m aml_lib.cli screen --data ...`，
+    # 子命令位与 --data 别名均可省略（等价旧写法 --input）。
+    ap.add_argument("subcommand", nargs="?", help=argparse.SUPPRESS)
+    ap.add_argument("--input", "--data", dest="input",
+                    help="CSV/TSV 交易流水路径；省略则使用内置演示数据")
     ap.add_argument("--builtin", action="store_true", help="显式使用内置演示数据（等价于省略 --input）")
     ap.add_argument("--out", default="out", help="报告输出目录（默认 out/）")
-    ap.add_argument("--max-alerts", type=int, default=20, help="最多输出账户数")
+    ap.add_argument("--max-alerts", type=int, default=None,
+                    help=f"最多输出账户数（默认 {Params().max_alerts}）")
     ap.add_argument("--sensitivity", default="medium", choices=["low", "medium", "high"])
     ap.add_argument("--window-hours", type=int, help="观察窗口（小时），现场调参用，如 48")
     ap.add_argument("--amount-threshold", type=float, help="金额阈值 M（元）")
-    ap.add_argument("--min-score", type=int, help="告警分数下限（默认 50；调高可降误报）")
+    ap.add_argument("--min-score", type=int, help=f"告警分数下限（默认 {Params().min_alert_score}；调高可降误报）")
     ap.add_argument("--params", help='JSON 参数覆盖，如 {"window_hours":48}')
     ap.add_argument("--no-files", action="store_true", help="不写报告文件，仅打印摘要")
     ap.add_argument("--batch-id", help="筛查批次号（默认按运行时间自动生成 B<YYYYMMDDHHMMSS>）")
     ap.add_argument("--no-ledger", action="store_true", help="不生成合规台账 CSV 与审计清单 JSON")
     ap.add_argument("--show-alerts", type=int, default=0, help="终端打印前 N 条告警摘要")
+    ap.add_argument("--labels", help="账户级标签 CSV（列：账号,是否可疑）；提供后报告内并列 P/R 两套口径")
     ap.add_argument("--json", action="store_true", help="以 JSON 输出完整结果")
     args = ap.parse_args(argv)
 
@@ -42,11 +48,13 @@ def main(argv: List[str] | None = None) -> int:
     result = aml_screen(
         data=args.input,
         overrides=overrides,
-        params=Params(sensitivity=args.sensitivity, max_alerts=args.max_alerts),
+        params=(Params(sensitivity=args.sensitivity, max_alerts=args.max_alerts)
+                if args.max_alerts is not None else Params(sensitivity=args.sensitivity)),
         out_dir=args.out,
         write_files=not args.no_files,
         batch_id=args.batch_id,
         write_ledger=not args.no_ledger,
+        labels=args.labels,
     )
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))

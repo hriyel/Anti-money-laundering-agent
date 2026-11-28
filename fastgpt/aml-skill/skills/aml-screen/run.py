@@ -97,7 +97,7 @@ def main(argv=None) -> int:
     ap.add_argument("--window-hours", type=int, help="观察窗口 W（小时）")
     ap.add_argument("--amount-threshold", type=float, help="金额阈值 M（元）")
     ap.add_argument("--sensitivity", choices=["low", "medium", "high"], default="medium")
-    ap.add_argument("--max-alerts", type=int, default=20)
+    ap.add_argument("--max-alerts", type=int, default=60)
     ap.add_argument("--min-score", type=int, help="告警分数下限（默认 50）")
     ap.add_argument("--out", default="out", help="报告输出目录")
     ap.add_argument("--json", action="store_true", help="输出完整 JSON（供下游程序解析）")
