@@ -89,7 +89,8 @@ class TestBalanceOnlyBusinessFalsePositive(unittest.TestCase):
 
 
 class TestFamilyTransferDisguise(unittest.TestCase):
-    """模式二：家庭互转伪装——3～5 户小额双向互助才算正常家庭，大额/2 户不算。"""
+    """模式二：家庭互转伪装——4～6 户小额双向互助才算正常家庭；2 户属对倒打击对象，
+    3 户群体过小（易把对倒/互转洗钱放进正常），大额不算。T1 起最小群体规模为 4 户。"""
 
     def _bundle(self, members, amount: float):
         accounts = {m: [] for m in members}
@@ -102,8 +103,8 @@ class TestFamilyTransferDisguise(unittest.TestCase):
                 i += 1
         return SimpleNamespace(accounts=accounts)
 
-    def test_positive_three_small_bidirectional_members(self):
-        members = ["F1", "F2", "F3"]
+    def test_positive_four_small_bidirectional_members(self):
+        members = ["F1", "F2", "F3", "F4"]
         groups = _family_groups(self._bundle(members, 2000.0))
         self.assertEqual(set(groups), set(members))
         prof = _family_profile("F1", groups["F1"])
@@ -114,24 +115,28 @@ class TestFamilyTransferDisguise(unittest.TestCase):
         self.assertNotIn("家庭", text)
         self.assertIn("核实", text)
 
+    def test_negative_three_members_not_family(self):
+        groups = _family_groups(self._bundle(["T1", "T2", "T3"], 2000.0))
+        self.assertEqual(groups, {}, "3 户样本过小，且易与双向对倒混淆，不能标家庭群")
+
     def test_negative_two_accounts_bidirectional_not_family(self):
         groups = _family_groups(self._bundle(["P1", "P2"], 2000.0))
         self.assertEqual(groups, {}, "2 户双向互转属对倒打击对象，不能标家庭群")
 
     def test_negative_large_amount_family_like_group(self):
-        groups = _family_groups(self._bundle(["L1", "L2", "L3"], 200_000.0))
+        groups = _family_groups(self._bundle(["L1", "L2", "L3", "L4"], 200_000.0))
         self.assertEqual(groups, {}, "单笔中位数达到 5 万即不得按家庭互助放行")
 
     def test_boundary_median_amount(self):
-        just_below = _family_groups(self._bundle(["B1", "B2", "B3"], 49_999.0))
-        self.assertEqual(set(just_below), {"B1", "B2", "B3"})
-        at_limit = _family_groups(self._bundle(["B1", "B2", "B3"], 50_000.0))
+        just_below = _family_groups(self._bundle(["B1", "B2", "B3", "B4"], 49_999.0))
+        self.assertEqual(set(just_below), {"B1", "B2", "B3", "B4"})
+        at_limit = _family_groups(self._bundle(["B1", "B2", "B3", "B4"], 50_000.0))
         self.assertEqual(at_limit, {})
 
     def test_false_positive_count_for_disguised_family(self):
         fp = 0
         for amount in (50_000.0, 200_000.0, 1_000_000.0):
-            groups = _family_groups(self._bundle(["X1", "X2", "X3"], amount))
+            groups = _family_groups(self._bundle(["X1", "X2", "X3", "X4"], amount))
             fp += len(groups)
         self.assertEqual(fp, 0, "大额家庭互转伪装的家庭画像误报数必须为 0")
 

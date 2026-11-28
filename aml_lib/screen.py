@@ -37,6 +37,31 @@ def _new_batch_id(now: datetime) -> str:
     return f"B{now:%Y%m%d%H%M%S}"
 
 
+def _load_labels(path: str) -> Dict[str, bool]:
+    """读取账户级标签（列：账号, 是否可疑）。兼容 1/Y/是 三种真值写法。"""
+    import csv
+    out: Dict[str, bool] = {}
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            acct = (row.get("账号") or "").strip()
+            if not acct:
+                continue
+            out[acct] = str(row.get("是否可疑", "")).strip().lower() in ("1", "y", "yes", "true", "是")
+    if not out:
+        raise ValueError("标签文件为空或缺少「账号」列")
+    return out
+
+
+def _prf(pred: set, truth: set, universe: set) -> Dict[str, object]:
+    tp = len(pred & truth)
+    fp = len(pred - truth)
+    fn = len(truth - pred)
+    prec = tp / (tp + fp) if tp + fp else 0.0
+    rec = tp / (tp + fn) if tp + fn else 0.0
+    return {"alerts": len(pred), "tp": tp, "fp": fp, "fn": fn,
+            "precision": round(prec, 4), "recall": round(rec, 4)}
+
+
 def _params_summary(p: Params) -> str:
     """报告头部的一行参数摘要（人话，不堆 JSON）。"""
     return (f"窗口 {p.window_hours}h · 金额阈值 {p.amount_threshold:,.0f} 元 · "
@@ -132,6 +157,7 @@ def screen(
     profile: bool = False,
     batch_id: Optional[str] = None,
     write_ledger: bool = True,
+    labels: Optional[str] = None,
 ) -> ScreenResult:
     """主接口。data 可为路径或 CSV 文本；dataset 可直接传已解析的 DataSet。"""
     t_start = time.time()
@@ -195,6 +221,33 @@ def screen(
     alerts, alert_meta = fuse(ds, bundle, rule_run, p, return_meta=True)
     model_only = model_only_accounts(bundle, rule_run, p)
 
+    # T2：全量口径（阈值 1、不截断）。只重做评分合成，不重跑规则，代价可忽略。
+    full_alerts, full_meta = fuse(
+        ds, bundle, rule_run,
+        p.with_overrides({"min_alert_score": 1, "max_alerts": 1000000}), return_meta=True)
+    caliber: Dict[str, object] = {
+        "queue": {"top_n": p.max_alerts, "min_score": p.min_alert_score,
+                  "alerts": len(alerts), "candidates": alert_meta["candidate_total"],
+                  "truncated": bool(alert_meta["truncated"])},
+        "full": {"alerts": len(full_alerts)},
+        "labels": {"available": False},
+    }
+    if labels:
+        try:
+            label_rows = _load_labels(labels)
+        except (OSError, ValueError) as exc:
+            warnings.append(f"标签文件读取失败，口径声明将不含 P/R：{exc}")
+            label_rows = {}
+        if label_rows:
+            truth = {a for a, v in label_rows.items() if v}
+            universe = set(label_rows)
+            caliber["labels"] = {
+                "available": True, "total": len(universe), "suspicious": len(truth),
+                "prevalence": round(len(truth) / len(universe), 6) if universe else 0.0,
+            }
+            caliber["queue"]["metrics"] = _prf({a.account for a in alerts}, truth, universe)  # type: ignore[index]
+            caliber["full"]["metrics"] = _prf({a.account for a in full_alerts}, truth, universe)  # type: ignore[index]
+
     summary: Dict[str, object] = {
         "total_transactions": len(ds.txns),
         "screened_accounts": len(ds.accounts),
@@ -208,6 +261,7 @@ def screen(
         "rule_hit_counts": dict(sorted(rule_run.hit_counts.items())),
         "model_only_accounts": len(model_only),
         "normal_context_accounts": sum(1 for a in alerts if a.normal_context),
+        "full_scope_alerts": len(full_alerts),
         "batch_id": batch,
         "data_range": {
             "start": ds.stats["start"].isoformat(sep=" ") if ds.stats.get("start") else None,
@@ -245,6 +299,7 @@ def screen(
             "params_summary": _params_summary(p),
         },
         ledger_rows=result.ledger_rows if write_ledger else None,
+        caliber=caliber,
     )
     result.report_json = {
         "ok": True,
@@ -288,9 +343,11 @@ def aml_screen(
     profile: bool = False,
     batch_id: Optional[str] = None,
     write_ledger: bool = True,
+    labels: Optional[str] = None,
 ) -> Dict[str, object]:
     """兼容旧调用方的 dict 接口（FastGPT / 服务化层使用）。"""
     return screen(
         data=data, params=params, out_dir=out_dir, write_files=write_files,
         overrides=overrides, profile=profile, batch_id=batch_id, write_ledger=write_ledger,
+        labels=labels,
     ).to_dict()

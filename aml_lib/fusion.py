@@ -40,6 +40,14 @@ SUGGESTIONS = {
 # 命中这些规则时，"正常经营"只能解释资金来源合理，解释不了资金成环，禁止降分与打标。
 STRUCTURAL_RULE_IDS = frozenset({"R06", "R07", "R09"})
 
+# 互斥约束（T1）：分散转出 / 快进快出 / 循环 / 群组对倒 同时命中两条及以上，
+# 说明资金被刻意拆分、过手或成环，"工资代发""家庭互转"等画像只能解释资金来源合理，
+# 解释不了这种结构，此时一律禁止降分（否则真实业务中的跑分账户会被当正常户豁免）。
+DOWNGRADE_MUTEX_RULES = frozenset({"R01", "R05", "R06", "R09"})
+
+# T4：闭环成员加成。R06 命中完整闭环时，环上每个账户 +12 分。
+CYCLE_MEMBER_BONUS = 12
+
 PATTERN_TAG = {
     "R01": "分散转出",
     "R02": "集中转入",
@@ -82,6 +90,33 @@ class AccountAlert:
         return [PATTERN_TAG.get(e.rule_id, e.rule_name) for e in self.evidences]
 
 
+def downgrade_block_reason(evs: Sequence[Evidence], p: Params) -> Optional[str]:
+    """T1：判断该账户是否因结构性证据而禁止「疑似正常经营」降分。
+
+    返回 None 表示允许降分；否则返回禁止原因（写入证据链，便于复核）。
+    判据（三者任一命中即禁止）：
+    1. 命中结构类规则 R06/R07/R09（资金成环、多层接力、双向对倒）；
+    2. 互斥规则集 R01/R05/R06/R09 中命中 ≥2 条（拆分 + 过手等组合形态）；
+    3. 存在快出比例 ρ ≥ params.fast_out_ratio 的 R05 证据（默认 80%）。
+    降分只允许用于「单一弱规则命中且无结构性证据」的账户。
+    """
+    ids = [e.rule_id for e in evs]
+    structural = sorted(set(ids) & STRUCTURAL_RULE_IDS)
+    if structural:
+        return f"命中结构类规则 {'/'.join(structural)}，禁止降分"
+    mutex = sorted(set(ids) & DOWNGRADE_MUTEX_RULES)
+    if len(mutex) >= 2:
+        return f"同时命中互斥规则 {'/'.join(mutex)}（≥2 条），禁止降分"
+    if len(ids) > 1:
+        return f"命中 {len(ids)} 条规则（非单一弱规则），禁止降分"
+    for e in evs:
+        if e.rule_id == "R05":
+            ratio = float(e.metrics.get("ratio") or 0.0)
+            if ratio >= p.fast_out_ratio:
+                return f"窗口快出比例 {ratio:.0%} ≥ {p.fast_out_ratio:.0%}，禁止降分"
+    return None
+
+
 def fuse(ds: DataSet, bundle: FeatureBundle, rule_run: RuleRun, p: Params,
          return_meta: bool = False):
     by_acct = rule_run.by_account()
@@ -96,6 +131,11 @@ def fuse(ds: DataSet, bundle: FeatureBundle, rule_run: RuleRun, p: Params,
         combo = 0
         if any(e.rule_id == "R08" for e in evs):
             combo += 20
+        if any(e.rule_id == "R06" for e in evs):
+            # T4：闭环成员加成。环形证据分散在环上 3 个账户，单户基础分被摊薄，
+            # 逐户给 +12 分补偿「闭环成员」身份，使参与户稳定进入告警区；
+            # 分数仍由 min(100, …) 封顶，recompute 侧须同步此常量。
+            combo += CYCLE_MEMBER_BONUS
         if len(evs) >= 3:
             combo += 10
 
@@ -117,8 +157,10 @@ def fuse(ds: DataSet, bundle: FeatureBundle, rule_run: RuleRun, p: Params,
         rank_score = score                  # 降分前原始分，截断排序用
         normal_context: Optional[dict] = None
         prof = profiles.get(acct)
-        structural = any(e.rule_id in STRUCTURAL_RULE_IDS for e in evs)
-        if prof is not None and prof.confidence >= MIN_CONFIDENCE and not structural:
+        # T1：互斥约束。结构性证据（成环/对倒/拆分+过手组合/高快出比例）在场时，
+        # 「工资代发」「家庭互转」等画像只能解释资金来源，不能解释结构，禁止降分。
+        block_reason = downgrade_block_reason(evs, p)
+        if prof is not None and prof.confidence >= MIN_CONFIDENCE and block_reason is None:
             score = max(40, score - prof.suggested_adjustment)
             normal_context = {
                 "kind": prof.kind,

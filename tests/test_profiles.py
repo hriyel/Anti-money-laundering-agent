@@ -25,13 +25,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from aml_lib.baseline import KIND_FAMILY, MIN_CONFIDENCE  # noqa: E402
 from aml_lib.dataio import Txn  # noqa: E402
-from aml_lib.fusion import STRUCTURAL_RULE_IDS, fuse  # noqa: E402
+from aml_lib.fusion import CYCLE_MEMBER_BONUS, STRUCTURAL_RULE_IDS, fuse  # noqa: E402
 from aml_lib.params import PATTERN_NAMES, Params  # noqa: E402
 from aml_lib.rules import Evidence  # noqa: E402
 
 ACCT = "AC900001"
 CP = "AC900002"
-BASE_SCORE = 50          # 等于 Params().min_alert_score，恰好进入告警
+BASE_SCORE = Params().min_alert_score   # 恰好进入告警，随默认门槛联动（T3: 55）
 ADJUSTMENT = 16          # 家庭群画像的典型降分值
 FLOOR = 40               # fusion.py 的降分下限
 
@@ -74,7 +74,9 @@ class TestStructuralRuleExemption(unittest.TestCase):
     def test_r06_cycle_not_discounted(self):
         a = self._fuse(["R06"])
         self.assertIsNone(a.normal_context, "R06 环状回流命中时不得标注疑似正常经营")
-        self.assertEqual(a.risk_score, BASE_SCORE, "R06 命中时不得降分")
+        # T4：闭环成员加成 +CYCLE_MEMBER_BONUS，除此之外不得再有扣减
+        self.assertEqual(a.risk_score, min(100, BASE_SCORE + CYCLE_MEMBER_BONUS),
+                         "R06 命中时只允许闭环成员加成，不得降分")
 
     def test_r07_multilayer_chain_not_discounted(self):
         a = self._fuse(["R07"])
@@ -135,6 +137,43 @@ class TestExemptionIsNotDeadSwitch(unittest.TestCase):
         a = alerts[0]
         self.assertIsNone(a.normal_context)
         self.assertEqual(a.risk_score, BASE_SCORE)
+
+
+class TestMutexConstraint(unittest.TestCase):
+    """T1：结构类组合命中时禁止降分（不止单条结构规则，组合形态同样禁止）。"""
+
+    def _fuse(self, rule_ids):
+        evs = [_evidence(rid) for rid in rule_ids]
+        bundle = SimpleNamespace(anomaly={ACCT: 0.0})
+        ds = SimpleNamespace(accounts={ACCT: [_txn(0, ACCT, "out", 2000.0, CP)]})
+        rule_run = SimpleNamespace(by_account=lambda: {ACCT: evs})
+        prof = SimpleNamespace(
+            kind=KIND_FAMILY, confidence=MIN_CONFIDENCE + 0.2,
+            reasons=["测试用画像"], suggested_adjustment=ADJUSTMENT,
+        )
+        with mock.patch("aml_lib.fusion.profile_accounts",
+                        return_value={ACCT: prof}):
+            return fuse(ds, bundle, rule_run, Params())[0]
+
+    def test_r01_plus_r05_not_discounted(self):
+        """报告 4.B 节的硬伤：工资代发户同时命中分散转出 + 快进快出，不得再降分。"""
+        a = self._fuse(["R01", "R05"])
+        self.assertIsNone(a.normal_context, "R01+R05 双命中时禁止标注疑似正常经营")
+        self.assertEqual(a.risk_score, a.rank_score, "R01+R05 双命中时禁止任何降分")
+
+    def test_high_fast_out_ratio_blocks_discount(self):
+        """单条 R05 但窗口快出比例 ≥80% 时同样禁止降分。"""
+        ev = _evidence("R05")
+        ev.metrics = {"ratio": 0.87}
+        bundle = SimpleNamespace(anomaly={ACCT: 0.0})
+        ds = SimpleNamespace(accounts={ACCT: [_txn(0, ACCT, "out", 2000.0, CP)]})
+        rule_run = SimpleNamespace(by_account=lambda: {ACCT: [ev]})
+        prof = SimpleNamespace(kind=KIND_FAMILY, confidence=MIN_CONFIDENCE + 0.2,
+                               reasons=["测试用画像"], suggested_adjustment=ADJUSTMENT)
+        with mock.patch("aml_lib.fusion.profile_accounts", return_value={ACCT: prof}):
+            a = fuse(ds, bundle, rule_run, Params())[0]
+        self.assertIsNone(a.normal_context)
+        self.assertEqual(a.risk_score, a.rank_score)
 
 
 class TestStructuralRuleSetContract(unittest.TestCase):

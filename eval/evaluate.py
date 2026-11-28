@@ -21,6 +21,7 @@ from typing import Dict, List, Set, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from aml_lib.fusion import CYCLE_MEMBER_BONUS
 from aml_lib.params import Params
 from aml_lib.screen import aml_screen
 
@@ -210,6 +211,8 @@ def recompute(alert: dict, drop_rules: Set[str] = (), use_model: bool = True,
     combo = 0
     if any(e["rule_id"] == "R08" for e in evs):
         combo += 20
+    if any(e["rule_id"] == "R06" for e in evs):
+        combo += CYCLE_MEMBER_BONUS   # T4：闭环成员加成，须与 fusion.fuse 同步
     if len(evs) >= 3:
         combo += 10
     model = int(alert.get("model_bonus", 0)) if use_model else 0

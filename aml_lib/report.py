@@ -37,7 +37,8 @@ def build_report(ds: DataSet, bundle: FeatureBundle, rule_run: RuleRun,
                  title: str = "零售客户反洗钱异常行为甄别报告",
                  batch_id: Optional[str] = None,
                  audit: Optional[Dict[str, str]] = None,
-                 ledger_rows: Optional[List[dict]] = None) -> str:
+                 ledger_rows: Optional[List[dict]] = None,
+                 caliber: Optional[Dict[str, object]] = None) -> str:
     generated_at = generated_at or datetime.now()
     st = ds.stats
     lines: List[str] = []
@@ -110,6 +111,55 @@ def build_report(ds: DataSet, bundle: FeatureBundle, rule_run: RuleRun,
         add("")
         for n in rule_run.notes:
             add(f"- {n}")
+        add("")
+
+    # 3.1 指标口径声明（T2）：队列口径与全量口径必须并列，避免读者把 Top-N 截断误读为引擎上限
+    cal = caliber or {}
+    if cal:
+        queue = cal.get("queue") or {}
+        full = cal.get("full") or {}
+        labels = cal.get("labels") or {}
+        add("### 3.1 指标口径声明")
+        add("")
+        add("> 同一批次存在两套口径：**人工队列口径**（按风险分降序截取 Top-N，即本次报告实际输出）"
+            "与**全量口径**（阈值 1、不截断，即引擎实际抓到的全部账户）。两者差异来自队列截断，"
+            "不是规则能力的差异；对外引用必须并列，不得只取其一。")
+        add("")
+        add("| 口径 | 门槛/截断 | 告警数 | TP | FP | FN | 精确率 | 召回 |")
+        add("|---|---|---|---|---|---|---|---|")
+        def _row(name, spec, count, d):
+            m = d or {}
+            if labels.get("available") and m:
+                return (f"| {name} | {spec} | {m.get('alerts', count)} | {m.get('tp', 0)} | "
+                        f"{m.get('fp', 0)} | {m.get('fn', 0)} | {m.get('precision', 0):.3f} | "
+                        f"{m.get('recall', 0):.3f} |")
+            return f"| {name} | {spec} | {count} | — | — | — | 需标签 | 需标签 |"
+        add(_row("人工队列（本次报告）",
+                 f"Top-N={queue.get('top_n', p.max_alerts)}、门槛 {queue.get('min_score', p.min_alert_score)} 分",
+                 queue.get("alerts", 0), queue.get("metrics")))
+        add(_row("全量（阈值 1、不截断）", "无截断、全部规则命中",
+                 full.get("alerts", 0), full.get("metrics")))
+        add("")
+        if queue.get("truncated"):
+            add(f"- 本次候选 {queue.get('candidates', 0)} 户，按 Top-N 截断后输出 "
+                f"{queue.get('alerts', 0)} 户（被截断 {queue.get('candidates', 0) - queue.get('alerts', 0)} 户，"
+                f"可能包含未进队列的真可疑账户）。")
+        else:
+            add(f"- 本次候选 {queue.get('candidates', 0)} 户，未触发 Top-N 截断。")
+        if labels.get("available"):
+            add(f"- 本批次可疑占比 {labels.get('prevalence', 0):.3%}（标签口径，"
+                f"{labels.get('suspicious', 0)}/{labels.get('total', 0)} 户）。在此量级下"
+                f"「整体准确率」不具参考价值（全判正常也可达 "
+                f"{1 - float(labels.get('prevalence', 0)):.2%}），只看精确率/召回。")
+            add(f"- 该占比落在真实零售业务常见区间（0.1%–1%）"
+                f"{'内' if 0.001 <= float(labels.get('prevalence', 0)) <= 0.01 else '外'}；"
+                "合成主集（占比约 28%）的任何指标都不可外推到本批次。")
+        else:
+            add("- 本批次未提供标签，精确率/召回无法在本报告内计算：请用 "
+                "`eval/evaluate.py --labels ...` 复跑后并列引用两套口径；"
+                "未标注数据的「整体准确率」不具参考价值，只看精确率/召回。")
+            add("- 真实零售业务可疑占比通常 <1%（0.1%–1%）；无脱敏真实数据前，"
+                "一切「贴近真实」只能写「已声明」，不能写「已验证」。")
         add("")
 
     # 4. 证据链：A 段为正式告警；B 段为降分至门槛以下、按"机器不销案"原则保留的账户

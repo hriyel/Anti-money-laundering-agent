@@ -84,16 +84,22 @@ class FeatureBundle:
     components: Dict[str, int]
     cycle_accounts: set = field(default_factory=set)
     anomaly: Dict[str, float] = field(default_factory=dict)   # acct -> 0..100
+    # 账户级合并视图的缓存。它原先是纯 property：每次访问都重建全部账户的
+    # 合并+排序列表；而 baseline._stable_profile 等判据按账户逐个取用，累计代价是
+    # O(户数 × 全量笔数)，12 万笔实测 86.5s（T7 的真实耗时来源，与 graph.py 无关）。
+    _accounts_cache: Optional[Dict[str, List[Txn]]] = field(default=None, repr=False, compare=False)
 
     @property
     def accounts(self) -> Dict[str, List[Txn]]:
-        """按账户合并、按时间排序的交易列表（供规则层按账户遍历）。"""
-        out: Dict[str, List[Txn]] = {}
-        for acct in set(self.out_txns) | set(self.in_txns):
-            lst = list(self.out_txns.get(acct, ())) + list(self.in_txns.get(acct, ()))
-            lst.sort(key=lambda t: (t.ts, t.idx))
-            out[acct] = lst
-        return out
+        """按账户合并、按时间排序的交易列表（供规则层按账户遍历）。首次访问后缓存。"""
+        if self._accounts_cache is None:
+            out: Dict[str, List[Txn]] = {}
+            for acct in set(self.out_txns) | set(self.in_txns):
+                lst = list(self.out_txns.get(acct, ())) + list(self.in_txns.get(acct, ()))
+                lst.sort(key=lambda t: (t.ts, t.idx))
+                out[acct] = lst
+            self._accounts_cache = out
+        return self._accounts_cache
 
 
 NIGHT_HOURS = set(range(0, 6)) | {23}

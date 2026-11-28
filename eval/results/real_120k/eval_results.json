@@ -1,0 +1,104 @@
+{
+  "dataset": "data/real_like/real_120k.csv",
+  "labels": "data/real_like/real_120k_account_labels.csv",
+  "generated_at": "2026-11-27T23:07:37",
+  "sensitivity": "medium",
+  "threshold": 50,
+  "data_stats": {
+    "transactions": 119961,
+    "accounts": 3164,
+    "positive_accounts": 30,
+    "positive_ratio": 0.0095,
+    "rule_hit_counts": {
+      "R01": 33,
+      "R02": 8,
+      "R05": 128,
+      "R06": 18
+    }
+  },
+  "timings": {
+    "features_seconds": 0.257,
+    "rules_seconds": 0.943,
+    "total_seconds": 88.406
+  },
+  "experiments": {
+    "E1_rules_only": {
+      "tp": 30,
+      "fp": 106,
+      "fn": 0,
+      "precision": 0.2206,
+      "recall": 1.0,
+      "f1": 0.3614,
+      "fpr": 0.0338,
+      "alerts": 136
+    },
+    "E2_rules_plus_model": {
+      "tp": 30,
+      "fp": 106,
+      "fn": 0,
+      "precision": 0.2206,
+      "recall": 1.0,
+      "f1": 0.3614,
+      "fpr": 0.0338,
+      "alerts": 136
+    },
+    "E4_no_graph_rules": {
+      "tp": 24,
+      "fp": 106,
+      "fn": 6,
+      "precision": 0.1846,
+      "recall": 0.8,
+      "f1": 0.3,
+      "fpr": 0.0338,
+      "alerts": 130
+    },
+    "E4_no_baseline_rules": {
+      "tp": 30,
+      "fp": 106,
+      "fn": 0,
+      "precision": 0.2206,
+      "recall": 1.0,
+      "f1": 0.3614,
+      "fpr": 0.0338,
+      "alerts": 136
+    },
+    "E4_no_graph_no_baseline": {
+      "tp": 24,
+      "fp": 106,
+      "fn": 6,
+      "precision": 0.1846,
+      "recall": 0.8,
+      "f1": 0.3,
+      "fpr": 0.0338,
+      "alerts": 130
+    }
+  },
+  "per_pattern": [],
+  "label_contract": {
+    "labels_file": "data/real_like/real_120k_account_labels.csv",
+    "data_file": "data/real_like/real_120k.csv",
+    "accounts_in_data": 3164,
+    "accounts_in_labels": 3164,
+    "positive_accounts": 30,
+    "missing": [],
+    "extra": [],
+    "allow_missing": false
+  },
+  "baseline": {
+    "fingerprint": {
+      "data_sha256": "b68e80f6bc1b2999da61f64ca05cb190b0288fa98df8290c61959817c201b278",
+      "labels_sha256": "19e11290d173bc0a7c3322342ef040c37c4247ad623ca6041d28c38047abd49e"
+    },
+    "expected": {
+      "data_sha256": "5ad546a4cf2fc4785bbb596f3e4310970abdd49a9622bbaecdd938addc672d80",
+      "labels_sha256": "7bf7c804bd0f1578c51669801a8c369aae60162d0fac6a4576557026ba671e90",
+      "accounts": 603,
+      "positive_accounts": 171
+    },
+    "baseline_matched": false,
+    "asserted": false
+  },
+  "warnings": [
+    "交易量较大（119,961 笔），建议按客户或时间分片筛查以保证响应速度"
+  ]
+}
