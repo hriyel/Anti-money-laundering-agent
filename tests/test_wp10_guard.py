@@ -192,8 +192,9 @@ class LiveSmokeSingleSourceTest(unittest.TestCase):
         （证明 smoke 断言真实消费单一常量源；还原后判过由 selftest 全量验收覆盖）。"""
         before = len(st.CHECKS)
         with mock.patch.dict(st.LIVE_SMOKE_EXPECTED,
-                             {"alerts": 99, "高": 99, "中": 0, "低": 0}, clear=True):
-            st.check_skill_copy_sync()
+                             {"alerts": 99, "高": 99, "中": 0, "低": 0}, clear=True), \
+             mock.patch("builtins.print"):
+            st.check_skill_copy_sync()  # 吞掉输出：负向探针不得向绿灯日志喷 [FAIL] 留痕
         self.assertEqual(len(st.CHECKS), before + 1)
         rec = st.CHECKS[-1]
         self.assertEqual(rec["status"], "fail", "期望被改坏时 smoke 断言必须判红")

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T12:59:08+08:00",
+  "generated_at": "2026-11-29T23:59:45+08:00",
   "dataset": "data/real_like/real_120k.csv",
   "labels": "data/real_like/real_120k_account_labels.csv",
   "queue_threshold_min_alert_score": 50,
@@ -10,7 +10,7 @@
     60,
     80,
     120,
-    200
+    140
   ],
   "pool_uncapped": {
     "tp": 30,
@@ -90,7 +90,7 @@
       "truncation_loss_tp": 0
     },
     {
-      "top_n": 200,
+      "top_n": 140,
       "alerts": 140,
       "tp": 30,
       "fp": 110,
@@ -143,7 +143,7 @@
   },
   "conclusion": "max_alerts=60 是「队列不漏真可疑（R=1.000）」口径下的合理工作点：真实拐点 N=36（末位真可疑排名；网格中该拐点以上档位即达成 FN=0），再抬档位只增 FP 不增 TP（P 从 0.500 一路掉到全池 0.214），压低到 N≤36 会截掉真可疑；但余量极薄——最末真可疑排在第 36 名，仅富余 24 个名额，R=1.000 是条件性成立，数据分布漂移即破。机械按 F1 最优会选 N=30（F1=0.900），但那会截掉 3 户真可疑，违反合同口径，不采纳。建议：维持 60，把「真可疑末位排名 ≤ 60」纳入回归护栏监控漂移。",
   "repro_command": "python3 scripts/topn_sensitivity.py",
-  "elapsed_seconds": 65.52,
+  "elapsed_seconds": 16.56,
   "label_report": {
     "accounts_in_data": 3164,
     "accounts_in_labels": 3164,

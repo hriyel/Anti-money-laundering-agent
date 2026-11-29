@@ -1,7 +1,7 @@
 {
   "schema": "aml-selftest/1.0",
-  "generated_at": "2026-11-29T13:12:22",
-  "git_commit": "88f7388",
+  "generated_at": "2026-11-30T00:00:09",
+  "git_commit": "64a6136",
   "environment": {
     "python": "3.12.6",
     "platform": "macOS-27.2.1-arm64-arm-64bit"
@@ -22,7 +22,7 @@
   "weights_total": 100,
   "weights_earned": 100,
   "gate_passed": true,
-  "runtime_seconds": 55.52,
+  "runtime_seconds": 15.45,
   "checks": [
     {
       "id": "unit_tests",
@@ -36,7 +36,7 @@
         "skipped": 0,
         "tail": [
           "----------------------------------------------------------------------",
-          "Ran 122 tests in 23.968s",
+          "Ran 122 tests in 6.659s",
           "OK"
         ]
       }
@@ -83,7 +83,7 @@
           "fp": 30,
           "fn": 0
         },
-        "elapsed_seconds": 8.056
+        "elapsed_seconds": 2.111
       }
     },
     {
@@ -92,9 +92,9 @@
       "weight": 4,
       "required": true,
       "status": "pass",
-      "detail": "端到端 8.06s（预算 ≤30s，指南 T7 目标）",
+      "detail": "端到端 2.11s（预算 ≤30s，指南 T7 目标）",
       "evidence": {
-        "elapsed_seconds": 8.056,
+        "elapsed_seconds": 2.111,
         "budget_seconds": 30
       }
     },
@@ -129,9 +129,9 @@
           "alerts": 140
         },
         "timings": {
-          "features_seconds": 1.081,
-          "rules_seconds": 3.233,
-          "total_seconds": 7.899
+          "features_seconds": 0.248,
+          "rules_seconds": 0.908,
+          "total_seconds": 2.101
         }
       }
     },
@@ -401,7 +401,7 @@
         },
         "rank_history": {
           "path": "/Users/hriyel/Documents/deepseek/aml-comp/eval/selftest/rank_history_real_120k.jsonl",
-          "entries": 2,
+          "entries": 4,
           "drift": {
             "alert": false,
             "watching": false,

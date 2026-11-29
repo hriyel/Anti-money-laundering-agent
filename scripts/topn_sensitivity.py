@@ -46,7 +46,7 @@ DEFAULT_DATA = "data/real_like/real_120k.csv"
 DEFAULT_LABELS = "data/real_like/real_120k_account_labels.csv"
 
 # 实验网格：由开发计划 WP-3 给定，是实验设计值而非业务常量。
-TOPN_GRID = (20, 30, 40, 60, 80, 120, 200)
+TOPN_GRID = (20, 30, 40, 60, 80, 120, 140)  # 上界贴候选池 140（L4：N=200 档无意义，2026-11-29 WP-12 收缩）
 UNCAP = sys.maxsize        # 「不截断」哨兵（非业务常量）
 OUT_DIR_DEFAULT = ROOT / "eval" / "results"
 REPRO_CMD = "python3 scripts/topn_sensitivity.py"

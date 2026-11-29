@@ -8,7 +8,7 @@
 
 | 交付物 | 路径 | 用途 |
 |---|---|---|
-| FastGPT 技能包 | `dist/fastgpt-skill-aml-screen-v1.3.0.zip` | 工作台 → 技能 → 导入 ZIP，主路径 |
+| FastGPT 技能包 | `dist/fastgpt-skill-aml-screen-v1.4.0.zip` | 工作台 → 技能 → 导入 ZIP，主路径 |
 | 技能源码 | `fastgpt/aml-skill/` | `skills/aml-screen`、`skills/aml-explain`、`entrypoint.sh` |
 | 核心引擎 | `aml_lib/` | 校验、特征、规则、图分析、融合、报告，纯标准库 |
 | HTTP 服务 | `service/app.py` | `uvicorn service.app:app --port 8077`，次路径 |
@@ -29,7 +29,7 @@ python3 eval/evaluate.py --data data/zh_retail.csv \
         --labels data/zh_retail_account_labels.csv --out eval/results        # E1/E2/E4 消融
 python3 eval/eval_actor.py                                                  # 角色口径（主控/通道/对手）
 python3 eval/eval_e3.py                                                     # E3 压力集 + 交易级指标
-python3 -m unittest discover -s tests                                       # 14 条单元测试
+python3 -m unittest discover -s tests                                       # 122 条单元测试
 python3 scripts/build_skill.py                                               # 重新打包技能包
 ```
 
@@ -69,6 +69,12 @@ aml-comp/
 - 数据最小化、脱敏；技能在沙箱内本地执行，不外传数据。
 - 结论一律表述为"线索 / 疑似 / 建议复核"，不直接断言洗钱。
 - AI 承担初筛与证据整理，最终定性由人工复核完成；误报可解释、可回溯。
+
+## 本轮变更摘要（v1.3.0 → v1.4.0，2026-11-29）
+
+**WP-7 ~ WP-12（第三轮，详见 `docs/requirements-and-design/2026-11-28-aml-comp-问题清单与评价自测.md`）**：WP-7 基线指纹迁 `eval/baseline/manifest.json` 单一事实源（未命中显式 skip 且 selftest 判红）；WP-8 新增 R13 团伙簇规则，zh_retail 召回 R 0.3918→0.9942（192/TP170/FP22/FN1，P0.8854/F1 0.9366）；WP-9 覆盖率门槛 fail_under=62.63（新口径含 scripts/，分两步走）+ CI 吞码修复；WP-10 护栏余量（rank_history 漂移判红、ts_dist 5-seed 阈值收紧、Top-N 敏感性与 M6 决策材料）；WP-11 摘要透明度（三行计数、skip 标「不完整」）；WP-12 收尾（契约数字校正、网格上界 200→140、版本对齐）。unittest 92→122 项。R13 为行为破坏性变更，故版本 bump 至 v1.4.0。
+
+**dist 交付策略（L3 决议：「git rm 或保留」二选一已定）**：**仅保留当前版本**技能包 zip；历史包（v1.2.3、v1.3.0）归档 `/tmp` 并 `git rm`，需要时从 git 历史取回。v1.3.0.zip 为 R13 之前的快照，不代表当前引擎。
 
 ## 本轮变更摘要（v1.2.3 → v1.3.0）
 
