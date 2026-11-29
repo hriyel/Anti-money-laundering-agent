@@ -47,12 +47,26 @@ ACCOUNT_COLUMN = "账号"
 
 # 基线指纹：603 户 / 171 正样本是「这一份数据」的事实，不是通用常量。
 # 只有数据与标签的 SHA256 同时命中时才断言这两个数字；换数据后断言自动失效（不误报）。
-BASELINE_FINGERPRINT = {
-    "data_sha256": "5ad546a4cf2fc4785bbb596f3e4310970abdd49a9622bbaecdd938addc672d80",
-    "labels_sha256": "7bf7c804bd0f1578c51669801a8c369aae60162d0fac6a4576557026ba671e90",
-    "accounts": 603,
-    "positive_accounts": 171,
-}
+# 指纹与条数的单一事实源是 eval/baseline/manifest.json（由 scripts/rebuild_baseline.py 生成）。
+_BASELINE_MANIFEST = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                  "baseline", "manifest.json")
+
+
+def _load_baseline_fingerprint():
+    """从清单读基线指纹；清单缺失时返回 None，由 check_baseline_fingerprint 显式报错。"""
+    if not os.path.isfile(_BASELINE_MANIFEST):
+        return None
+    with open(_BASELINE_MANIFEST, encoding="utf-8") as fh:
+        m = json.load(fh)
+    return {
+        "data_sha256": m["data_sha256"],
+        "labels_sha256": m["labels_sha256"],
+        "accounts": m["accounts"],
+        "positive_accounts": m["positive_accounts"],
+    }
+
+
+BASELINE_FINGERPRINT = _load_baseline_fingerprint()
 
 
 class LabelValidationError(Exception):
@@ -174,6 +188,10 @@ def check_baseline_fingerprint(data_path: str, labels_path: str,
     603 户 / 171 正样本不是任何数据的通用常量：换了数据或重新生成数据，这两个数字
     就没有意义，写成硬编码会让评测在数据变更后误报或静默通过。
     """
+    if BASELINE_FINGERPRINT is None:
+        raise BaselineMismatchError(
+            "缺少基线清单 eval/baseline/manifest.json：请先运行 "
+            "python3 scripts/rebuild_baseline.py --accept 生成。")
     got = {"data_sha256": _sha256_file(data_path), "labels_sha256": _sha256_file(labels_path)}
     report = {
         "fingerprint": got,
@@ -183,11 +201,14 @@ def check_baseline_fingerprint(data_path: str, labels_path: str,
                      "positive_accounts": BASELINE_FINGERPRINT["positive_accounts"]},
         "baseline_matched": False,
         "asserted": False,
+        "skip_reason": None,
     }
     if (got["data_sha256"] != BASELINE_FINGERPRINT["data_sha256"]
             or got["labels_sha256"] != BASELINE_FINGERPRINT["labels_sha256"]):
-        print("[基线指纹] 数据/标签 SHA256 未命中基线，跳过 603 户 / 171 正样本断言；"
-              "本次指标只对当前数据成立", file=sys.stderr)
+        report["skip_reason"] = (
+            "数据/标签 SHA256 未命中基线，跳过 603 户 / 171 正样本断言；"
+            "本次指标只对当前数据成立")
+        print("[基线指纹] " + report["skip_reason"], file=sys.stderr)
         return report
     report["baseline_matched"] = True
     positives = sum(1 for v, _ in labels.values() if v)

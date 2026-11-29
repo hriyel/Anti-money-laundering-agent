@@ -45,7 +45,8 @@ class TestAccountLevelMetrics(unittest.TestCase):
         self.assertAlmostEqual(
             e["recall"], round(e["tp"] / (e["tp"] + e["fn"]), 4), places=4
         )
-        f1 = 2 * e["precision"] * e["recall"] / (e["precision"] + e["recall"])
+        # f1 自洽走计数口径 2tp/(2tp+fp+fn)，与 evaluate.prf 同源；用已舍入 P/R 反推会双舍入脆断（0.9367≠0.9366）
+        f1 = 2 * e["tp"] / (2 * e["tp"] + e["fp"] + e["fn"])
         self.assertAlmostEqual(e["f1"], round(f1, 4), places=4)
 
     def test_fpr_denominator_is_negative_accounts(self):

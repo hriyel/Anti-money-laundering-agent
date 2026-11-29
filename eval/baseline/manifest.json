@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-28T14:48:22.981633+00:00",
+  "data_file": "data/zh_retail.csv",
+  "labels_file": "data/zh_retail_account_labels.csv",
+  "data_sha256": "5ad546a4cf2fc4785bbb596f3e4310970abdd49a9622bbaecdd938addc672d80",
+  "labels_sha256": "7bf7c804bd0f1578c51669801a8c369aae60162d0fac6a4576557026ba671e90",
+  "accounts": 603,
+  "positive_accounts": 171
+}
