@@ -155,9 +155,9 @@ def main() -> int:
     elapsed = round(time.perf_counter() - t0, 2)
     conclusion = (
         f"max_alerts=60 是「队列不漏真可疑（R=1.000）」口径下的合理工作点："
-        f"它是网格中达成 FN=0 的最小档位（真实拐点 N={last_pos_rank}），"
+        f"真实拐点 N={last_pos_rank}（末位真可疑排名；网格中该拐点以上档位即达成 FN=0），"
         f"再抬档位只增 FP 不增 TP（P 从 0.500 一路掉到全池 {pool_m['precision']:.3f}），"
-        f"压低到 60 以下则从 N={last_pos_rank + 1} 起截掉真可疑；"
+        f"压低到 N≤{last_pos_rank} 会截掉真可疑；"
         f"但余量极薄——最末真可疑排在第 {last_pos_rank} 名，仅富余 {60 - last_pos_rank} 个名额，"
         f"R=1.000 是条件性成立，数据分布漂移即破。"
         f"机械按 F1 最优会选 N={f1_best['top_n']}（F1={f1_best['f1']:.3f}），"

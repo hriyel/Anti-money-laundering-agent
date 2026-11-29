@@ -1,16 +1,28 @@
 {
   "schema": "aml-selftest/1.0",
-  "generated_at": "2026-11-29T11:00:58",
-  "git_commit": "4e9c4a5",
+  "generated_at": "2026-11-29T13:12:22",
+  "git_commit": "88f7388",
   "environment": {
     "python": "3.12.6",
     "platform": "macOS-27.2.1-arm64-arm-64bit"
   },
   "score_hint": 100,
+  "score_hint_complete": true,
+  "summary_counters": {
+    "passed": 13,
+    "total": 13,
+    "skip_checks": 0,
+    "skip_unit_tests": 0,
+    "skip_total": 0,
+    "metric_executed": 7,
+    "metric_total": 7,
+    "incomplete": false
+  },
+  "warnings": [],
   "weights_total": 100,
   "weights_earned": 100,
   "gate_passed": true,
-  "runtime_seconds": 48.6,
+  "runtime_seconds": 55.52,
   "checks": [
     {
       "id": "unit_tests",
@@ -18,13 +30,13 @@
       "weight": 12,
       "required": true,
       "status": "pass",
-      "detail": "Ran 92 tests, OK（exit 0）",
+      "detail": "Ran 122 tests, OK（exit 0）",
       "evidence": {
-        "tests": 92,
+        "tests": 122,
         "skipped": 0,
         "tail": [
           "----------------------------------------------------------------------",
-          "Ran 92 tests in 20.798s",
+          "Ran 122 tests in 23.968s",
           "OK"
         ]
       }
@@ -71,7 +83,7 @@
           "fp": 30,
           "fn": 0
         },
-        "elapsed_seconds": 7.642
+        "elapsed_seconds": 8.056
       }
     },
     {
@@ -80,9 +92,9 @@
       "weight": 4,
       "required": true,
       "status": "pass",
-      "detail": "端到端 7.64s（预算 ≤30s，指南 T7 目标）",
+      "detail": "端到端 8.06s（预算 ≤30s，指南 T7 目标）",
       "evidence": {
-        "elapsed_seconds": 7.642,
+        "elapsed_seconds": 8.056,
         "budget_seconds": 30
       }
     },
@@ -117,9 +129,9 @@
           "alerts": 140
         },
         "timings": {
-          "features_seconds": 1.041,
-          "rules_seconds": 2.963,
-          "total_seconds": 7.168
+          "features_seconds": 1.081,
+          "rules_seconds": 3.233,
+          "total_seconds": 7.899
         }
       }
     },
@@ -237,22 +249,86 @@
     },
     {
       "id": "ts_dist",
-      "name": "T5 时间戳抖动：窗内相邻间隔中位 20–80 分钟、取值 >20、截断边界点质量在场",
+      "name": "T5 时间戳抖动：5 seed 窗内相邻间隔中位 50–70 分钟、ln_sd 0.8–1.1、取值 >20、截断边界点质量在场",
       "weight": 5,
       "required": true,
       "status": "pass",
-      "detail": "窗内相邻间隔 n=607 中位=61.2min（要求 20–80），取值 199 种（要求 >20），ln_sd=0.949，截断原子 8/8000（要求 ≥1）；负向探针(均匀抹平) 被检出→fail",
+      "detail": "5 seed 中位 60.0–61.2min（带 50–70），ln_sd 0.899–0.974（带 0.8–1.1），窗内 n≥443、取值 >20、截断原子 8/8000（要求 ≥1）；负向探针(均匀抹平) 被检出→fail",
       "evidence": {
-        "sample": {
-          "window_gaps": 607,
-          "median_min": 61.2,
-          "distinct_minutes": 199,
-          "ln_sd": 0.949,
-          "max_gap_min": 239.9
-        },
+        "seeds": [
+          {
+            "seed": 20261230,
+            "window_gaps": 607,
+            "median_min": 61.2,
+            "distinct_minutes": 199,
+            "ln_sd": 0.949,
+            "max_gap_min": 239.9,
+            "ok": true
+          },
+          {
+            "seed": 20261231,
+            "window_gaps": 508,
+            "median_min": 60.0,
+            "distinct_minutes": 169,
+            "ln_sd": 0.923,
+            "max_gap_min": 239.8,
+            "ok": true
+          },
+          {
+            "seed": 20261232,
+            "window_gaps": 443,
+            "median_min": 60.0,
+            "distinct_minutes": 144,
+            "ln_sd": 0.974,
+            "max_gap_min": 239.2,
+            "ok": true
+          },
+          {
+            "seed": 20261233,
+            "window_gaps": 447,
+            "median_min": 60.0,
+            "distinct_minutes": 159,
+            "ln_sd": 0.924,
+            "max_gap_min": 239.3,
+            "ok": true
+          },
+          {
+            "seed": 20261234,
+            "window_gaps": 456,
+            "median_min": 60.0,
+            "distinct_minutes": 154,
+            "ln_sd": 0.899,
+            "max_gap_min": 239.4,
+            "ok": true
+          }
+        ],
         "truncation_atom": {
           "samples": 8000,
           "truncation_atom_hits": 8
+        },
+        "bands": {
+          "median_min": [
+            50.0,
+            70.0
+          ],
+          "ln_sd": [
+            0.8,
+            1.1
+          ]
+        },
+        "generation_params": {
+          "median_min": 40,
+          "sigma_ln": 0.6
+        },
+        "sample_statistic_range": {
+          "median_min": [
+            60.0,
+            61.2
+          ],
+          "ln_sd": [
+            0.899,
+            0.974
+          ]
         },
         "negative_probe": {
           "injected": "_t()→均匀分布 U(0,60) 分钟抹平",
@@ -278,7 +354,7 @@
       "weight": 9,
       "required": true,
       "status": "pass",
-      "detail": "逐文件一致（忽略 __pycache__，共 13 个文件）；入口 smoke 9 告警（高5/中2/低2），summary 计数一致=True",
+      "detail": "逐文件一致（忽略 __pycache__/.DS_Store，共 13 个文件）；入口 smoke 9 告警（高5/中2/低2），summary 计数一致=True",
       "evidence": {
         "files_compared": 13,
         "only_in_aml_lib": [],
@@ -304,16 +380,34 @@
     },
     {
       "id": "tail_rank_guard",
-      "name": "real_120k 真可疑末位截断排名 ≤ 60（R=1.000 余量护栏）",
+      "name": "real_120k 真可疑末位截断排名 ≤ 60，且余量 ≥ 2 连续两次越线判红（R=1.000 余量护栏 + WP-10 漂移记录）",
       "weight": 5,
       "required": true,
       "status": "pass",
-      "detail": "候选池 140 户，真可疑 30/30 在池内，末位排名 36（要求 ≤60）；负向探针(末位挪到 61 名) 被检出→fail",
+      "detail": "候选池 140 户，真可疑 30/30 在池内，末位排名 36（要求 ≤60，告警线 58，余量 24）；负向探针(末位挪到 61 名) 被检出→fail",
       "evidence": {
         "pool_size": 140,
         "true_suspicious_in_pool": 30,
         "first_true_rank": 1,
         "last_true_rank": 36,
+        "top_n": 60,
+        "rank_guard_state": {
+          "top_n": 60,
+          "alert_line": 58,
+          "last_rank": 36,
+          "margin": 24,
+          "margin_ok": true,
+          "within_hard_limit": true
+        },
+        "rank_history": {
+          "path": "/Users/hriyel/Documents/deepseek/aml-comp/eval/selftest/rank_history_real_120k.jsonl",
+          "entries": 2,
+          "drift": {
+            "alert": false,
+            "watching": false,
+            "reason": ""
+          }
+        },
         "negative_probe": {
           "injected": "末位真可疑挪至第 61 名",
           "check_failed_as_expected": true,

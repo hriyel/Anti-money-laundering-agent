@@ -47,6 +47,34 @@ PY = sys.executable
 OUT_DIR = ROOT / "eval" / "selftest"
 SCHEMA = "aml-selftest/1.0"
 
+# ---- 契约常量单一事实源（WP-10 L2 断言连动治理，与 CYCLE_MEMBER_BONUS 单源同款）----
+# live.csv 技能包 smoke 分布期望：告警数与高/中/低配比。契约数字变更只改这一处；
+# WEIGHTS 描述、check_skill_copy_sync 断言、摘要全部从这里取值，禁止各处写死字面量
+# （游离字面量由 find_stray_live_literals 扫描 + tests/test_wp10_guard.py 判红）。
+LIVE_SMOKE_EXPECTED = {"alerts": 9, "高": 5, "中": 2, "低": 2}
+
+# T5 时间戳抖动阈值（WP-10.4 多 seed 校准后收紧，禁止放宽区间迁就测试）。
+# 生成参数（中位 40min、sigma=0.6）≠ 样本统计量：8 seed 实测中位 60.0–61.2min、
+# ln_sd 0.899–0.994（原单样本 61.2/0.949），带取覆盖全部 seed 的紧界并留余量。
+TS_MEDIAN_BAND = (50.0, 70.0)   # 旧带 20–80（收紧）
+TS_LN_SD_BAND = (0.8, 1.1)     # 旧带 0.4–1.4（收紧）
+TS_SEEDS = (20261230, 20261231, 20261232, 20261233, 20261234)  # ≥5 个 seed 逐个过带
+
+# 护栏余量语义（WP-10.1/10.2）：告警线 = Top-N − GUARD_MARGIN_MIN，要求余量 ≥ 2，
+# 禁止为绿灯放宽。
+GUARD_MARGIN_MIN = 2
+
+
+def live_smoke_expectation_text() -> str:
+    e = LIVE_SMOKE_EXPECTED
+    return f"{e['alerts']} 告警（高{e['高']}/中{e['中']}/低{e['低']}）"
+
+
+def live_smoke_expectation() -> Dict[str, int]:
+    """技能包 smoke 期望取值口（check_skill_copy_sync 唯一取值来源）。"""
+    return dict(LIVE_SMOKE_EXPECTED)
+
+
 # 权重合计 100；required=True 的检查构成闸门。
 # WP-1 新增 skill_copy_sync（10 分），由既有 10 项各抽 1 分调平（见 docs/评价方案与自测说明.md 4.2）。
 # WP-4 新增 ts_dist/tail_rank_guard（各 5 分）并把 cycle_bonus 改为行为级对拍，由大项各抽 1–2 分调平，合计仍 100。
@@ -61,9 +89,11 @@ WEIGHTS = {
     "cycle_bonus": (4, False, "R06 环形成员加成：fuse A/B 分差恰为常量 12 且与 recompute 对拍一致"),
     "scenes_coverage": (8, True, "--scenes S01–S12 可生成全部 12 类手法"),
     "perf_budget": (4, True, "real_120k 端到端 ≤ 30s"),
-    "skill_copy_sync": (9, True, "技能包副本与 aml_lib 逐文件一致，且技能包入口 smoke 输出 9 告警（高5/中2/低2）"),
-    "ts_dist": (5, True, "T5 时间戳抖动：窗内相邻间隔中位 20–80 分钟、取值 >20、截断边界点质量在场"),
-    "tail_rank_guard": (5, True, "real_120k 真可疑末位截断排名 ≤ 60（R=1.000 余量护栏）"),
+    "skill_copy_sync": (9, True, f"技能包副本与 aml_lib 逐文件一致，且技能包入口 smoke 输出 {live_smoke_expectation_text()}"),
+    "ts_dist": (5, True, f"T5 时间戳抖动：{len(TS_SEEDS)} seed 窗内相邻间隔中位 "
+                f"{TS_MEDIAN_BAND[0]:.0f}–{TS_MEDIAN_BAND[1]:.0f} 分钟、"
+                f"ln_sd {TS_LN_SD_BAND[0]}–{TS_LN_SD_BAND[1]}、取值 >20、截断边界点质量在场"),
+    "tail_rank_guard": (5, True, "real_120k 真可疑末位截断排名 ≤ 60，且余量 ≥ 2 连续两次越线判红（R=1.000 余量护栏 + WP-10 漂移记录）"),
 }
 
 CHECKS: List[Dict[str, object]] = []
@@ -352,27 +382,37 @@ def _uniform_t(self, m0: datetime, span: int = 30) -> datetime:
 
 
 def _ts_assert(stats: Dict[str, object], atom: Dict[str, int]) -> bool:
+    """WP-10.4 校准阈值（TS_MEDIAN_BAND/TS_LN_SD_BAND 单源，收紧非放宽）。"""
     return (stats["window_gaps"] >= 30
-            and 20 <= stats["median_min"] <= 80
+            and TS_MEDIAN_BAND[0] <= stats["median_min"] <= TS_MEDIAN_BAND[1]
             and stats["distinct_minutes"] > 20
-            and 0.4 <= stats["ln_sd"] <= 1.4
+            and TS_LN_SD_BAND[0] <= stats["ln_sd"] <= TS_LN_SD_BAND[1]
             and atom["truncation_atom_hits"] >= 1)
 
 
 def check_ts_dist() -> None:
-    """WP-4：T5 时间戳抖动行为级分布检验（替代"生成过就行"的空白）。
+    """WP-4/WP-10.4：T5 时间戳抖动行为级分布检验（多 seed 校准）。
 
     样本 = 默认生成器 build_real 出的新样本；population = 同账户相邻笔间隔 ≤240min
-    （T5 截断窗内）。断言（计划 §4 WP-4 改动点 1）：中位 20–80 分钟、整数分钟取值 >20；
-    另加 σ 非退化（ln_sd 带）与截断边界点质量行为检验。负向探针：_t() 进程内改回
-    均匀分布（0–60 分钟抹平）→ 检查必须 fail，还原后 pass。"""
+    （T5 截断窗内）。生成参数（中位 40min、sigma=0.6）≠ 样本统计量（多 seed 实测
+    中位 60.0–61.2min、ln_sd 0.899–0.994，原单样本 61.2/0.949）；阈值按样本统计量
+    校准收紧至 TS_MEDIAN_BAND/TS_LN_SD_BAND。断言：≥5 个 seed 每个都过带
+    （中位/ln_sd/取值 >20/窗内样本数），且截断边界点质量在场。
+    负向探针：_t() 进程内改回均匀分布（0–60 分钟抹平）→ 检查必须 fail，还原后 pass。"""
     try:
         glc = _load_module("aml_gen_live_case", ROOT / "scripts" / "gen_live_case.py")
-        rows = glc.build_real(20261230, 0.01, 6, days=120,
-                              target_rows=3000, scenes=glc.DEFAULT_SCENES).rows
-        stats = _ts_stats(rows)
         atom = _t_atom_probe(glc)
-        ok = _ts_assert(stats, atom)
+        seed_stats: List[Dict[str, object]] = []
+        all_ok = True
+        for seed in TS_SEEDS:
+            rows = glc.build_real(seed, 0.01, 6, days=120,
+                                  target_rows=3000, scenes=glc.DEFAULT_SCENES).rows
+            st_seed = _ts_stats(rows)
+            ok_seed = _ts_assert(st_seed, atom)
+            all_ok = all_ok and ok_seed
+            seed_stats.append({"seed": seed, **st_seed, "ok": ok_seed})
+        medians = [s["median_min"] for s in seed_stats]
+        lns = [s["ln_sd"] for s in seed_stats]
         with mock.patch.object(glc.Gen, "_t", _uniform_t):
             probe_rows = glc.build_real(20261231, 0.01, 6, days=120,
                                         target_rows=3000, scenes=glc.DEFAULT_SCENES).rows
@@ -380,16 +420,23 @@ def check_ts_dist() -> None:
             probe_atom = _t_atom_probe(glc)
         probe_ok = _ts_assert(probe_stats, probe_atom)
         detected = not probe_ok
-        record("ts_dist", "pass" if (ok and detected) else "fail",
-               f"窗内相邻间隔 n={stats['window_gaps']} 中位={stats['median_min']}min（要求 20–80），"
-               f"取值 {stats['distinct_minutes']} 种（要求 >20），ln_sd={stats['ln_sd']}，"
+        record("ts_dist", "pass" if (all_ok and detected) else "fail",
+               f"{len(TS_SEEDS)} seed 中位 {min(medians)}–{max(medians)}min"
+               f"（带 {TS_MEDIAN_BAND[0]:.0f}–{TS_MEDIAN_BAND[1]:.0f}），"
+               f"ln_sd {min(lns)}–{max(lns)}（带 {TS_LN_SD_BAND[0]}–{TS_LN_SD_BAND[1]}），"
+               f"窗内 n≥{min(s['window_gaps'] for s in seed_stats)}、取值 >20、"
                f"截断原子 {atom['truncation_atom_hits']}/8000（要求 ≥1）；"
                f"负向探针(均匀抹平) {'被检出→fail' if detected else '未被检出！'}",
-               {"sample": stats, "truncation_atom": atom,
+               {"seeds": seed_stats,
+                "truncation_atom": atom,
+                "bands": {"median_min": list(TS_MEDIAN_BAND), "ln_sd": list(TS_LN_SD_BAND)},
+                "generation_params": {"median_min": 40, "sigma_ln": 0.6},
+                "sample_statistic_range": {"median_min": [min(medians), max(medians)],
+                                           "ln_sd": [min(lns), max(lns)]},
                 "negative_probe": {"injected": "_t()→均匀分布 U(0,60) 分钟抹平",
                                    "check_failed_as_expected": detected,
                                    "probe_stats": probe_stats, "probe_atom": probe_atom,
-                                   "restored_pass": ok}})
+                                   "restored_pass": all_ok}})
     except Exception as e:  # noqa: BLE001
         record("ts_dist", "fail", f"执行异常：{e}")
 
@@ -464,12 +511,16 @@ def check_cycle_bonus() -> None:
 
 
 def check_tail_rank_guard() -> None:
-    """WP-4：real_120k 真可疑末位截断排名 ≤ 60 回归护栏（WP-3 末位 57/60，余量仅 3）。
+    """WP-4/WP-10.1/10.2：real_120k 真可疑末位截断排名护栏 + 漂移记录与余量连动。
 
     行为级：跑引擎（max_alerts 拉满取全候选池），按 fuse 截断口径
     rank_key = (-recompute, -len(evidence), account) 排名（与 scripts/topn_sensitivity.py
-    同口径），断言真可疑末位排名 ≤ 60。负向探针：把末位真可疑挪到第 61 名 → 必须 fail。"""
+    同口径），断言真可疑末位排名 ≤ top_n（生产队列 60）。WP-10.1：每次运行把末位/余量
+    追加进 rank_history_real_120k.jsonl，连续两次余量 < GUARD_MARGIN_MIN 判告警→红，
+    单次越线只记「观察中」。余量连动走 rank_guard_state()（Top-N 变化自动重算）。
+    负向探针：把末位真可疑挪到第 top_n+1 名 → 必须 fail。"""
     try:
+        top_n = 60  # 生产队列 Top-N（与 real_queue 契约同源；变更时告警线/余量连动重算）
         from aml_lib.params import Params  # noqa: WPS433
         from aml_lib.report import alert_to_dict  # noqa: WPS433
         from aml_lib.screen import aml_screen  # noqa: WPS433
@@ -487,23 +538,37 @@ def check_tail_rank_guard() -> None:
             "data/real_like/real_120k_account_labels.csv").items() if v}
         pos_ranks = [i + 1 for i, x in enumerate(ordered) if x["account"] in truth]
         last = pos_ranks[-1] if pos_ranks else None
-        ok = len(pos_ranks) == 30 and last is not None and last <= 60
-        # 负向探针：把末位真可疑挪到第 61 名，护栏必须 fail
+        state = rank_guard_state(top_n, last)
+        # 负向探针：把末位真可疑挪到第 top_n+1 名，护栏必须 fail
         probe_order = list(ordered)
         if last:
             moved = probe_order.pop(last - 1)
-            probe_order.insert(60, moved)
+            probe_order.insert(top_n, moved)
         probe_last = ([i + 1 for i, x in enumerate(probe_order)
                        if x["account"] in truth] or [None])[-1]
-        detected = not (probe_last is not None and probe_last <= 60)
-        record("tail_rank_guard", "pass" if (ok and detected) else "fail",
+        detected = not (probe_last is not None and probe_last <= top_n)
+        # WP-10.1 漂移历史：每次运行追加末位/余量；连续两次余量<2 → 告警判红
+        hist_path = rank_history_path("real_120k")
+        hist = record_rank_history(
+            {"ts": datetime.now().isoformat(timespec="seconds"), "git_commit": git_commit(),
+             "source": "real_120k", **state, "pool_size": len(ordered)}, hist_path)
+        drift = rank_drift_alert(hist)
+        ok = rank_guard_verdict(true_in_pool=len(pos_ranks), expected_true=30,
+                                state=state, drift=drift, probe_detected=detected)
+        drift_note = (f"⚠漂移告警：{drift['reason']}；" if drift["alert"]
+                      else (f"{drift['reason']}；" if drift["reason"] else ""))
+        record("tail_rank_guard", "pass" if ok else "fail",
                f"候选池 {len(ordered)} 户，真可疑 {len(pos_ranks)}/30 在池内，"
-               f"末位排名 {last}（要求 ≤60）；"
-               f"负向探针(末位挪到 61 名) {'被检出→fail' if detected else '未被检出！'}",
+               f"末位排名 {last}（要求 ≤{top_n}，告警线 {state['alert_line']}，"
+               f"余量 {state['margin']}）；{drift_note}"
+               f"负向探针(末位挪到 {top_n + 1} 名) {'被检出→fail' if detected else '未被检出！'}",
                {"pool_size": len(ordered), "true_suspicious_in_pool": len(pos_ranks),
                 "first_true_rank": pos_ranks[0] if pos_ranks else None,
                 "last_true_rank": last,
-                "negative_probe": {"injected": "末位真可疑挪至第 61 名",
+                "top_n": top_n, "rank_guard_state": state,
+                "rank_history": {"path": str(hist_path), "entries": len(hist),
+                                 "drift": drift},
+                "negative_probe": {"injected": f"末位真可疑挪至第 {top_n + 1} 名",
                                    "check_failed_as_expected": detected,
                                    "probe_last_rank": probe_last, "restored_pass": ok}})
     except Exception as e:  # noqa: BLE001
@@ -539,28 +604,37 @@ def check_scenes() -> None:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+IGNORE_META_FILES = frozenset({".DS_Store"})  # OS 元数据，非源码，不参与副本比对
+
+
+def source_snapshot(root: Path) -> Dict[str, str]:
+    """WP-10 收敛：递归收集 root 下源码文件内容哈希，忽略 __pycache__ 与 OS 元数据。
+
+    行为级可测（tests/test_wp10_parity_ignore.py）：仅 .DS_Store 差异不判漂移（正向），
+    真实 .py 漂移必须判出（负向探针）。
+    """
+    out: Dict[str, str] = {}
+    for p in sorted(root.rglob("*")):
+        if not p.is_file() or "__pycache__" in p.parts or p.name in IGNORE_META_FILES:
+            continue
+        out[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
+
+
 def check_skill_copy_sync() -> None:
     """WP-1：技能包副本一致性闸门（P1-1 防复发）。
 
     两段行为级断言：
-    1. 逐文件比对 aml_lib/ 与 fastgpt/aml-skill/aml_lib/（内容哈希，忽略 __pycache__），
-       等价 diff -r -x __pycache__ 无差异；
-    2. 技能包入口 run.py 跑 data/live.csv，断言输出 9 告警且等级分布 高5/中2/低2
-       （告警逐条 risk_level 计数与 summary 计数双向核对）。
+    1. 逐文件比对 aml_lib/ 与 fastgpt/aml-skill/aml_lib/（内容哈希，忽略 __pycache__
+       与 .DS_Store 等 OS 元数据），等价 diff -r -x __pycache__ -x .DS_Store 无差异；
+    2. 技能包入口 run.py 跑 data/live.csv，断言输出命中 LIVE_SMOKE_EXPECTED
+       （单一常量源）的告警数与等级分布（告警逐条 risk_level 计数与 summary 计数双向核对）。
     """
     src = ROOT / "aml_lib"
     dst = ROOT / "fastgpt" / "aml-skill" / "aml_lib"
 
-    def snapshot(root: Path) -> Dict[str, str]:
-        out: Dict[str, str] = {}
-        for p in sorted(root.rglob("*")):
-            if not p.is_file() or "__pycache__" in p.parts:
-                continue
-            out[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
-        return out
-
     try:
-        a, b = snapshot(src), snapshot(dst)
+        a, b = source_snapshot(src), source_snapshot(dst)
         only_src = sorted(set(a) - set(b))
         only_dst = sorted(set(b) - set(a))
         content_diff = sorted(k for k in set(a) & set(b) if a[k] != b[k])
@@ -585,9 +659,10 @@ def check_skill_copy_sync() -> None:
             if lv in levels:
                 levels[lv] += 1
         got = {"alerts": len(alerts), "高": levels["高"], "中": levels["中"], "低": levels["低"]}
-        want = {"alerts": 9, "高": 5, "中": 2, "低": 2}
-        summary_ok = (s.get("high_risk_accounts"), s.get("medium_risk_accounts"),
-                      s.get("low_risk_accounts")) == (5, 2, 2)
+        want = live_smoke_expectation()  # 单一常量源（WP-10.5 L2 连动）
+        summary_ok = ((s.get("high_risk_accounts"), s.get("medium_risk_accounts"),
+                       s.get("low_risk_accounts"))
+                      == (want["高"], want["中"], want["低"]))
         smoke_ok = (p.returncode == 0 and bool(result.get("ok"))
                     and got == want and summary_ok)
         smoke_detail = (f"入口 smoke {got['alerts']} 告警（高{got['高']}/中{got['中']}/低{got['低']}）"
@@ -601,7 +676,7 @@ def check_skill_copy_sync() -> None:
 
     ok = files_ok and smoke_ok
     if ok:
-        detail = f"逐文件一致（忽略 __pycache__，共 {len(a)} 个文件）；{smoke_detail}"
+        detail = f"逐文件一致（忽略 __pycache__/.DS_Store，共 {len(a)} 个文件）；{smoke_detail}"
     else:
         diffs = []
         if only_src:
@@ -615,6 +690,168 @@ def check_skill_copy_sync() -> None:
     record("skill_copy_sync", "pass" if ok else "fail", detail,
            {"files_compared": len(a), "only_in_aml_lib": only_src, "only_in_skill": only_dst,
             "content_diff": content_diff, "smoke": smoke_ev})
+
+
+# ------------------------------------------- WP-10/11 治理（护栏连动 + 摘要透明度）
+def rank_guard_state(top_n: int, last_rank: Optional[int]) -> Dict[str, object]:
+    """护栏余量连动（WP-10.2）：Top-N 变化时告警线与余量自动重算，单一连动源。
+
+    余量 = top_n − last_rank（末位真可疑排名还能再后移几名仍在队列内）；
+    告警线 = top_n − GUARD_MARGIN_MIN（要求余量 ≥ GUARD_MARGIN_MIN，禁止为绿灯放宽）。
+    """
+    alert_line = top_n - GUARD_MARGIN_MIN
+    if last_rank is None:
+        return {"top_n": top_n, "alert_line": alert_line, "last_rank": None,
+                "margin": None, "margin_ok": False, "within_hard_limit": False}
+    margin = top_n - last_rank
+    return {"top_n": top_n, "alert_line": alert_line, "last_rank": last_rank,
+            "margin": margin, "margin_ok": margin >= GUARD_MARGIN_MIN,
+            "within_hard_limit": last_rank <= top_n}
+
+
+def rank_history_path(source: str = "real_120k") -> Path:
+    """WP-10.1 漂移历史（前缀分区命名：rank_history_<source>.jsonl）。"""
+    return OUT_DIR / f"rank_history_{source}.jsonl"
+
+
+def read_rank_history(path: Path) -> List[Dict[str, object]]:
+    if not path.exists():
+        return []
+    out: List[Dict[str, object]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue  # 坏行容忍：历史不断档
+    return out
+
+
+def record_rank_history(entry: Dict[str, object], path: Path) -> List[Dict[str, object]]:
+    """WP-10.1：每次运行把末位排名/余量追加进历史，返回含本次在内的全量。"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return read_rank_history(path)
+
+
+def rank_drift_alert(history: Sequence[Dict[str, object]]) -> Dict[str, object]:
+    """WP-10.1 漂移告警：最近连续两条记录余量 < GUARD_MARGIN_MIN 才判告警；
+    单次越线只标「观察中」，不判红（避免单点抖动误杀）。"""
+    tail = list(history)[-2:]
+    breaches = [e for e in tail if not e.get("margin_ok", True)]
+    if len(tail) == 2 and len(breaches) == 2:
+        return {"alert": True, "watching": False,
+                "reason": f"连续两次余量 < {GUARD_MARGIN_MIN}"
+                          f"（{tail[0].get('margin')}→{tail[1].get('margin')}）"}
+    if breaches:
+        return {"alert": False, "watching": True,
+                "reason": f"观察中：最近一次余量 {breaches[-1].get('margin')}"
+                          f" < {GUARD_MARGIN_MIN}"}
+    return {"alert": False, "watching": False, "reason": ""}
+
+
+def rank_guard_verdict(*, true_in_pool: int, expected_true: int,
+                       state: Dict[str, object], drift: Dict[str, object],
+                       probe_detected: bool) -> bool:
+    """护栏判定合成（WP-10，行为级可单测）：
+    池内真可疑齐全 + 硬上限 + 无漂移告警 + 负向探针检出，缺一即红。"""
+    return (true_in_pool == expected_true
+            and bool(state.get("within_hard_limit"))
+            and not bool(drift.get("alert"))
+            and probe_detected)
+
+
+def find_stray_live_literals(source: str) -> List[str]:
+    """L2 连动治理：live smoke 分布期望字面量只许出现在 LIVE_SMOKE_EXPECTED 定义处。
+
+    返回游离字面量行；重新写死分布 → 扫描器报出（tests/test_wp10_guard.py 判红）。"""
+    stray: List[str] = []
+    for i, line in enumerate(source.splitlines(), 1):
+        if "LIVE_SMOKE_EXPECTED" in line and "=" in line and "{" in line:
+            continue  # 常量定义行本身
+        if (re.search(r"高\s*5\s*/\s*中\s*2\s*/\s*低\s*2", line)
+                or re.search(r'"高"\s*:\s*5', line)):
+            stray.append(f"L{i}: {line.strip()}")
+    return stray
+
+
+# ---------------------------------------------------------------- WP-11 摘要透明度
+# 指标断言类检查：skip 会让「指标断言实际执行数」变少（id 与 WEIGHTS 同源）。
+METRIC_ASSERTION_CHECKS = (
+    "demo_contract", "real_queue", "real_full_scope", "zh_retail",
+    "ts_dist", "tail_rank_guard", "cycle_bonus",
+)
+
+
+def summary_counters(checks: Sequence[Dict[str, object]],
+                     unit_tests_skipped: Optional[int] = None) -> Dict[str, object]:
+    """WP-11 摘要三行计数：检查通过数 / skip 数 / 指标断言实际执行数。
+
+    不完整判定：任一检查 skip、单元测试级 skip > 0、或指标断言未执行满额。
+    """
+    by_id = {c["id"]: c for c in checks}
+    if unit_tests_skipped is None:
+        ut_ev = (by_id.get("unit_tests", {}).get("evidence") or {})
+        unit_tests_skipped = int(ut_ev.get("skipped", 0) or 0)
+    skipped_checks = sum(1 for c in checks if c["status"] == "skip")
+    metric_total = len(METRIC_ASSERTION_CHECKS)
+    metric_exec = sum(1 for cid in METRIC_ASSERTION_CHECKS
+                      if cid in by_id and by_id[cid]["status"] != "skip")
+    incomplete = (skipped_checks > 0 or unit_tests_skipped > 0
+                  or metric_exec < metric_total)
+    return {
+        "passed": sum(1 for c in checks if c["status"] == "pass"),
+        "total": len(checks),
+        "skip_checks": skipped_checks,
+        "skip_unit_tests": unit_tests_skipped,
+        "skip_total": skipped_checks + unit_tests_skipped,
+        "metric_executed": metric_exec,
+        "metric_total": metric_total,
+        "incomplete": incomplete,
+    }
+
+
+def render_summary(score: int, gate: bool, runtime: float, generated_at: str,
+                   git_rev: str, checks: Sequence[Dict[str, object]],
+                   counters: Optional[Dict[str, object]] = None) -> Dict[str, object]:
+    """WP-11 摘要渲染（stdout + Markdown 共用，行为级可单测）。
+
+    三行计数常驻；任一 skip 或指标断言未执行 → 顶部警告行 + score_hint 标注
+    「不完整」且不裸展示 100；正常全绿保持 score_hint=N/100 裸展示不变。
+    """
+    counters = summary_counters(checks) if counters is None else counters
+    incomplete = bool(counters["incomplete"])
+    score_disp = f"{score}/100" + ("（不完整）" if incomplete else "")
+    warn = (f"⚠ 摘要不完整：skip {counters['skip_total']}"
+            f"（检查级 {counters['skip_checks']} + 单元测试级 {counters['skip_unit_tests']}），"
+            f"指标断言实际执行 {counters['metric_executed']}/{counters['metric_total']}；"
+            f"score_hint 只覆盖已执行部分，不构成总分")
+    counter_lines = [
+        f"检查通过数：{counters['passed']}/{counters['total']}",
+        f"skip 数：{counters['skip_total']}"
+        f"（检查级 {counters['skip_checks']} + 单元测试级 {counters['skip_unit_tests']}）",
+        f"指标断言实际执行数：{counters['metric_executed']}/{counters['metric_total']}",
+    ]
+    stdout: List[str] = []
+    if incomplete:
+        stdout.append(warn)
+    stdout += [f"闸门：{'通过' if gate else '未通过'}  score_hint={score_disp}  用时 {runtime:.1f}s",
+               *counter_lines]
+    md: List[str] = ["# aml-comp 机械自测报告", ""]
+    if incomplete:
+        md += [f"> {warn}", ""]
+    md += [f"- 生成时间：{generated_at}",
+           f"- 提交：`{git_rev}`",
+           f"- 闸门：{'通过' if gate else '未通过'}；得分（证据层）：{score_disp}",
+           f"- 耗时：{runtime:.1f}s",
+           *[f"- {t}" for t in counter_lines]]
+    return {"stdout": stdout, "md": md, "score_display": score_disp,
+            "incomplete": incomplete,
+            "warnings": [warn] if incomplete else [],
+            "counters": counters}
 
 
 # ---------------------------------------------------------------- main
@@ -651,12 +888,20 @@ def main() -> int:
     earned = sum(c["weight"] for c in CHECKS if c["status"] == "pass")
     gate = all(c["status"] == "pass" for c in CHECKS if c["required"])
     score = round(earned / total * 100) if total else 0
+    generated_at = datetime.now().isoformat(timespec="seconds")
+    git_rev = git_commit()
+    counters = summary_counters(CHECKS)          # WP-11 三行计数
+    summary = render_summary(score, gate, runtime, generated_at, git_rev,
+                             CHECKS, counters)   # WP-11 摘要（skip→警告+不完整）
     report = {
         "schema": SCHEMA,
-        "generated_at": datetime.now().isoformat(timespec="seconds"),
-        "git_commit": git_commit(),
+        "generated_at": generated_at,
+        "git_commit": git_rev,
         "environment": {"python": platform.python_version(), "platform": platform.platform()},
         "score_hint": score,
+        "score_hint_complete": not summary["incomplete"],
+        "summary_counters": counters,
+        "warnings": summary["warnings"],
         "weights_total": total,
         "weights_earned": earned,
         "gate_passed": gate,
@@ -673,19 +918,17 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    lines = ["# aml-comp 机械自测报告", "",
-             f"- 生成时间：{report['generated_at']}",
-             f"- 提交：`{report['git_commit']}`",
-             f"- 闸门：{'通过' if gate else '未通过'}；得分（证据层）：{score}/100",
-             f"- 耗时：{runtime:.1f}s", "",
-             "| 检查项 | 权重 | 状态 | 证据 |", "|---|---|---|---|"]
+    lines = summary["md"] + ["",
+                             "| 检查项 | 权重 | 状态 | 证据 |", "|---|---|---|---|"]
     for c in CHECKS:
         lines.append(f"| {c['id']} | {c['weight']} | {c['status']} | {c['detail']} |")
     lines += ["", "> score_hint 只是事实层闸门：满分不代表方案优秀，只代表数字与契约无误。"]
     md_path = out_path.with_suffix(".md")
     md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(f"\n闸门：{'通过' if gate else '未通过'}  score_hint={score}/100  用时 {runtime:.1f}s")
+    print()
+    for ln in summary["stdout"]:
+        print(ln)
     print(f"产物：{out_path}\n      {md_path}")
     return 0 if gate else 1
 
