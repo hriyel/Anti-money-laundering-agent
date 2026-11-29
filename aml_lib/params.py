@@ -21,6 +21,7 @@ PATTERN_NAMES = {
     "R10": "Cash 现金通道异常",
     "R11": "Cross-Border/FX 跨行跨币种",
     "R12": "Baseline-Deviation 行为基线偏离",
+    "R13": "Cluster-Relay 集群接力过账",
 }
 
 

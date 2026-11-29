@@ -180,7 +180,9 @@ class TestStructuralRuleSetContract(unittest.TestCase):
     """豁免集合是接口的一部分，变更必须同步文档与测试。"""
 
     def test_structural_rules_are_exactly_graph_structure_rules(self):
-        self.assertEqual(STRUCTURAL_RULE_IDS, frozenset({"R06", "R07", "R09"}),
+        # R13 集群接力过账（2026-11 WP-8 新增）：微型户团伙接力的结构证据，
+        # 与 R06/R07/R09 同性质。同步登记见 docs/监管映射.md 与问题台账。
+        self.assertEqual(STRUCTURAL_RULE_IDS, frozenset({"R06", "R07", "R09", "R13"}),
                          "结构类规则集合变更需同步 docs/监管映射.md 与问题台账")
 
     def test_constant_is_immutable(self):

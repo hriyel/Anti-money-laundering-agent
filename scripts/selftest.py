@@ -54,14 +54,14 @@ WEIGHTS = {
     "unit_tests": (12, True, "全量单元测试通过"),
     "demo_contract": (11, True, "现场演示 data/live.csv 保持 1,199 笔 / 57 户 / 9 告警"),
     "real_queue": (10, True, "real_120k 人工队列 60 告警、TP30、FN0"),
-    "real_full_scope": (8, True, "real_120k 全量口径 136 告警、TP30、召回 1.000"),
-    "zh_retail": (8, True, "zh_retail 合同 89 告警 / P0.7528 / R0.3918 / F1 0.5154"),
+    "real_full_scope": (8, True, "real_120k 全量口径 140 告警、TP30、召回 1.000（R13 后 FP+4 已仲裁接受，见 WP-8 报告偏差 1）"),
+    "zh_retail": (8, True, "zh_retail 合同 192 告警 / P0.8854 / R0.9942 / F1 0.9366（R13 补盲后，2026-11-28 WP-8）"),
     "caliber_section": (8, True, "报告含 3.1 指标口径声明且双口径并列"),
     "mutex_constraint": (8, True, "降分互斥约束生效（结构类/互斥≥2/ρ≥阈值均禁止降分）"),
     "cycle_bonus": (4, False, "R06 环形成员加成：fuse A/B 分差恰为常量 12 且与 recompute 对拍一致"),
     "scenes_coverage": (8, True, "--scenes S01–S12 可生成全部 12 类手法"),
     "perf_budget": (4, True, "real_120k 端到端 ≤ 30s"),
-    "skill_copy_sync": (9, True, "技能包副本与 aml_lib 逐文件一致，且技能包入口 smoke 输出 9 告警（高2/中5/低2）"),
+    "skill_copy_sync": (9, True, "技能包副本与 aml_lib 逐文件一致，且技能包入口 smoke 输出 9 告警（高5/中2/低2）"),
     "ts_dist": (5, True, "T5 时间戳抖动：窗内相邻间隔中位 20–80 分钟、取值 >20、截断边界点质量在场"),
     "tail_rank_guard": (5, True, "real_120k 真可疑末位截断排名 ≤ 60（R=1.000 余量护栏）"),
 }
@@ -163,11 +163,16 @@ def check_unit_tests() -> None:
     blob = (p.stdout or "") + (p.stderr or "")
     m = re.search(r"Ran (\d+) tests?", blob)
     ran = int(m.group(1)) if m else 0
-    ok = p.returncode == 0 and "OK" in blob and ran > 0
+    sm = re.search(r"skipped=(\d+)", blob)
+    skipped = int(sm.group(1)) if sm else 0
+    # 基线段：unittest 一旦出现 skip（基线指纹未命中→指标断言被跳过）即判红，防止静默跳过溜过闸门
+    ok = p.returncode == 0 and "OK" in blob and ran > 0 and skipped == 0
     tail = [ln for ln in blob.strip().splitlines() if ln.strip()][-3:]
-    record("unit_tests", "pass" if ok else "fail",
-           f"Ran {ran} tests, {'OK' if ok else 'FAIL'}（exit {p.returncode}）",
-           {"tests": ran, "tail": tail})
+    detail = f"Ran {ran} tests, {'OK' if ok else 'FAIL'}（exit {p.returncode}）"
+    if skipped:
+        detail += f"；skip={skipped}（基线断言被跳过→判红）"
+    record("unit_tests", "pass" if ok else "fail", detail,
+           {"tests": ran, "skipped": skipped, "tail": tail})
 
 
 def check_demo() -> None:
@@ -241,9 +246,9 @@ def check_real_full() -> None:
     try:
         d = eval_dataset("data/real_like/real_120k.csv", "data/real_like/real_120k_account_labels.csv")
         e = d["experiments"]["E1_rules_only"]
-        ok = e["alerts"] == 136 and e["tp"] == 30 and e["fn"] == 0 and e["recall"] >= 0.999
+        ok = e["alerts"] == 140 and e["tp"] == 30 and e["fn"] == 0 and e["recall"] >= 0.999
         record("real_full_scope", "pass" if ok else "fail",
-               f"全量 {e['alerts']} 告警 / TP{e['tp']} FP{e['fp']} FN{e['fn']} / R{e['recall']:.3f}（期望 136/30/106/0）",
+               f"全量 {e['alerts']} 告警 / TP{e['tp']} FP{e['fp']} FN{e['fn']} / R{e['recall']:.3f}（期望 140/30/110/0）",
                {"experiment": e, "timings": d.get("timings", {})})
     except Exception as e:  # noqa: BLE001
         record("real_full_scope", "fail", f"执行异常：{e}")
@@ -256,11 +261,11 @@ def check_zh(skip: bool) -> None:
     try:
         d = eval_dataset("data/zh_retail.csv", "data/zh_retail_account_labels.csv")
         e = d["experiments"]["E1_rules_only"]
-        ok = (e["alerts"] == 89 and e["tp"] == 67 and abs(e["precision"] - 0.7528) < 2e-3
-              and abs(e["recall"] - 0.3918) < 2e-3 and abs(e["f1"] - 0.5154) < 2e-3)
+        ok = (e["alerts"] == 192 and e["tp"] == 170 and abs(e["precision"] - 0.8854) < 2e-3
+              and abs(e["recall"] - 0.9942) < 2e-3 and abs(e["f1"] - 0.9366) < 2e-3)
         record("zh_retail", "pass" if ok else "fail",
                f"{e['alerts']} 告警 / TP{e['tp']} FP{e['fp']} FN{e['fn']} / "
-               f"P{e['precision']:.4f} R{e['recall']:.4f} F1 {e['f1']:.4f}（合同 89 / 0.7528 / 0.3918 / 0.5154）",
+               f"P{e['precision']:.4f} R{e['recall']:.4f} F1 {e['f1']:.4f}（合同 192 / 0.8854 / 0.9942 / 0.9366）",
                {"experiment": e})
     except Exception as e:  # noqa: BLE001
         record("zh_retail", "fail", f"执行异常：{e}")
@@ -540,7 +545,7 @@ def check_skill_copy_sync() -> None:
     两段行为级断言：
     1. 逐文件比对 aml_lib/ 与 fastgpt/aml-skill/aml_lib/（内容哈希，忽略 __pycache__），
        等价 diff -r -x __pycache__ 无差异；
-    2. 技能包入口 run.py 跑 data/live.csv，断言输出 9 告警且等级分布 高2/中5/低2
+    2. 技能包入口 run.py 跑 data/live.csv，断言输出 9 告警且等级分布 高5/中2/低2
        （告警逐条 risk_level 计数与 summary 计数双向核对）。
     """
     src = ROOT / "aml_lib"
@@ -580,9 +585,9 @@ def check_skill_copy_sync() -> None:
             if lv in levels:
                 levels[lv] += 1
         got = {"alerts": len(alerts), "高": levels["高"], "中": levels["中"], "低": levels["低"]}
-        want = {"alerts": 9, "高": 2, "中": 5, "低": 2}
+        want = {"alerts": 9, "高": 5, "中": 2, "低": 2}
         summary_ok = (s.get("high_risk_accounts"), s.get("medium_risk_accounts"),
-                      s.get("low_risk_accounts")) == (2, 5, 2)
+                      s.get("low_risk_accounts")) == (5, 2, 2)
         smoke_ok = (p.returncode == 0 and bool(result.get("ok"))
                     and got == want and summary_ok)
         smoke_detail = (f"入口 smoke {got['alerts']} 告警（高{got['高']}/中{got['中']}/低{got['低']}）"

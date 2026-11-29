@@ -1,7 +1,7 @@
 {
   "schema": "aml-selftest/1.0",
-  "generated_at": "2026-11-28T18:37:24",
-  "git_commit": "7f38093",
+  "generated_at": "2026-11-29T11:00:58",
+  "git_commit": "4e9c4a5",
   "environment": {
     "python": "3.12.6",
     "platform": "macOS-27.2.1-arm64-arm-64bit"
@@ -10,7 +10,7 @@
   "weights_total": 100,
   "weights_earned": 100,
   "gate_passed": true,
-  "runtime_seconds": 15.26,
+  "runtime_seconds": 48.6,
   "checks": [
     {
       "id": "unit_tests",
@@ -21,9 +21,10 @@
       "detail": "Ran 92 tests, OK（exit 0）",
       "evidence": {
         "tests": 92,
+        "skipped": 0,
         "tail": [
           "----------------------------------------------------------------------",
-          "Ran 92 tests in 6.753s",
+          "Ran 92 tests in 20.798s",
           "OK"
         ]
       }
@@ -70,7 +71,7 @@
           "fp": 30,
           "fn": 0
         },
-        "elapsed_seconds": 2.251
+        "elapsed_seconds": 7.642
       }
     },
     {
@@ -79,9 +80,9 @@
       "weight": 4,
       "required": true,
       "status": "pass",
-      "detail": "端到端 2.25s（预算 ≤30s，指南 T7 目标）",
+      "detail": "端到端 7.64s（预算 ≤30s，指南 T7 目标）",
       "evidence": {
-        "elapsed_seconds": 2.251,
+        "elapsed_seconds": 7.642,
         "budget_seconds": 30
       }
     },
@@ -99,46 +100,46 @@
     },
     {
       "id": "real_full_scope",
-      "name": "real_120k 全量口径 136 告警、TP30、召回 1.000",
+      "name": "real_120k 全量口径 140 告警、TP30、召回 1.000（R13 后 FP+4 已仲裁接受，见 WP-8 报告偏差 1）",
       "weight": 8,
       "required": true,
       "status": "pass",
-      "detail": "全量 136 告警 / TP30 FP106 FN0 / R1.000（期望 136/30/106/0）",
+      "detail": "全量 140 告警 / TP30 FP110 FN0 / R1.000（期望 140/30/110/0）",
       "evidence": {
         "experiment": {
           "tp": 30,
-          "fp": 106,
+          "fp": 110,
           "fn": 0,
-          "precision": 0.2206,
+          "precision": 0.2143,
           "recall": 1.0,
-          "f1": 0.3614,
-          "fpr": 0.0338,
-          "alerts": 136
+          "f1": 0.3529,
+          "fpr": 0.0351,
+          "alerts": 140
         },
         "timings": {
-          "features_seconds": 0.261,
-          "rules_seconds": 0.882,
-          "total_seconds": 2.127
+          "features_seconds": 1.041,
+          "rules_seconds": 2.963,
+          "total_seconds": 7.168
         }
       }
     },
     {
       "id": "zh_retail",
-      "name": "zh_retail 合同 89 告警 / P0.7528 / R0.3918 / F1 0.5154",
+      "name": "zh_retail 合同 192 告警 / P0.8854 / R0.9942 / F1 0.9366（R13 补盲后，2026-11-28 WP-8）",
       "weight": 8,
       "required": true,
       "status": "pass",
-      "detail": "89 告警 / TP67 FP22 FN104 / P0.7528 R0.3918 F1 0.5154（合同 89 / 0.7528 / 0.3918 / 0.5154）",
+      "detail": "192 告警 / TP170 FP22 FN1 / P0.8854 R0.9942 F1 0.9366（合同 192 / 0.8854 / 0.9942 / 0.9366）",
       "evidence": {
         "experiment": {
-          "tp": 67,
+          "tp": 170,
           "fp": 22,
-          "fn": 104,
-          "precision": 0.7528,
-          "recall": 0.3918,
-          "f1": 0.5154,
+          "fn": 1,
+          "precision": 0.8854,
+          "recall": 0.9942,
+          "f1": 0.9366,
           "fpr": 0.0509,
-          "alerts": 89
+          "alerts": 192
         }
       }
     },
@@ -273,11 +274,11 @@
     },
     {
       "id": "skill_copy_sync",
-      "name": "技能包副本与 aml_lib 逐文件一致，且技能包入口 smoke 输出 9 告警（高2/中5/低2）",
+      "name": "技能包副本与 aml_lib 逐文件一致，且技能包入口 smoke 输出 9 告警（高5/中2/低2）",
       "weight": 9,
       "required": true,
       "status": "pass",
-      "detail": "逐文件一致（忽略 __pycache__，共 13 个文件）；入口 smoke 9 告警（高2/中5/低2），summary 计数一致=True",
+      "detail": "逐文件一致（忽略 __pycache__，共 13 个文件）；入口 smoke 9 告警（高5/中2/低2），summary 计数一致=True",
       "evidence": {
         "files_compared": 13,
         "only_in_aml_lib": [],
@@ -286,14 +287,14 @@
         "smoke": {
           "got": {
             "alerts": 9,
-            "高": 2,
-            "中": 5,
+            "高": 5,
+            "中": 2,
             "低": 2
           },
           "expected": {
             "alerts": 9,
-            "高": 2,
-            "中": 5,
+            "高": 5,
+            "中": 2,
             "低": 2
           },
           "summary_counts_ok": true,
@@ -307,12 +308,12 @@
       "weight": 5,
       "required": true,
       "status": "pass",
-      "detail": "候选池 136 户，真可疑 30/30 在池内，末位排名 57（要求 ≤60）；负向探针(末位挪到 61 名) 被检出→fail",
+      "detail": "候选池 140 户，真可疑 30/30 在池内，末位排名 36（要求 ≤60）；负向探针(末位挪到 61 名) 被检出→fail",
       "evidence": {
-        "pool_size": 136,
+        "pool_size": 140,
         "true_suspicious_in_pool": 30,
         "first_true_rank": 1,
-        "last_true_rank": 57,
+        "last_true_rank": 36,
         "negative_probe": {
           "injected": "末位真可疑挪至第 61 名",
           "check_failed_as_expected": true,

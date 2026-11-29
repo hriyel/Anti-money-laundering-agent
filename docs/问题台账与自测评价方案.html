@@ -142,6 +142,7 @@ pre .o { color: #14663a; }
 <tr><td>台账列数</td><td>17</td><td><strong>21</strong></td><td>v1.2.0 拆出「转入 / 转出 / 证据涉及金额」三列并把原「涉及金额」正名为账户流水总额；v1.2.3 再把含跨账户的合并列拆为「本户证据收付额」+「整链涉及额」</td><td><code>python3 -c "import glob,csv;f=sorted(glob.glob('out/aml_ledger_*.csv'))[-1];print(len(next(csv.reader(open(f,encoding='utf-8-sig')))))"</code></td></tr>
 <tr><td>manifest 键数</td><td>15</td><td><strong>17</strong></td><td>新增 <code>audit_payload_sha256</code> 与 <code>audit_payload_version</code>（覆盖证据与等级的完整指纹）</td><td><code>python3 -c "import glob,json;f=sorted(glob.glob('out/aml_manifest_*.json'))[-1];print(len(json.load(open(f))))"</code></td></tr>
 <tr><td>技能包体积</td><td>275,078 字节</td><td><strong>279,882 字节</strong></td><td>v1.2.0 新增 <code>txn_ids</code> 序列化与措辞修正；v1.2.2 列名与脚注 +0.7 KB；v1.2.3 拆列与单测 +0.2 KB</td><td><code>ls -l dist/*.zip</code></td></tr>
+<tr><td>结构类规则集</td><td>{R06, R07, R09}</td><td><strong>{R06, R07, R09, R13}</strong></td><td>2026-11 WP-8 新增 R13 集群接力过账（对手侧补盲）：微型户团伙接力的资金流向同样被刻意构造，与成环/多层接力/双向对倒同性质，命中即禁止画像降分。契约同步：tests/test_profiles.py 断言、docs/监管映射.md 对照表、本台账</td><td><code>python3 -m unittest tests.test_profiles</code>；<code>grep -n "R13" docs/监管映射.md</code></td></tr>
 </tbody>
 </table>
 

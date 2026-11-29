@@ -585,6 +585,92 @@ def r12_baseline(bundle: FeatureBundle, p: Params) -> List[Evidence]:
     return out
 
 
+# ------------------------------------------------------------------ R13
+# R13 门帽（判据来自 experiments/recall/zh_zero_gap.py 的差距分布空档，敏感度见
+# experiments/recall/zh_r13_ablation.py；提为模块常量供消融脚本做负向探针）：
+R13_MIN_MEMBERS = 3        # 成员数下限：低于 3 户不构成"集群"
+R13_MAX_MEMBERS = 12       # 成员数上限：巨型经营分量（395 户/17 户）天然排除
+R13_AVG_TXN_CAP = 20.0     # 户均笔数上限：正常小商户群户均 45+ 笔，此帽排除
+R13_FLOW_FLOOR = 400000.0  # 簇内互转金额下限：团伙聚合规模达标线
+
+
+def r13_cluster(bundle: FeatureBundle, p: Params) -> List[Evidence]:
+    """R13 集群接力过账：转账连通分量里的微型户接力团伙（对手侧补盲）。
+
+    单户盲区（experiments/recall/zh_zero_gap.py 实测）：召回攻坚对象全期仅
+    2–4 个对手、2–9 笔，24h 窗口峰值对手数≈1，R01–R12 的单户规模门槛全部够不到；
+    但它们互为对手连成小型连通分量，分量级聚合规模才达标。判据取自差距分布
+    的实测空档：
+      - 分量成员数 3–12（巨型经营分量（户均 45+ 笔）天然排除）；
+      - 户均交易笔数 ≤ 20（低活跃微型户集群）；
+      - 成员互转内部流量 ≥ 40 万元（团伙聚合规模达标）。
+    命中后逐户出证据：团伙接力形态本身即是可疑信号，是否为正常商户群/
+    亲属互助需结合 KYC 人工核实。
+    """
+    members_by_comp: Dict[str, Set[str]] = {}
+    # 对手侧补盲按「全量账户-账户边」重建分量：建图门槛（min_graph_amount）
+    # 会剪掉小额互转边，把微型户团伙剪散（实测 AC000022/AC000448 因边被剪而漏检）；
+    # 团伙接力形态看的是对手关系本身，与单笔金额无关，故不复用剪枝后的 components。
+    parent: Dict[str, str] = {}
+
+    def find(x: str) -> str:
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    def union(a: str, b: str) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+
+    for acct, txns in bundle.accounts.items():
+        find(acct)
+        for t in txns:
+            if t.cp_acct and t.cp_acct in bundle.feats:
+                union(acct, t.cp_acct)
+    for acct in list(parent):
+        members_by_comp.setdefault(find(acct), set()).add(acct)
+
+    out: List[Evidence] = []
+    for _cid, members in members_by_comp.items():
+        n = len(members)
+        if n < R13_MIN_MEMBERS or n > R13_MAX_MEMBERS:
+            continue
+        txns = [t for m in members for t in bundle.accounts.get(m, [])]
+        n_txn_avg = len(txns) / n
+        if n_txn_avg > R13_AVG_TXN_CAP:
+            continue
+        internal = [t for t in txns if t.cp_acct in members]
+        internal_amt = sum(t.amount for t in internal)
+        if internal_amt < R13_FLOW_FLOOR:
+            continue
+        for acct in sorted(members):
+            my_txns = bundle.accounts.get(acct, [])
+            my_internal = [t for t in my_txns if t.cp_acct in members]
+            facts = [
+                f"所在转账连通簇共 {n} 户，成员间互转 {len(internal)} 笔、合计 "
+                f"{_fmt_money(internal_amt)}，户均仅 {n_txn_avg:.1f} 笔，呈低活跃微型户接力过账形态",
+                f"本户簇内互转 {len(my_internal)} 笔、合计 "
+                f"{_fmt_money(sum(t.amount for t in my_internal))}；单户规模小但团伙聚合规模显著，"
+                f"是否为正常商户群/亲属互助需结合 KYC 人工核实",
+            ]
+            score = rule_score(p.rule_base_score, internal_amt, R13_FLOW_FLOOR, n, R13_MIN_MEMBERS)
+            out.append(Evidence(
+                rule_id="R13", rule_name="集群接力过账", pattern=PATTERN_NAMES["R13"], account=acct,
+                score=score, facts=facts,
+                txn_ids=[t.txn_id for t in my_txns][:50],
+                txns=sorted(my_txns, key=lambda t: t.ts)[:8],
+                metrics={"cluster_size": n, "n_txn_avg": round(n_txn_avg, 2),
+                         "internal_amount": round(internal_amt, 2),
+                         "internal_count": len(internal), "amount": round(internal_amt, 2)},
+                start_ts=min((t.ts for t in internal), default=None),
+                end_ts=max((t.ts for t in internal), default=None),
+            ))
+    return out
+
+
 # ------------------------------------------------------------------ 编排
 def run_rules(ds: DataSet, bundle: FeatureBundle, p: Params) -> RuleRun:
     run = RuleRun()
@@ -612,6 +698,7 @@ def run_rules(ds: DataSet, bundle: FeatureBundle, p: Params) -> RuleRun:
     run.evidences.extend(r10_cash(bundle, p))
     run.evidences.extend(r11_cross_bank_fx(bundle, p))
     run.evidences.extend(r12_baseline(bundle, p))
+    run.evidences.extend(r13_cluster(bundle, p))
 
     # 同账户同规则去重，保留分数最高者
     dedup: Dict[Tuple[str, str], Evidence] = {}

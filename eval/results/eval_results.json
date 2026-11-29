@@ -1,7 +1,7 @@
 {
   "dataset": "data/zh_retail.csv",
   "labels": "data/zh_retail_account_labels.csv",
-  "generated_at": "2026-11-27T13:53:50",
+  "generated_at": "2026-11-29T10:53:02",
   "sensitivity": "medium",
   "threshold": 50,
   "data_stats": {
@@ -21,64 +21,65 @@
       "R09": 6,
       "R10": 10,
       "R11": 1,
-      "R12": 6
+      "R12": 6,
+      "R13": 164
     }
   },
   "timings": {
-    "features_seconds": 0.07,
-    "rules_seconds": 0.595,
-    "total_seconds": 6.738
+    "features_seconds": 0.2,
+    "rules_seconds": 1.936,
+    "total_seconds": 3.139
   },
   "experiments": {
     "E1_rules_only": {
-      "tp": 67,
+      "tp": 170,
       "fp": 22,
-      "fn": 104,
-      "precision": 0.7528,
-      "recall": 0.3918,
-      "f1": 0.5154,
+      "fn": 1,
+      "precision": 0.8854,
+      "recall": 0.9942,
+      "f1": 0.9366,
       "fpr": 0.0509,
-      "alerts": 89
+      "alerts": 192
     },
     "E2_rules_plus_model": {
-      "tp": 67,
+      "tp": 170,
       "fp": 22,
-      "fn": 104,
-      "precision": 0.7528,
-      "recall": 0.3918,
-      "f1": 0.5154,
+      "fn": 1,
+      "precision": 0.8854,
+      "recall": 0.9942,
+      "f1": 0.9366,
       "fpr": 0.0509,
-      "alerts": 89
+      "alerts": 192
     },
     "E4_no_graph_rules": {
-      "tp": 52,
+      "tp": 170,
       "fp": 22,
-      "fn": 119,
-      "precision": 0.7027,
-      "recall": 0.3041,
-      "f1": 0.4245,
+      "fn": 1,
+      "precision": 0.8854,
+      "recall": 0.9942,
+      "f1": 0.9366,
       "fpr": 0.0509,
-      "alerts": 74
+      "alerts": 192
     },
     "E4_no_baseline_rules": {
-      "tp": 61,
+      "tp": 170,
       "fp": 22,
-      "fn": 110,
-      "precision": 0.7349,
-      "recall": 0.3567,
-      "f1": 0.4803,
+      "fn": 1,
+      "precision": 0.8854,
+      "recall": 0.9942,
+      "f1": 0.9366,
       "fpr": 0.0509,
-      "alerts": 83
+      "alerts": 192
     },
     "E4_no_graph_no_baseline": {
-      "tp": 45,
+      "tp": 170,
       "fp": 22,
-      "fn": 126,
-      "precision": 0.6716,
-      "recall": 0.2632,
-      "f1": 0.3782,
+      "fn": 1,
+      "precision": 0.8854,
+      "recall": 0.9942,
+      "f1": 0.9366,
       "fpr": 0.0509,
-      "alerts": 67
+      "alerts": 192
     }
   },
   "per_pattern": [
@@ -86,18 +87,18 @@
       "pattern": "fan_out",
       "rules": "R01",
       "positives": 27,
-      "flagged": 3,
+      "flagged": 27,
       "pattern_matched": 3,
-      "recall_any": 0.111,
+      "recall_any": 1.0,
       "recall_pattern": 0.111
     },
     {
       "pattern": "fan_in",
       "rules": "R02",
       "positives": 24,
-      "flagged": 4,
+      "flagged": 24,
       "pattern_matched": 3,
-      "recall_any": 0.167,
+      "recall_any": 1.0,
       "recall_pattern": 0.125
     },
     {
@@ -113,18 +114,18 @@
       "pattern": "dormant_activation",
       "rules": "R04",
       "positives": 9,
-      "flagged": 3,
+      "flagged": 9,
       "pattern_matched": 3,
-      "recall_any": 0.333,
+      "recall_any": 1.0,
       "recall_pattern": 0.333
     },
     {
       "pattern": "fast_in_out",
       "rules": "R05",
       "positives": 9,
-      "flagged": 3,
+      "flagged": 9,
       "pattern_matched": 3,
-      "recall_any": 0.333,
+      "recall_any": 1.0,
       "recall_pattern": 0.333
     },
     {
@@ -149,9 +150,9 @@
       "pattern": "scatter_gather",
       "rules": "R08",
       "positives": 33,
-      "flagged": 3,
+      "flagged": 33,
       "pattern_matched": 3,
-      "recall_any": 0.091,
+      "recall_any": 1.0,
       "recall_pattern": 0.091
     },
     {
@@ -176,18 +177,18 @@
       "pattern": "cross_bank_fx",
       "rules": "R11",
       "positives": 9,
-      "flagged": 3,
+      "flagged": 9,
       "pattern_matched": 1,
-      "recall_any": 0.333,
+      "recall_any": 1.0,
       "recall_pattern": 0.111
     },
     {
       "pattern": "behavior_drift",
       "rules": "R12",
       "positives": 15,
-      "flagged": 3,
+      "flagged": 14,
       "pattern_matched": 3,
-      "recall_any": 0.2,
+      "recall_any": 0.933,
       "recall_pattern": 0.2
     }
   ],
@@ -213,33 +214,34 @@
       "positive_accounts": 171
     },
     "baseline_matched": true,
-    "asserted": true
+    "asserted": true,
+    "skip_reason": null
   },
   "warnings": [],
   "supplementary": {
-    "generated_at": "2026-11-27T13:54:13",
+    "generated_at": "2026-11-29T10:59:18",
     "engine": {
       "min_alert_score": 1,
       "max_alerts": 10000,
       "sensitivity": "medium"
     },
     "actor_level": {
-      "alerts": 89,
+      "alerts": 192,
       "R_actor": {
-        "value": 0.9649,
-        "numerator": 55,
+        "value": 1.0,
+        "numerator": 57,
         "denominator": 57,
         "note": "主控账户被抓到数 / 主控账户总数"
       },
       "R_scene": {
-        "value": 0.9722,
-        "numerator": 35,
+        "value": 1.0,
+        "numerator": 36,
         "denominator": 36,
         "note": "至少抓到 1 个账户的场景数 / 正样本涉及场景总数"
       },
       "core_coverage_ratio": {
-        "value": 1.1754,
-        "numerator": 67,
+        "value": 2.9825,
+        "numerator": 170,
         "denominator": 57,
         "is_rate": false,
         "note": "命中账户（含通道/对手）覆盖主控数的计数比；分子分母不同源，不是召回率，可大于 1，不得与角色召回并称"
@@ -250,41 +252,41 @@
         "counterparty": 108
       },
       "P_account": {
-        "value": 0.7528,
-        "numerator": 67,
-        "denominator": 89
+        "value": 0.8854,
+        "numerator": 170,
+        "denominator": 192
       }
     },
     "transaction_level": {
       "main": {
-        "predicted": 459,
+        "predicted": 889,
         "positive": 843,
-        "tp": 270,
+        "tp": 700,
         "fp": 189,
-        "fn": 573,
-        "precision": 0.5882,
-        "recall": 0.3203,
-        "f1": 0.4147
+        "fn": 143,
+        "precision": 0.7874,
+        "recall": 0.8304,
+        "f1": 0.8083
       },
       "main_full": {
-        "predicted": 533,
+        "predicted": 1066,
         "positive": 843,
-        "tp": 297,
+        "tp": 830,
         "fp": 236,
-        "fn": 546,
-        "precision": 0.5572,
-        "recall": 0.3523,
-        "f1": 0.4317
+        "fn": 13,
+        "precision": 0.7786,
+        "recall": 0.9846,
+        "f1": 0.8696
       },
       "stress": {
-        "predicted": 444,
+        "predicted": 874,
         "positive": 843,
-        "tp": 270,
+        "tp": 700,
         "fp": 174,
-        "fn": 573,
-        "precision": 0.6081,
-        "recall": 0.3203,
-        "f1": 0.4196
+        "fn": 143,
+        "precision": 0.8009,
+        "recall": 0.8304,
+        "f1": 0.8154
       },
       "definition_sample": "展示样本口径：预测集 = 入选告警账户所附 alert.transactions[].txn_id，每条规则最多展示 6–9 笔，**受截断影响，不得作为完整交易级识别性能引用**",
       "definition_full": "完整证据口径：预测集 = evidence.txn_ids 全量（R05 上限 21、R12 上限 50，达到上限时仍可能截断）；真值 = 交易级标签「是否可疑」=1"
@@ -293,13 +295,13 @@
       "accounts": 603,
       "positive_accounts": 171,
       "transactions": 30000,
-      "alerts": 89,
-      "tp": 67,
+      "alerts": 192,
+      "tp": 170,
       "fp": 22,
-      "fn": 104,
-      "precision": 0.7528,
-      "recall": 0.3918,
-      "f1": 0.5154,
+      "fn": 1,
+      "precision": 0.8854,
+      "recall": 0.9942,
+      "f1": 0.9366,
       "fpr": 0.0509,
       "note": "压力集账户级；标签由交易级标签按账号聚合（任一交易可疑即账户可疑）",
       "independence": {
@@ -313,39 +315,39 @@
       "threshold": 50,
       "configs": {
         "E1_rules_only": {
-          "alerts": 89,
-          "tp": 67,
+          "alerts": 192,
+          "tp": 170,
           "fp": 22,
           "extra_vs_rules_only": 0,
           "missing_vs_rules_only": 0
         },
         "E2_rules_plus_model": {
-          "alerts": 89,
-          "tp": 67,
+          "alerts": 192,
+          "tp": 170,
           "fp": 22,
           "extra_vs_rules_only": 0,
           "missing_vs_rules_only": 0
         },
         "E4_no_graph_rules": {
-          "alerts": 74,
-          "tp": 52,
+          "alerts": 192,
+          "tp": 170,
           "fp": 22,
           "extra_vs_rules_only": 0,
-          "missing_vs_rules_only": 15
+          "missing_vs_rules_only": 0
         },
         "E4_no_baseline_rules": {
-          "alerts": 83,
-          "tp": 61,
+          "alerts": 192,
+          "tp": 170,
           "fp": 22,
           "extra_vs_rules_only": 0,
-          "missing_vs_rules_only": 6
+          "missing_vs_rules_only": 0
         },
         "E4_no_graph_no_baseline": {
-          "alerts": 67,
-          "tp": 45,
+          "alerts": 192,
+          "tp": 170,
           "fp": 22,
           "extra_vs_rules_only": 0,
-          "missing_vs_rules_only": 22
+          "missing_vs_rules_only": 0
         }
       },
       "channels": {
@@ -357,7 +359,7 @@
             "R09"
           ],
           "alerts_with_channel_rule": 43,
-          "unique_hits_lost_if_removed": 15
+          "unique_hits_lost_if_removed": 0
         },
         "baseline_rules": {
           "rules": [
@@ -365,7 +367,7 @@
             "R12"
           ],
           "alerts_with_channel_rule": 17,
-          "unique_hits_lost_if_removed": 6
+          "unique_hits_lost_if_removed": 0
         },
         "model_unsupervised": {
           "rules": [],
@@ -376,37 +378,37 @@
       "fusion_delta": {
         "model_added_accounts": 0,
         "model_removed_accounts": 0,
-        "graph_removed_hits": 15,
-        "baseline_removed_hits": 6
+        "graph_removed_hits": 0,
+        "baseline_removed_hits": 0
       }
     },
     "threshold_sensitivity": {
       "40": {
-        "tp": 67,
+        "tp": 170,
         "fp": 22,
-        "fn": 104,
-        "precision": 0.7528,
-        "recall": 0.3918,
-        "f1": 0.5154,
+        "fn": 1,
+        "precision": 0.8854,
+        "recall": 0.9942,
+        "f1": 0.9366,
         "fpr": 0.0509,
-        "alerts": 89,
+        "alerts": 192,
         "actor": {
-          "alerts": 89,
+          "alerts": 192,
           "R_actor": {
-            "value": 0.9649,
-            "numerator": 55,
+            "value": 1.0,
+            "numerator": 57,
             "denominator": 57,
             "note": "主控账户被抓到数 / 主控账户总数"
           },
           "R_scene": {
-            "value": 0.9722,
-            "numerator": 35,
+            "value": 1.0,
+            "numerator": 36,
             "denominator": 36,
             "note": "至少抓到 1 个账户的场景数 / 正样本涉及场景总数"
           },
           "core_coverage_ratio": {
-            "value": 1.1754,
-            "numerator": 67,
+            "value": 2.9825,
+            "numerator": 170,
             "denominator": 57,
             "is_rate": false,
             "note": "命中账户（含通道/对手）覆盖主控数的计数比；分子分母不同源，不是召回率，可大于 1，不得与角色召回并称"
@@ -417,38 +419,38 @@
             "counterparty": 108
           },
           "P_account": {
-            "value": 0.7528,
-            "numerator": 67,
-            "denominator": 89
+            "value": 0.8854,
+            "numerator": 170,
+            "denominator": 192
           }
         }
       },
       "50": {
-        "tp": 67,
+        "tp": 170,
         "fp": 22,
-        "fn": 104,
-        "precision": 0.7528,
-        "recall": 0.3918,
-        "f1": 0.5154,
+        "fn": 1,
+        "precision": 0.8854,
+        "recall": 0.9942,
+        "f1": 0.9366,
         "fpr": 0.0509,
-        "alerts": 89,
+        "alerts": 192,
         "actor": {
-          "alerts": 89,
+          "alerts": 192,
           "R_actor": {
-            "value": 0.9649,
-            "numerator": 55,
+            "value": 1.0,
+            "numerator": 57,
             "denominator": 57,
             "note": "主控账户被抓到数 / 主控账户总数"
           },
           "R_scene": {
-            "value": 0.9722,
-            "numerator": 35,
+            "value": 1.0,
+            "numerator": 36,
             "denominator": 36,
             "note": "至少抓到 1 个账户的场景数 / 正样本涉及场景总数"
           },
           "core_coverage_ratio": {
-            "value": 1.1754,
-            "numerator": 67,
+            "value": 2.9825,
+            "numerator": 170,
             "denominator": 57,
             "is_rate": false,
             "note": "命中账户（含通道/对手）覆盖主控数的计数比；分子分母不同源，不是召回率，可大于 1，不得与角色召回并称"
@@ -459,38 +461,38 @@
             "counterparty": 108
           },
           "P_account": {
-            "value": 0.7528,
-            "numerator": 67,
-            "denominator": 89
+            "value": 0.8854,
+            "numerator": 170,
+            "denominator": 192
           }
         }
       },
       "65": {
-        "tp": 32,
+        "tp": 80,
         "fp": 3,
-        "fn": 139,
-        "precision": 0.9143,
-        "recall": 0.1871,
-        "f1": 0.3107,
+        "fn": 91,
+        "precision": 0.9639,
+        "recall": 0.4678,
+        "f1": 0.6299,
         "fpr": 0.0069,
-        "alerts": 35,
+        "alerts": 83,
         "actor": {
-          "alerts": 35,
+          "alerts": 83,
           "R_actor": {
-            "value": 0.4561,
-            "numerator": 26,
+            "value": 0.7368,
+            "numerator": 42,
             "denominator": 57,
             "note": "主控账户被抓到数 / 主控账户总数"
           },
           "R_scene": {
-            "value": 0.5,
-            "numerator": 18,
+            "value": 0.6944,
+            "numerator": 25,
             "denominator": 36,
             "note": "至少抓到 1 个账户的场景数 / 正样本涉及场景总数"
           },
           "core_coverage_ratio": {
-            "value": 0.5614,
-            "numerator": 32,
+            "value": 1.4035,
+            "numerator": 80,
             "denominator": 57,
             "is_rate": false,
             "note": "命中账户（含通道/对手）覆盖主控数的计数比；分子分母不同源，不是召回率，可大于 1，不得与角色召回并称"
@@ -501,38 +503,38 @@
             "counterparty": 108
           },
           "P_account": {
-            "value": 0.9143,
-            "numerator": 32,
-            "denominator": 35
+            "value": 0.9639,
+            "numerator": 80,
+            "denominator": 83
           }
         }
       },
       "80": {
-        "tp": 5,
+        "tp": 33,
         "fp": 1,
-        "fn": 166,
-        "precision": 0.8333,
-        "recall": 0.0292,
-        "f1": 0.0565,
+        "fn": 138,
+        "precision": 0.9706,
+        "recall": 0.193,
+        "f1": 0.322,
         "fpr": 0.0023,
-        "alerts": 6,
+        "alerts": 34,
         "actor": {
-          "alerts": 6,
+          "alerts": 34,
           "R_actor": {
-            "value": 0.0877,
-            "numerator": 5,
+            "value": 0.4737,
+            "numerator": 27,
             "denominator": 57,
             "note": "主控账户被抓到数 / 主控账户总数"
           },
           "R_scene": {
-            "value": 0.1389,
-            "numerator": 5,
+            "value": 0.3889,
+            "numerator": 14,
             "denominator": 36,
             "note": "至少抓到 1 个账户的场景数 / 正样本涉及场景总数"
           },
           "core_coverage_ratio": {
-            "value": 0.0877,
-            "numerator": 5,
+            "value": 0.5789,
+            "numerator": 33,
             "denominator": 57,
             "is_rate": false,
             "note": "命中账户（含通道/对手）覆盖主控数的计数比；分子分母不同源，不是召回率，可大于 1，不得与角色召回并称"
@@ -543,9 +545,9 @@
             "counterparty": 108
           },
           "P_account": {
-            "value": 0.8333,
-            "numerator": 5,
-            "denominator": 6
+            "value": 0.9706,
+            "numerator": 33,
+            "denominator": 34
           }
         }
       }
