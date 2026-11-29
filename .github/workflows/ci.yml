@@ -1,6 +1,7 @@
 # aml-comp 最小 CI（WP-6）：机械自测全量闸门 + 92 项单元测试 + 覆盖率基线报告。
 # 基线口径、复现命令与门槛状态见 docs/交接文档.md 第十二节。
-# 本轮按计划 WP-6「先不设门槛」，未配置 fail-under；启用方式见交接文档。
+# 本轮按计划 WP-6「先不设门槛」出基线；WP-9 已启用 fail-under（.coveragerc [report] fail_under=62.63，
+# 新口径含 scripts/）。门槛与口径定标、M4 偏差、远端首跑清单见 docs/交接文档.md 第十二节。
 name: CI
 
 on:
@@ -21,8 +22,9 @@ jobs:
         run: python3 -m pip install coverage==7.17.5 fastapi==0.114.2 httpx==0.27.2
       - name: 机械自测（全量闸门）
         run: python3 scripts/selftest.py
-      - name: 单元测试 + 覆盖率
+      - name: 单元测试 + 覆盖率门槛（fail_under=62.63，.coveragerc 单源）
         run: |
+          set -euo pipefail
           python3 -m coverage run -m unittest discover -s tests
           mkdir -p eval/coverage
           python3 -m coverage report | tee eval/coverage/coverage.txt
