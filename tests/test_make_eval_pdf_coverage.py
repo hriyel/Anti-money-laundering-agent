@@ -105,7 +105,15 @@ class TestDocLayout(unittest.TestCase):
 
     def test_wrap_cell_edge_cases(self):
         self.assertEqual(m.Doc._wrap_cell("", 100, 9), [""])  # 空 → 空串一项
-        self.assertEqual(m.Doc._wrap_cell("a b c", 12, 9), ["a ", "b ", "c"])
+        # 折行断点依赖 width_of 的字体度量，而字体回退链随平台变
+        # （macOS 命中 Arial Unicode，Linux 走 china-s/Noto）——
+        # mock 掉度量（1 字符 = 1 单位宽）钉住折行逻辑本身，跨平台确定。
+        with mock.patch.object(m, "width_of", side_effect=lambda t, size, **kw: len(t)):
+            self.assertEqual(m.Doc._wrap_cell("a b c", 2, 9), ["a ", "b ", "c"])
+            self.assertEqual(m.Doc._wrap_cell("abcd", 2, 9), ["ab", "cd"])
+        # 真实字体路径只断言不变量：折行不丢字符（与具体字体度量无关）
+        for txt in ("hello world", "中文 混排 text"):
+            self.assertEqual("".join(m.Doc._wrap_cell(txt, 12, 9)), txt)
 
     def test_register_font_idempotent(self):
         d = m.Doc()
