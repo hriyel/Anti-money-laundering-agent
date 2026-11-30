@@ -1,5 +1,5 @@
 #!/bin/sh
-# aml-comp pre-commit 闸门（WP-6/WP-9）：机械自测（全量）+ 全量单元测试 + 覆盖率门槛（fail_under=62.63）。
+# aml-comp pre-commit 闸门（WP-6/WP-9）：机械自测（全量）+ 全量单元测试 + 覆盖率门槛（fail_under=90.31）。
 # 覆盖率口径与门槛定标见 .coveragerc 头注释与 docs/交接文档.md 第十二节（WP-9）。
 #
 # 安装：bash scripts/install_hooks.sh
@@ -21,7 +21,7 @@ python3 scripts/selftest.py --json /tmp/aml-selftest-hook.json
 echo "[pre-commit] 2/3 python3 -m coverage run -m unittest discover -s tests（92 项 + 覆盖率收集，约 7s）"
 COVERAGE_FILE=/tmp/aml-coverage-hook.data python3 -m coverage run -m unittest discover -s tests
 
-echo "[pre-commit] 3/3 覆盖率门槛（.coveragerc [report] fail_under=62.63，新口径含 scripts/）"
+echo "[pre-commit] 3/3 覆盖率门槛（.coveragerc [report] fail_under=90.31，新口径含 scripts/）"
 COVERAGE_FILE=/tmp/aml-coverage-hook.data python3 -m coverage report
 
 echo "[pre-commit] 通过，允许提交"
