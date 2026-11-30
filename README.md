@@ -72,7 +72,7 @@ aml-comp/
 
 ## 本轮变更摘要（v1.3.0 → v1.4.0，2026-11-29）
 
-**WP-7 ~ WP-12（第三轮，详见 `docs/requirements-and-design/2026-11-28-aml-comp-问题清单与评价自测.md`）**：WP-7 基线指纹迁 `eval/baseline/manifest.json` 单一事实源（未命中显式 skip 且 selftest 判红）；WP-8 新增 R13 团伙簇规则，zh_retail 召回 R 0.3918→0.9942（192/TP170/FP22/FN1，P0.8854/F1 0.9366）；WP-9 覆盖率门槛 fail_under=62.63（新口径含 scripts/，分两步走）+ CI 吞码修复；WP-10 护栏余量（rank_history 漂移判红、ts_dist 5-seed 阈值收紧、Top-N 敏感性与 M6 决策材料）；WP-11 摘要透明度（三行计数、skip 标「不完整」）；WP-12 收尾（契约数字校正、网格上界 200→140、版本对齐）。unittest 92→122 项。R13 为行为破坏性变更，故版本 bump 至 v1.4.0。
+**WP-7 ~ WP-12（第三轮，详见 `docs/requirements-and-design/2026-11-28-aml-comp-问题清单与评价自测.md`）**：WP-7 基线指纹迁 `eval/baseline/manifest.json` 单一事实源（未命中显式 skip 且 selftest 判红）；WP-8 新增 R13 团伙簇规则，zh_retail 召回 R 0.3918→0.9942（192/TP170/FP22/FN1，P0.8854/F1 0.9366）；WP-9 覆盖率门槛 fail_under=62.63（新口径含 scripts/，分两步走）+ CI 吞码修复；WP-10 护栏余量（rank_history 漂移判红、ts_dist 5-seed 阈值收紧、Top-N 敏感性与 M6 决策材料）；WP-11 摘要透明度（三行计数、skip 标「不完整」）；WP-12 收尾（契约数字校正、网格上界 200→140、版本对齐）。unittest 92→122 项。R13 为行为破坏性变更，故版本 bump 至 v1.4.0。**M4 补测（2026-11-30）**：dataio/ledger 核心逻辑测试 46 项，unittest 122→184，总覆盖 62.64%→70.77%，fail_under 62.63→70.76（scripts/ 仍零覆盖，第三步待人工确认）。
 
 **dist 交付策略（L3 决议：「git rm 或保留」二选一已定）**：**仅保留当前版本**技能包 zip；历史包（v1.2.3、v1.3.0）归档 `/tmp` 并 `git rm`，需要时从 git 历史取回。v1.3.0.zip 为 R13 之前的快照，不代表当前引擎。
 
