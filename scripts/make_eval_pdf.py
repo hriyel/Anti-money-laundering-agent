@@ -31,10 +31,16 @@ TABLE_HEAD_BG = (0.91, 0.94, 0.97)
 CODE_BG = (0.96, 0.97, 0.98)
 
 
-# 用单文件且覆盖 CJK + 拉丁的字体，避免内置 china-s 把 ASCII 也按全角渲染
-FONT_FILE = "/System/Library/Fonts/Supplemental/Arial Unicode.ttf"
-CJK = pymupdf.Font(fontfile=FONT_FILE)
-FONT_NAME = "CJK"
+# 用单文件且覆盖 CJK + 拉丁的字体，避免内置 china-s 把 ASCII 也按全角渲染；
+# 候选都不存在时（如 Linux）回退 MuPDF 内置 china-s：ASCII 会按全角渲染，但模块可导入、CJK 内容可用
+_FONT_CANDIDATES = (
+    "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+)
+FONT_FILE = next((p for p in _FONT_CANDIDATES if Path(p).is_file()), None)
+FONT_NAME = "CJK" if FONT_FILE else "china-s"
+CJK = pymupdf.Font(fontfile=FONT_FILE) if FONT_FILE else pymupdf.Font("china-s")
 
 
 def width_of(text: str, size: float, bold: bool = False, mono: bool = False) -> float:

@@ -19,16 +19,17 @@ jobs:
       # 依赖 = 本机实测版本（复现：python3 -m pip show fastapi httpx coverage）。
       # fastapi/httpx 不能少：tests/test_service_api.py:25-33 缺依赖时整组跳过，CI 会假绿。
       - name: 安装依赖
-        run: python3 -m pip install coverage==7.17.5 fastapi==0.114.2 httpx==0.27.2
+        run: python3 -m pip install coverage==7.17.5 fastapi==0.114.2 httpx==0.27.2 pymupdf==1.28.2
       - name: 机械自测（全量闸门）
         run: python3 scripts/selftest.py
-      - name: 单元测试 + 覆盖率门槛（fail_under=62.63，.coveragerc 单源）
+      - name: 单元测试 + 覆盖率门槛（fail_under=90.31，.coveragerc 单源）
         run: |
           set -euo pipefail
           python3 -m coverage run -m unittest discover -s tests
           mkdir -p eval/coverage
           python3 -m coverage report | tee eval/coverage/coverage.txt
       - name: 上传自测与覆盖率证据
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: eval-evidence
