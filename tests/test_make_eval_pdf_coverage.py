@@ -235,6 +235,7 @@ class TestMain(unittest.TestCase):
             buf, err = io.StringIO(), io.StringIO()
             with mock.patch.object(m, "SRC", fake_src), \
                  mock.patch.object(m, "DST", Path(td) / "o.pdf"), \
+                 mock.patch.object(sys, "argv", ["make_eval_pdf.py", str(fake_src), str(Path(td) / "o.pdf")]), \
                  redirect_stdout(buf), redirect_stderr(err):
                 rc = m.main()
             self.assertEqual(rc, 2)
@@ -248,6 +249,7 @@ class TestMain(unittest.TestCase):
             buf = io.StringIO()
             with mock.patch.object(m, "SRC", src), \
                  mock.patch.object(m, "DST", dst), \
+                 mock.patch.object(sys, "argv", ["make_eval_pdf.py", str(src), str(dst)]), \
                  redirect_stdout(buf):
                 rc = m.main()
             self.assertEqual(rc, 0)

@@ -284,7 +284,8 @@ class TestMakePlanPdf(unittest.TestCase):
 
     def test_main_生成PDF产物真实(self):
         with mock.patch.object(mp, "SRC", Path(self.src)), \
-                mock.patch.object(mp, "DST", Path(self.dst)):
+                mock.patch.object(mp, "DST", Path(self.dst)), \
+                mock.patch.object(sys, "argv", ["make_plan_pdf.py", self.src, self.dst]):
             self.assertEqual(mp.main(), 0)
         self.assertTrue(os.path.isfile(self.dst))
         self.assertGreater(os.path.getsize(self.dst), 0)
@@ -308,7 +309,8 @@ class TestMakePlanPdf(unittest.TestCase):
 
     def test_main_缺源文件返回2(self):
         with mock.patch.object(mp, "SRC", Path(self.tmp) / "不存在.md"), \
-                mock.patch.object(mp, "DST", Path(self.dst)):
+                mock.patch.object(mp, "DST", Path(self.dst)), \
+                mock.patch.object(sys, "argv", ["make_plan_pdf.py", str(Path(self.tmp) / "不存在.md"), self.dst]):
             self.assertEqual(mp.main(), 2)
         self.assertFalse(os.path.exists(self.dst))
 

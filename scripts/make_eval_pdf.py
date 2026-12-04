@@ -46,7 +46,7 @@ CJK = pymupdf.Font(fontfile=FONT_FILE) if FONT_FILE else pymupdf.Font("china-s")
 def width_of(text: str, size: float, bold: bool = False, mono: bool = False) -> float:
     if not text:
         return 0.0
-    if mono:
+    if mono and text.isascii():
         return pymupdf.get_text_length(text, fontname="cour", fontsize=size)
     return CJK.text_length(text, fontsize=size)
 
@@ -92,7 +92,8 @@ class Doc:
              bold: bool = False, mono: bool = False) -> None:
         if not text:
             return
-        if mono:
+        # Courier 无中文字形：含非 ASCII 的代码片段必须降级用 CJK 字体，否则整段渲染成 “·”
+        if mono and text.isascii():
             self.page.insert_text((x, y), text, fontsize=size, color=color, fontname="cour")
             return
         self._register_font()
@@ -121,8 +122,22 @@ class Doc:
             for ch in run_text:
                 w = width_of(ch, fs, bold=bold, mono=mono) * 1.02
                 if cur_w + w > avail and lines[-1]:
-                    lines.append([])
+                    # 不在字母/数字串中间断行，否则「40」会被拆成「4」/「0」
+                    moved: List[Tuple[str, bool, bool]] = []
+                    if ch.isalnum() and lines[-1][-1][0].isalnum():
+                        while (lines[-1] and lines[-1][-1][0].isalnum()
+                               and len(moved) < 8):
+                            moved.append(lines[-1].pop())
+                    if moved and lines[-1]:
+                        lines.append(moved[::-1])
+                    else:
+                        if moved:
+                            lines[-1].extend(moved[::-1])
+                        lines.append([])
                     cur_w = 0.0
+                    for c2, b2, m2 in lines[-1]:
+                        cur_w += width_of(c2, size - 1.1 if m2 else size,
+                                          bold=b2, mono=m2) * 1.02
                 lines[-1].append((ch, bold, mono))
                 cur_w += w
         for i, line in enumerate(lines):
@@ -390,10 +405,14 @@ def parse(md: str) -> Tuple[str, List[Tuple[str, object]]]:
 
 
 def main() -> int:
-    if not SRC.exists():
-        print(f"缺少源文件：{SRC}", file=sys.stderr)
+    # 可选参数：<src.md> [dst.pdf]；不传则渲染默认的评价方案与自测说明
+    P = type(SRC)
+    src = P(sys.argv[1]) if len(sys.argv) > 1 else SRC
+    dst = P(sys.argv[2]) if len(sys.argv) > 2 else DST
+    if not src.exists():
+        print(f"缺少源文件：{src}", file=sys.stderr)
         return 2
-    title, blocks = parse(SRC.read_text(encoding="utf-8"))
+    title, blocks = parse(src.read_text(encoding="utf-8"))
     doc = Doc()
     doc.cover(title)
     doc.page = doc.d.new_page(width=PAGE_W, height=PAGE_H)
@@ -414,9 +433,9 @@ def main() -> int:
             doc.table(payload)  # type: ignore[arg-type]
         elif kind == "code":
             doc.code(payload)  # type: ignore[arg-type]
-    doc.save(DST)
-    pages = pymupdf.open(str(DST))
-    print(f"已生成 {DST}（{len(pages)} 页，{DST.stat().st_size / 1024:.0f} KB）")
+    doc.save(dst)
+    pages = pymupdf.open(str(dst))
+    print(f"已生成 {dst}（{len(pages)} 页，{dst.stat().st_size / 1024:.0f} KB）")
     pages.close()
     return 0
 

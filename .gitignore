@@ -21,3 +21,8 @@ out/
 
 # 覆盖率数据文件（报告见 eval/coverage/coverage.txt）
 .coverage
+
+# 自测证据包：每次运行都会重写，属运行产物，不进版本库
+/eval/selftest/latest.json
+/eval/selftest/latest.md
+/eval/selftest/rank_history_*.jsonl

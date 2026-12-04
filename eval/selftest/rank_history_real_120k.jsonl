@@ -1,6 +1,0 @@
-{"ts": "2026-11-29T13:01:42", "git_commit": "88f7388", "source": "real_120k", "top_n": 60, "alert_line": 58, "last_rank": 36, "margin": 24, "margin_ok": true, "within_hard_limit": true, "pool_size": 140}
-{"ts": "2026-11-29T13:12:22", "git_commit": "88f7388", "source": "real_120k", "top_n": 60, "alert_line": 58, "last_rank": 36, "margin": 24, "margin_ok": true, "within_hard_limit": true, "pool_size": 140}
-{"ts": "2026-11-29T13:16:03", "git_commit": "88f7388", "source": "real_120k", "top_n": 60, "alert_line": 58, "last_rank": 36, "margin": 24, "margin_ok": true, "within_hard_limit": true, "pool_size": 140}
-{"ts": "2026-11-30T00:00:09", "git_commit": "64a6136", "source": "real_120k", "top_n": 60, "alert_line": 58, "last_rank": 36, "margin": 24, "margin_ok": true, "within_hard_limit": true, "pool_size": 140}
-{"ts": "2026-11-30T00:01:14", "git_commit": "64a6136", "source": "real_120k", "top_n": 60, "alert_line": 58, "last_rank": 36, "margin": 24, "margin_ok": true, "within_hard_limit": true, "pool_size": 140}
-{"ts": "2026-11-30T11:59:08", "git_commit": "de05555", "source": "real_120k", "top_n": 60, "alert_line": 58, "last_rank": 36, "margin": 24, "margin_ok": true, "within_hard_limit": true, "pool_size": 140}
