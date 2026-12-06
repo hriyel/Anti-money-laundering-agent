@@ -188,7 +188,7 @@ class TestCoverFootersSave(unittest.TestCase):
         t = d.d[0].get_text()
         self.assertIn("测试标题", t)
         self.assertIn("问题清单 · 自测方案 · 评价细则", t)   # 副标题 :263
-        self.assertIn("反洗钱甄别引擎 aml-comp（v1.4.0）", t)  # :270-275
+        self.assertIn("反洗钱甄别引擎 aml-comp（v1.5.0）", t)  # :270-275
         self.assertIn("按《修改意见与分发指南》实施 T1–T7", t)
         self.assertIn("评价 agent、人工复核者", t)
         self.assertIn("python3 scripts/selftest.py", t)

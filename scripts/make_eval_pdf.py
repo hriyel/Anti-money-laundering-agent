@@ -301,7 +301,7 @@ class Doc:
         self._put(MARGIN_L, self.y, sub, 12.5, INK_SOFT)
         self.y += 60
         meta = [
-            ("交付物", "反洗钱甄别引擎 aml-comp（v1.4.0）"),
+            ("交付物", "反洗钱甄别引擎 aml-comp（v1.5.0）"),
             ("本轮工作", "按《修改意见与分发指南》实施 T1–T7"),
             ("读者", "评价 agent、人工复核者"),
             ("自测入口", "python3 scripts/selftest.py"),
