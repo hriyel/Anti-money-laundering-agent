@@ -111,6 +111,8 @@ class TestDocLayout(unittest.TestCase):
         with mock.patch.object(m, "width_of", side_effect=lambda t, size, **kw: len(t)):
             self.assertEqual(m.Doc._wrap_cell("a b c", 2, 9), ["a ", "b ", "c"])
             self.assertEqual(m.Doc._wrap_cell("abcd", 2, 9), ["ab", "cd"])
+            self.assertEqual(m.Doc._wrap_cell("Q-01", 2, 9), ["Q-01"])
+            self.assertEqual(m.Doc._wrap_cell("v1.4.0", 3, 9), ["v1.4.0"])
         # 真实字体路径只断言不变量：折行不丢字符（与具体字体度量无关）
         for txt in ("hello world", "中文 混排 text"):
             self.assertEqual("".join(m.Doc._wrap_cell(txt, 12, 9)), txt)
@@ -186,7 +188,7 @@ class TestCoverFootersSave(unittest.TestCase):
         t = d.d[0].get_text()
         self.assertIn("测试标题", t)
         self.assertIn("问题清单 · 自测方案 · 评价细则", t)   # 副标题 :263
-        self.assertIn("反洗钱甄别引擎 aml-comp（v1.2.3 / v1.3 草案）", t)  # :270-275
+        self.assertIn("反洗钱甄别引擎 aml-comp（v1.4.0）", t)  # :270-275
         self.assertIn("按《修改意见与分发指南》实施 T1–T7", t)
         self.assertIn("评价 agent、人工复核者", t)
         self.assertIn("python3 scripts/selftest.py", t)

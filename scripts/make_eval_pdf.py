@@ -238,13 +238,25 @@ class Doc:
     def _wrap_cell(text: str, width: float, size: float) -> List[str]:
         if not text:
             return [""]
+        # 表格按中文逐字折行，但 ASCII 单词、数字、编号和版本号必须作为整体，
+        # 否则窄列会把 Q-01 拆成 Q-0 / 1。斜杠仍允许作为长路径的折行点。
+        tokens = re.findall(r"[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*|\s+|.", text)
         lines, cur = [], ""
-        for ch in text:
-            if width_of(cur + ch, size) > width and cur:
+        for token in tokens:
+            if width_of(cur + token, size) > width and cur:
                 lines.append(cur)
-                cur = ch
+                cur = ""
+            if width_of(token, size) > width and token.isascii() and token.isalpha():
+                # 极端窄列中的超长普通英文词仍须折行，避免越出单元格；
+                # 含数字、连字符或小数点的业务编号则宁可保留完整 token。
+                for ch in token:
+                    if width_of(cur + ch, size) > width and cur:
+                        lines.append(cur)
+                        cur = ch
+                    else:
+                        cur += ch
             else:
-                cur += ch
+                cur += token
         if cur:
             lines.append(cur)
         return lines
@@ -289,7 +301,7 @@ class Doc:
         self._put(MARGIN_L, self.y, sub, 12.5, INK_SOFT)
         self.y += 60
         meta = [
-            ("交付物", "反洗钱甄别引擎 aml-comp（v1.2.3 / v1.3 草案）"),
+            ("交付物", "反洗钱甄别引擎 aml-comp（v1.4.0）"),
             ("本轮工作", "按《修改意见与分发指南》实施 T1–T7"),
             ("读者", "评价 agent、人工复核者"),
             ("自测入口", "python3 scripts/selftest.py"),
