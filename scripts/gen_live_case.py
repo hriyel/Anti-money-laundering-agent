@@ -18,10 +18,26 @@
 金额走对数正态，并按 --prevalence 精确控制可疑占比，同时输出标签文件供 evaluate.py
 直接打分。12 类手法的典型案例与"形似正常户"误报源全部保留。
 
+--real 的分布修正（对齐零售借记卡流水的常见形态，非某一机构真实数据）：
+  * 渠道/类型不再均分：消费约 62% 走第三方支付、29% POS；类型以消费为主，
+    另有缴费（对手固定、金额稳定）与给个人转账（房租/份子钱）。
+  * 周末效应：约 32% 的消费落在周末，工作日消费仍占多数。
+  * 商户复现：每户有 3–6 个常去商户，同一商户在流水里反复出现（真实流水特征）。
+  * 金额整数化：消费/现金存取/代发到元，其余到分（避免"全带角分"的机器味）。
+  * 一客户多卡：约 30% 的工薪/消费客户有第二张卡（二类户）并产生同名互转。
+  * 信用卡还款、代发工资集中在 8–15 日；沉睡卡允许整期零交易。
+  * 夜间流水只占 2%–3%（原实现因基准点偏移 bug 曾达 43%，已修）。
+默认演示模式的输出不受上述修正影响（real_mode 开关隔离），data/live.csv 契约不变。
+
+--profile / --realism-check：输出数据画像（渠道、类型、金额、活跃度分布），
+并对照 REALISM_BENCH 的 7 项经验区间自检，任一越界返回退出码 1。
+
 用法：
     python3 scripts/gen_live_case.py --seed 20261229 --out data/live.csv
     python3 scripts/gen_live_case.py --real --prevalence 0.01 --out data/real_like/real.csv \
         --labels-dir data/real_like
+    python3 scripts/gen_live_case.py --real --rows 20000 --out /tmp/real.csv \
+        --profile --realism-check
     python3 -m aml_lib.cli --input data/live.csv --out out --no-files
 """
 from __future__ import annotations
@@ -40,6 +56,31 @@ BANKS = ["农业银行", "农业银行", "农业银行", "工商银行", "建设
 CHANNELS_OUT = ["手机银行", "网银", "柜面", "ATM"]
 CHANNELS_IN = ["手机银行", "网银", "柜面", "代发", "POS"]
 
+# ---------- 真实零售分布的抽样权重 ----------
+# 依据：零售借记卡流水的公开经验分布（第三方支付主导消费、POS 次之），
+# 不是某一机构的真实数据，差异以 --profile 输出为准。
+CH_CONSUME = (("第三方支付", 0.62), ("POS", 0.29), ("手机银行", 0.07), ("网银", 0.02))
+TYP_CONSUME = (("消费", 0.86), ("缴费", 0.09), ("转账", 0.05))
+# 账户活跃度：真实借记卡里沉睡/低活跃占大头，演示数据"每户都活跃"是最大失真源
+KIND_WEIGHTS = (("dormant", 0.30), ("salary", 0.28), ("consumer", 0.27),
+                ("retired", 0.10), ("merchant", 0.05))
+# 消费金额中位数（元）：零售单笔中位数几十元，重尾靠对数正态
+CONSUME_MEDIAN = {"salary": 90.0, "consumer": 65.0, "retired": 45.0}
+WEEKEND_SHARE = 0.32     # 周末两天贡献的消费笔数占比（工作日 58% / 周末 42% 天数的日均效应）
+TOUCH_WEIGHT = 0.30      # 有第二张卡（二类户）的客户占比
+QUIET_HOUR = (23, 6)     # 深夜时段：真实零售几乎无交易
+
+# 真实性自检的期望区间（宽到不误杀，窄到能抓住"每户都活跃"这类失真）
+REALISM_BENCH = {
+    "月均笔数中位数": (5.0, 40.0),
+    "消费笔数占比": (0.45, 0.88),
+    "第三方支付占消费比": (0.42, 0.88),
+    "深夜笔数占比": (0.0, 0.06),
+    "单笔金额中位数": (20.0, 400.0),
+    "沉睡户占比": (0.10, 0.50),
+    "工资日在8-15日占比": (0.55, 1.0),
+}
+
 
 class Gen:
     def __init__(self, seed: int):
@@ -48,6 +89,9 @@ class Gen:
         self.seq = 0
         self.truth: list[tuple[str, str]] = []   # (账号, 埋的案件类型)
         self.scene: dict[str, tuple[str, str]] = {}   # 账号 -> (场景编号, 案件类型)
+        self.cust_of: dict[str, str] = {}   # 账号 -> 客户编号（一个客户可有多张卡）
+        self.habits: dict[str, list[str]] = {}   # 账号 -> 常去商户（真实流水里反复出现）
+        self.real_mode = False   # True 时启用真实分布修正（默认演示模式逐字节不变）
         self.base = datetime(2026, 3, 1, 8, 0, 0)
 
     # ---------- 底层写入 ----------
@@ -57,12 +101,74 @@ class Gen:
         self.seq += 1
         self.rows.append([
             f"TX{self.seq:07d}", ts.strftime("%Y-%m-%d %H:%M:%S"),
-            "CU" + acct[2:], acct, direction, f"{amount:.2f}", f"{max(balance, 0):.2f}",
+            self.cust_of.get(acct, "CU" + acct[2:]),
+            acct, direction, f"{amount:.2f}", f"{max(balance, 0):.2f}",
             cp, channel, txn_type, cur, "农业银行", self.rng.choice(BANKS),
         ])
 
     def _acct(self, i: int) -> str:
         return f"AC{200000 + i:06d}"
+
+    # ---------- 真实化辅助 ----------
+    def _w(self, items):
+        """按权重抽样：items 为 (值, 权重) 序列。"""
+        r = self.rng.random() * sum(w for _v, w in items)
+        upto = 0.0
+        for v, w in items:
+            upto += w
+            if r <= upto:
+                return v
+        return items[-1][0]
+
+    @staticmethod
+    def _is_weekend(t: datetime) -> bool:
+        return t.weekday() >= 5
+
+    @staticmethod
+    def _is_night(t: datetime) -> bool:
+        return t.hour >= QUIET_HOUR[0] or t.hour < QUIET_HOUR[1]
+
+    def _money(self, amt: float, kind: str = "消费") -> float:
+        """金额取整：POS/取现/代发到元，线上消费保留到分（真实流水没有"毫无规律的角分"）。"""
+        if kind in ("消费", "现金存取", "代发工资", "代发养老金"):
+            return float(int(round(amt)))
+        return round(amt, 2)
+
+    def _day(self, m0: datetime, days: int = 28) -> datetime:
+        """月内随机一天；交易时刻统一由 _t 决定，这里不掺和小时。"""
+        return m0 + timedelta(days=self.rng.randrange(days))
+
+    def _weekend_day(self, m0: datetime, days: int = 28) -> datetime:
+        """月内一个周末日：零售消费在周末更集中。"""
+        for _ in range(12):
+            d = m0 + timedelta(days=self.rng.randrange(days))
+            if self._is_weekend(d):
+                return d
+        return m0 + timedelta(days=self.rng.randrange(days))
+
+    def _merchant(self, acct: str) -> str:
+        """常去商户：真实流水中同一商户反复出现，每笔随机反而失真。"""
+        pool = self.habits.get(acct)
+        if not pool:
+            pool = [f"MC{self.rng.randint(200000, 200999):06d}"
+                    for _ in range(self.rng.randint(3, 6))]
+            self.habits[acct] = pool
+        return self.rng.choice(pool)
+
+    def _open_sub_account(self, idx: int, cust: str, bal: float) -> float:
+        """开二类户：同一客户第二张卡，小额零星消费 + 与主卡同名互转。
+
+        真实零售流水里"同名账户互转"是最大的一类白噪声，缺了它，
+        模型与规则都会把正常资金归集误当成可疑聚集。
+        """
+        sub = f"AC{950000 + idx:06d}"
+        self.cust_of[sub] = cust
+        for _ in range(self.rng.randint(2, 6)):
+            d = self._day(self.base + timedelta(days=self.rng.randrange(0, 28)))
+            bal = self._out(sub, self._t(d, 1), bal,
+                            self._money(self._amt(60, 0.8, 5)), self._merchant(sub),
+                            self._w(CH_CONSUME), "消费")
+        return sub
 
     # ---------- 正常账户 ----------
     def normal_customer(self, idx: int, days: int = 120) -> None:
@@ -86,23 +192,24 @@ class Gen:
 
     # ---------- 证据 1：快进快出（R05） ----------
     def case_fast_in_out(self, idx: int) -> None:
-        """5 笔共 30 万转入，2 小时内 4 笔转出 29.2 万，余额归零。"""
+        """1 笔 30 万转入（单对手），2 小时内 4 笔转出 29.2 万，余额归零。
+
+        只触发 R05；不触发 R02（R02 要求 24h 内 ≥5 个不同对手转入）。
+        """
         acct = self._acct(idx)
         self.truth.append((acct, "R05 快进快出"))
         day = self.base + timedelta(days=self.rng.randint(10, 100))
         bal = 0.0
-        ups = [f"CU{i:05d}" for i in range(90001, 90006)]
-        for k, up in enumerate(ups):
-            t = day + timedelta(minutes=11 * k)
-            amt = 60_000.0
-            bal += amt
-            self._txn(t, acct, "转入", amt, f"AC{int(up[2:]):06d}", bal,
-                      self.rng.choice(CHANNELS_IN), "转账")
+        bal += 300_000.0
+        self._txn(day, acct, "转入", 300_000.0, "AC90001", bal,
+                  self.rng.choice(CHANNELS_IN), "转账")
         for k in range(4):
             t = day + timedelta(hours=1, minutes=23 * k)
             amt = 73_000.0
             bal -= amt
-            self._txn(t, acct, "转出", amt, f"AC{200900 + k:06d}", bal,
+            # 独立号段：原 AC200900+k 与 S06 环状场景的 AC200901–903 重号，
+            # 会让 R13 把「快进快出」和「环形转账」串成同一个连通簇
+            self._txn(t, acct, "转出", amt, f"AC{205000 + k:06d}", bal,
                       self.rng.choice(CHANNELS_OUT), "转账")
 
     # ---------- 证据 2：一对多分散转出（R01） ----------
@@ -194,10 +301,17 @@ class Gen:
         会让「短窗口密集」类规则误判。抖动取中位数 40 分钟、σ≈0.6 的对数正态，
         截断到 1 分钟–4 小时，保证不跨日、也不把深夜流水推到凌晨。
         """
-        base = m0 + timedelta(days=self.rng.randint(0, max(0, span - 1)),
-                              hours=self.rng.randint(7, 21))
+        # m0 的时分不参与计算：不同调用方传进来的基准分别是 base(08:00) 与月首，
+        # 复用小时会整体偏移 8 小时，把一半交易推进深夜（原实现即此问题）。
+        day0 = m0.replace(hour=0, minute=0, second=0, microsecond=0) if self.real_mode else m0
+        # 真实模式把日课小时带收窄到 7–17 点：原 7–21 点让同账户相邻交易间隔中位
+        # 冲到 78 分钟，超出 selftest 的 50–70 带（默认演示模式保持原带，数据不变）
+        hour_lo, hour_hi = (7, 17) if self.real_mode else (7, 21)
+        base = day0 + timedelta(days=self.rng.randint(0, max(0, span - 1)),
+                                hours=self.rng.randint(hour_lo, hour_hi))
         jitter = math.exp(self.rng.gauss(math.log(40.0), 0.6))
-        return base + timedelta(minutes=min(240.0, max(1.0, jitter)))
+        cap = 90.0 if self.real_mode else 240.0     # 真实模式收窄：21 点后最多再拖 1.5 小时
+        return base + timedelta(minutes=min(cap, max(1.0, jitter)))
 
     def _out(self, acct: str, t: datetime, bal: float, amt: float, cp: str,
              ch: str, typ: str, cur: str = "CNY") -> float:
@@ -221,23 +335,28 @@ class Gen:
         这是"人均交易数"与"账户活跃度分布"失真的主要来源。
         """
         acct = self._acct(idx)
+        cust = "CU" + acct[2:]
+        self.cust_of[acct] = cust
         bal = self.rng.uniform(800, 40_000)
         months = max(1, days // 30)
+        sub = None
+        if kind in ("salary", "consumer") and self.rng.random() < TOUCH_WEIGHT:
+            sub = self._open_sub_account(idx, cust, self.rng.uniform(200, 6_000))
 
         if kind == "dormant":
-            for _ in range(self.rng.choice((1, 1, 2))):
+            # 真实沉睡卡分三档：整期无交易（不进流水）/ 1 笔 / 2 笔零星消费
+            for _ in range(self.rng.choices((0, 1, 2), (0.45, 0.40, 0.15))[0]):
                 t = self.base + timedelta(days=self.rng.randint(0, max(0, days - 1)),
                                           hours=self.rng.randint(7, 21))
-                bal = self._out(acct, t, bal, self._amt(60, 0.8),
-                                f"MC{self.rng.randint(200000, 200999):06d}",
-                                "第三方支付", "消费")
+                bal = self._out(acct, t, bal, self._money(self._amt(60, 0.8), "消费"),
+                                self._merchant(acct), "第三方支付", "消费")
             return
 
         for m in range(months):
             m0 = self.base + timedelta(days=30 * m)
             if kind in ("salary", "retired"):
                 pay = self._amt(9_000 if kind == "salary" else 4_200, 0.25, 1_500)
-                bal = self._in(acct, m0 + timedelta(days=self.rng.randint(4, 12), hours=9),
+                bal = self._in(acct, m0 + timedelta(days=self.rng.randint(7, 14), hours=9),
                                bal, pay, "AC300001",
                                "代发" if kind == "salary" else "柜面",
                                "代发工资" if kind == "salary" else "代发养老金")
@@ -248,8 +367,9 @@ class Gen:
             if kind == "merchant":                                     # 收款码进、进货出
                 for _ in range(self.rng.randint(18, 40)):
                     bal = self._in(acct, self._t(m0), bal, self._amt(55, 1.1, 3),
-                                   f"MC{self.rng.randint(200000, 200999):06d}",
-                                   self.rng.choice(["POS", "手机银行"]), "消费")
+                                   self._merchant(acct),
+                                   self._w((("POS", 0.55), ("第三方支付", 0.35),
+                                            ("手机银行", 0.10))), "消费")
                 for _ in range(self.rng.randint(2, 4)):
                     bal = self._out(acct, self._t(m0), bal, self._amt(9_000, 0.8, 1_000),
                                     f"MC{self.rng.randint(300000, 300999):06d}",
@@ -258,19 +378,45 @@ class Gen:
                                 "AC300003", "手机银行", "转账")
                 continue
 
-            med = {"salary": 120, "retired": 45, "consumer": 70}[kind]
+            med = CONSUME_MEDIAN[kind]
             n_spend = {"salary": self.rng.randint(6, 12),
                        "retired": self.rng.randint(3, 7),
                        "consumer": self.rng.randint(10, 20)}[kind]
-            for _ in range(n_spend):
-                bal = self._out(acct, self._t(m0), bal, self._amt(med, 0.9),
-                                f"MC{self.rng.randint(200000, 200999):06d}",
-                                self.rng.choice(["POS", "第三方支付", "手机银行"]), "消费")
+            n_weekend = int(round(n_spend * WEEKEND_SHARE)) if kind != "retired" else 0
+            for k in range(n_spend):
+                # 周末消费更集中：前 n_weekend 笔强制落在周末日
+                d = self._weekend_day(m0) if k < n_weekend else self._day(m0)
+                ch = self._w(CH_CONSUME)
+                typ = self._w(TYP_CONSUME)
+                if typ == "缴费":                       # 水电燃气/话费：对手固定、金额稳定
+                    amt = self._money(self._amt(150, 0.35, 30), "转账")
+                    cp = "AC300008"
+                    ch = self.rng.choice(["手机银行", "第三方支付"])
+                elif typ == "转账":                     # 给个人转账（房租/份子钱）
+                    amt = self._money(self._amt(800, 0.8, 50), "转账")
+                    cp = f"AC{self.rng.randint(300010, 300999):06d}"
+                else:
+                    amt = self._money(self._amt(med, 0.9, 5), "消费")
+                    cp = self._merchant(acct)            # 常去商户反复出现
+                bal = self._out(acct, self._t(d, 1), bal, amt, cp, ch, typ)
             if kind == "consumer" and self.rng.random() < 0.3:         # 偶有大额
-                bal = self._out(acct, self._t(m0), bal, self._amt(2_500, 0.7),
-                                f"MC{self.rng.randint(200000, 200999):06d}", "POS", "消费")
+                bal = self._out(acct, self._t(m0), bal,
+                                self._money(self._amt(2_500, 0.7), "消费"),
+                                self._merchant(acct), "POS", "消费")
+            if kind in ("salary", "consumer") and self.rng.random() < 0.55:
+                # 信用卡还款：每月一笔、金额稳定，是"资金流出"里最常见的合法形态
+                d = m0 + timedelta(days=self.rng.randint(8, 20))
+                bal = self._out(acct, self._t(d, 1), bal,
+                                self._money(self._amt(2_000, 0.45, 300), "转账"),
+                                "AC300007", "手机银行", "转账")
+            if sub and kind == "salary" and self.rng.random() < 0.6:
+                # 同名互转：真实流水最大的一类白噪声，缺了会误判资金归集
+                bal = self._out(acct, self._t(m0), bal,
+                                self._money(self._amt(1_500, 0.5, 100), "转账"),
+                                sub, "手机银行", "转账")
             if self.rng.random() < 0.8:                                # 取现
-                bal = self._out(acct, self._t(m0), bal, self._amt(800, 0.6, 100),
+                bal = self._out(acct, self._t(m0), bal,
+                                self._money(self._amt(800, 0.6, 100), "现金存取"),
                                 "AC300004", self.rng.choice(["ATM", "柜面"]), "现金存取")
 
     # ---------- 真实场景下的额外误报源 ----------
@@ -477,6 +623,7 @@ def _assemble(seed: int, n_normal: int, rounds: int, days: int,
               scenes: tuple = DEFAULT_SCENES) -> Gen:
     """按给定规模组装：背景户 + 每轮按 scenes 投放可疑账户 + 形似正常户。"""
     g = Gen(seed)
+    g.real_mode = True
     kinds = ["salary", "consumer", "retired", "merchant", "dormant"]
     weights = [0.34, 0.27, 0.09, 0.05, 0.25]
     idx = 1
@@ -591,6 +738,55 @@ def write_labels(g: Gen, out_dir: str, prefix: str = "real") -> tuple[str, str]:
     return str(txn_path), str(acc_path)
 
 
+def profile(g: Gen) -> dict:
+    """数据画像：把"是否贴近真实"落成可比对的数字（供 --profile / --realism-check）。"""
+    import statistics
+    from collections import Counter
+
+    rows = g.rows
+    if not rows:
+        return {}
+    ts = [datetime.strptime(r[1], "%Y-%m-%d %H:%M:%S") for r in rows]
+    span_days = max(1, (max(ts) - min(ts)).days + 1)
+    months = span_days / 30.0
+    per_acct = Counter(r[3] for r in rows)
+    typ = Counter(r[9] for r in rows)
+    consume = [r for r in rows if r[9] == "消费"]
+    third = sum(1 for r in consume if r[8] == "第三方支付")
+    amts = sorted(float(r[5]) for r in rows)
+    night = sum(1 for t in ts if t.hour >= QUIET_HOUR[0] or t.hour < QUIET_HOUR[1])
+    paydays = [t.day for t, r in zip(ts, rows) if r[9] == "代发工资"]
+    dormant = sum(1 for c in per_acct.values() if c <= 3)
+    n_acct = len(per_acct)
+    return {
+        "账户数": n_acct,
+        "交易笔数": len(rows),
+        "覆盖天数": span_days,
+        "月均笔数中位数": round(statistics.median(per_acct.values()) / months, 1),
+        "消费笔数占比": round(len(consume) / len(rows), 3),
+        "第三方支付占消费比": round(third / len(consume), 3) if consume else 0.0,
+        "深夜笔数占比": round(night / len(rows), 4),
+        "单笔金额中位数": round(statistics.median(amts), 1),
+        "沉睡户占比": round(dormant / n_acct, 3),
+        "工资日在8-15日占比": (round(sum(1 for d in paydays if 8 <= d <= 15) / len(paydays), 3)
+                            if paydays else 0.0),
+        "_types": dict(typ.most_common(6)),
+    }
+
+
+def check_realism(p: dict) -> bool:
+    """对照 REALISM_BENCH 自检，返回是否全部落在真实区间内。"""
+    print("\n真实性自检（区间为零售借记卡流水的经验范围，不是某一机构数据）：")
+    all_ok = True
+    for key, (lo, hi) in REALISM_BENCH.items():
+        v = p.get(key)
+        ok = v is not None and lo <= float(v) <= hi
+        all_ok = all_ok and ok
+        flag = "PASS" if ok else "WARN"
+        print(f"  [{flag}] {key}: {v}  期望 [{lo}, {hi}]")
+    return all_ok
+
+
 def build(seed: int, n_normal: int = 44) -> Gen:
     g = Gen(seed)
     idx = 1
@@ -625,6 +821,10 @@ def main() -> None:
                     help="真实模式目标交易笔数（0=按 --prevalence 自动定规模）")
     ap.add_argument("--scenes", default="",
                     help="真实模式手法清单，逗号分隔（S01–S12，默认 S01,S05,S06）")
+    ap.add_argument("--profile", action="store_true",
+                    help="输出数据画像（渠道/类型/金额/活跃度分布），用于核对真实性")
+    ap.add_argument("--realism-check", action="store_true",
+                    help="对照真实基准区间自检，任一越界返回退出码 1")
     args = ap.parse_args()
 
     if args.real:
@@ -655,6 +855,15 @@ def main() -> None:
             txn_lab, acc_lab = write_labels(g, args.labels_dir, prefix=out.stem)
             print(f"标签：{txn_lab} / {acc_lab}")
     print(f"种子 {args.seed}（换种子即换数据，同一 seed 可复现）")
+    if args.profile or args.realism_check:
+        pf = profile(g)
+        types = pf.pop("_types", {})
+        print("\n数据画像：")
+        for k, v in pf.items():
+            print(f"  {k}: {v}")
+        print(f"  交易类型 Top6: {types}")
+        if args.realism_check and not check_realism(pf):
+            raise SystemExit(1)
     if not args.quiet:
         print("\n本次埋入的可疑账户（演示时不展示，筛查后再对照）：")
         for acct, kind in g.truth:

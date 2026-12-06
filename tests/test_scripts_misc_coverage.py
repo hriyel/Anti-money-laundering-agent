@@ -100,7 +100,7 @@ class TestBuildSkill(unittest.TestCase):
             fh.write("x")
         with open(os.path.join(skill, "top.pyc"), "w") as fh:   # EXCLUDE_EXT 排除
             fh.write("x")
-        with open(os.path.join(skill, ".DS_Store"), "w") as fh:  # 实测：不被排除（见报告）
+        with open(os.path.join(skill, ".DS_Store"), "w") as fh:  # 系统垃圾文件，应被排除
             fh.write("x")
 
         with mock.patch.object(bs, "ROOT", self.tmp), \
@@ -118,7 +118,7 @@ class TestBuildSkill(unittest.TestCase):
             self.assertFalse([n for n in names if "__pycache__" in n])
             self.assertFalse([n for n in names if n.endswith(".pyc")])
             self.assertFalse([n for n in names if "out" in n.split(os.sep)])
-            self.assertIn(".DS_Store", names)  # 真实行为：空扩展名不命中 EXCLUDE_EXT
+            self.assertNotIn(".DS_Store", names)  # build_skill.py:77 显式跳过 macOS 垃圾文件
             # 二次调用走「旧包先删除」分支，产物仍是合法 zip
             out2 = bs.make_zip()
             self.assertEqual(out2, out)

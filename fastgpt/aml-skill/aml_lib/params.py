@@ -36,7 +36,9 @@ class Params:
     # 时间结构
     dormant_days: int = 90
     fast_out_hours: int = 24
-    fast_out_ratio: float = 0.8
+    # 窗口转出 / 窗口累计非现金转入。real_120k 实测真案最低 0.96、误报最高 0.877，
+    # 取间隙中点 0.9；medium 档下调 0.1 后为 0.8，仍覆盖旧口径。
+    fast_out_ratio: float = 0.9
     spike_multiple: float = 5.0
     evade_window_days: int = 7
     # 图

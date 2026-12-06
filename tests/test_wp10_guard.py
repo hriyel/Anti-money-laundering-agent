@@ -202,7 +202,7 @@ class LiveSmokeSingleSourceTest(unittest.TestCase):
                          {"alerts": 99, "高": 99, "中": 0, "低": 0},
                          "expected 必须来自 LIVE_SMOKE_EXPECTED（单一常量源）")
         self.assertEqual(rec["evidence"]["smoke"]["got"],
-                         {"alerts": 9, "高": 5, "中": 2, "低": 2})
+                         {"alerts": 7, "高": 2, "中": 3, "低": 2})
 
 
 if __name__ == "__main__":

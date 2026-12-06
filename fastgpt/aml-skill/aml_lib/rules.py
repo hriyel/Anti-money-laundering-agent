@@ -251,14 +251,12 @@ def r04_dormant(bundle: FeatureBundle, p: Params) -> List[Evidence]:
 
 
 # ------------------------------------------------------------------ R05 快进快出
-# 归因口径（W-08）：账户聚合。同一笔转出可能同时落入多个转入窗口，但本规则以「账户」为
-# 证据单元，每账户只保留转出金额最大的一个证据（best），不按 FIFO 消费流水、也不对一笔
-# 转出做比例分摊。跨账户/跨笔的金额重复汇总由台账层按 txn_id 去重处理（见 aml_lib/ledger.py），
-# 因此规则层不需要也不应做分摊。
-# 未采纳 FIFO：需引入批次队列与可审计的消费顺序，但同一笔转出仍可能被多个入账窗口引用，
-#   只是把重复从「窗口」挪到「排序假设」，收益仅限于文案口径，实现与解释成本更高。
-# 未采纳比例分摊：两笔 100 万转入、一笔 80 万转出按比例分摊会得到各 40%，恰好掩盖「单笔
-#   转入被大额快速转出」的快进快出特征，与识别过渡账户的规则本意相反。
+# 归因口径（W-08）：账户聚合 + 同窗口资金聚合。分子、分母必须覆盖同一个时间窗口：
+# 分母是窗口内全部非现金转入，分子是窗口内全部转出，不能只取锚点单笔转入，否则会把
+# 其他同期流入错误地排除，产生超过 100% 的比例和大量误报。每账户只保留转出金额最大的
+# 一个证据；跨账户/跨笔金额汇总仍由台账层按 txn_id 去重。
+# 期初余额可能使窗口转出大于窗口转入。ratio 表示窗口流入的快速流出程度，因此在 100%
+# 封顶；raw_ratio 保留未封顶值，out_amount/in_amount 保留原始金额供人工复核。
 def r05_fast_in_out(bundle: FeatureBundle, p: Params) -> List[Evidence]:
     out: List[Evidence] = []
     delta = timedelta(hours=p.fast_out_hours)
@@ -266,33 +264,59 @@ def r05_fast_in_out(bundle: FeatureBundle, p: Params) -> List[Evidence]:
         outs = bundle.out_txns.get(acct, [])
         if not outs:
             continue
+        anchors = sorted(
+            [t for t in ins if t.amount >= 50000 and not t.is_cash],
+            key=lambda t: t.ts,
+        )
+        if not anchors:
+            continue
+        # 同一笔转出只归因一次：归给最早覆盖它的大额转入窗口。否则后一笔转入
+        # 单独开窗时，会把已被前窗口覆盖的转出重复计入，用更小的分母抬高比例。
+        owner: Dict[str, str] = {}
+        for tout in outs:
+            for tin in anchors:
+                if tin.ts <= tout.ts <= tin.ts + delta:
+                    owner[tout.txn_id] = tin.txn_id
+                    break
+        if not owner:
+            continue
         best: Optional[Evidence] = None
-        for tin in ins:
-            if tin.amount < 50000 or tin.is_cash:
-                continue
-            window_out = [t for t in outs if tin.ts <= t.ts <= tin.ts + delta]
+        for tin in anchors:
+            window_end = tin.ts + delta
+            window_in = [t for t in ins
+                         if tin.ts <= t.ts <= window_end and not t.is_cash]
+            window_out = [t for t in outs if owner.get(t.txn_id) == tin.txn_id]
             if not window_out:
                 continue
+            in_amt = sum(t.amount for t in window_in)
             out_amt = sum(t.amount for t in window_out)
-            ratio = out_amt / tin.amount
+            if in_amt <= 0:
+                continue
+            raw_ratio = out_amt / in_amt
+            ratio = min(1.0, raw_ratio)
             if ratio < p.fast_out_ratio or out_amt < 50000:
                 continue
-            score = p.rule_base_score + (5 if tin.amount >= p.amount_threshold else 0)
+            score = p.rule_base_score + (5 if in_amt >= p.amount_threshold else 0)
             facts = [
-                f"{_fmt_ts(tin.ts)} 从 {tin.cp_acct} 转入 {_fmt_money(tin.amount)}",
-                f"此后 {p.fast_out_hours} 小时内转出 {len(window_out)} 笔合计 {_fmt_money(out_amt)}"
-                f"（窗口转出/该笔转入 = {ratio:.0%}；窗口内可能含其他资金来源，非唯一资金来源占比），"
-                f"窗口净留存 {_fmt_money(max(0.0, tin.amount - out_amt))}",
+                f"{_fmt_ts(tin.ts)} 起 {p.fast_out_hours} 小时内非现金转入 "
+                f"{len(window_in)} 笔合计 {_fmt_money(in_amt)}",
+                f"同一窗口转出 {len(window_out)} 笔合计 {_fmt_money(out_amt)}"
+                f"（窗口转出/窗口累计转入 = {ratio:.0%}"
+                + (f"，未封顶比例 {raw_ratio:.0%}" if raw_ratio > 1.0 else "")
+                + f"），窗口净留存 {_fmt_money(max(0.0, in_amt - out_amt))}",
             ]
+            evidence_txns = sorted(window_in + window_out, key=lambda t: t.ts)
             ev = Evidence(
                 rule_id="R05", rule_name="快进快出", pattern=PATTERN_NAMES["R05"], account=acct,
                 score=min(80, score), facts=facts,
-                txn_ids=[tin.txn_id] + [t.txn_id for t in window_out][:20],
-                txns=[tin] + window_out[:6],
-                metrics={"in_amount": round(tin.amount, 2), "out_amount": round(out_amt, 2),
-                         "ratio": round(ratio, 4), "retention": round(max(0.0, 1 - ratio), 4),
+                txn_ids=[t.txn_id for t in evidence_txns][:50],
+                txns=evidence_txns[:8],
+                metrics={"in_amount": round(in_amt, 2), "out_amount": round(out_amt, 2),
+                         "ratio": round(ratio, 4), "raw_ratio": round(raw_ratio, 4),
+                         "retention": round(max(0.0, 1 - ratio), 4),
+                         "in_count": len(window_in), "out_count": len(window_out),
                          "hours": p.fast_out_hours},
-                start_ts=tin.ts, end_ts=window_out[-1].ts,
+                start_ts=tin.ts, end_ts=evidence_txns[-1].ts,
             )
             if best is None or out_amt > best.metrics["out_amount"]:
                 best = ev

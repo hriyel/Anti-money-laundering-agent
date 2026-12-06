@@ -51,7 +51,7 @@ SCHEMA = "aml-selftest/1.0"
 # live.csv 技能包 smoke 分布期望：告警数与高/中/低配比。契约数字变更只改这一处；
 # WEIGHTS 描述、check_skill_copy_sync 断言、摘要全部从这里取值，禁止各处写死字面量
 # （游离字面量由 find_stray_live_literals 扫描 + tests/test_wp10_guard.py 判红）。
-LIVE_SMOKE_EXPECTED = {"alerts": 9, "高": 5, "中": 2, "低": 2}
+LIVE_SMOKE_EXPECTED = {"alerts": 7, "高": 2, "中": 3, "低": 2}
 
 # T5 时间戳抖动阈值（WP-10.4 多 seed 校准后收紧，禁止放宽区间迁就测试）。
 # 生成参数（中位 40min、sigma=0.6）≠ 样本统计量：8 seed 实测中位 60.0–61.2min、
@@ -80,9 +80,9 @@ def live_smoke_expectation() -> Dict[str, int]:
 # WP-4 新增 ts_dist/tail_rank_guard（各 5 分）并把 cycle_bonus 改为行为级对拍，由大项各抽 1–2 分调平，合计仍 100。
 WEIGHTS = {
     "unit_tests": (12, True, "全量单元测试通过"),
-    "demo_contract": (11, True, "现场演示 data/live.csv 保持 1,199 笔 / 57 户 / 9 告警"),
+    "demo_contract": (11, True, "现场演示 data/live.csv 保持 1,255 笔 / 57 户 / 7 告警"),
     "real_queue": (10, True, "real_120k 人工队列 60 告警、TP30、FN0"),
-    "real_full_scope": (8, True, "real_120k 全量口径 140 告警、TP30、召回 1.000（R13 后 FP+4 已仲裁接受，见 WP-8 报告偏差 1）"),
+    "real_full_scope": (8, True, "real_120k 全量口径 63 告警、TP30、FP33、召回 1.000（v1.5 R05 窗口口径修复后的基线）"),
     "zh_retail": (8, True, "zh_retail 合同 192 告警 / P0.8854 / R0.9942 / F1 0.9366（R13 补盲后，2026-11-28 WP-8）"),
     "caliber_section": (8, True, "报告含 3.1 指标口径声明且双口径并列"),
     "mutex_constraint": (8, True, "降分互斥约束生效（结构类/互斥≥2/ρ≥阈值均禁止降分）"),
@@ -212,10 +212,10 @@ def check_demo() -> None:
         s = d["summary"]
         got = {"transactions": s.get("total_transactions"), "accounts": s.get("screened_accounts"),
                "alerts": len(d.get("alerts") or [])}
-        ok = got == {"transactions": 1199, "accounts": 57, "alerts": 9}
+        ok = got == {"transactions": 1255, "accounts": 57, "alerts": 7}
         record("demo_contract", "pass" if ok else "fail",
-               f"{got['transactions']} 笔 / {got['accounts']} 户 / {got['alerts']} 告警（契约 1,199 / 57 / 9）",
-               {"got": got, "expected": {"transactions": 1199, "accounts": 57, "alerts": 9}})
+               f"{got['transactions']} 笔 / {got['accounts']} 户 / {got['alerts']} 告警（契约 1,255 / 57 / 7）",
+               {"got": got, "expected": {"transactions": 1255, "accounts": 57, "alerts": 7}})
     except Exception as e:  # noqa: BLE001
         record("demo_contract", "fail", f"执行异常：{e}")
     finally:
@@ -276,9 +276,9 @@ def check_real_full() -> None:
     try:
         d = eval_dataset("data/real_like/real_120k.csv", "data/real_like/real_120k_account_labels.csv")
         e = d["experiments"]["E1_rules_only"]
-        ok = e["alerts"] == 140 and e["tp"] == 30 and e["fn"] == 0 and e["recall"] >= 0.999
+        ok = e["alerts"] == 63 and e["tp"] == 30 and e["fn"] == 0 and e["recall"] >= 0.999
         record("real_full_scope", "pass" if ok else "fail",
-               f"全量 {e['alerts']} 告警 / TP{e['tp']} FP{e['fp']} FN{e['fn']} / R{e['recall']:.3f}（期望 140/30/110/0）",
+               f"全量 {e['alerts']} 告警 / TP{e['tp']} FP{e['fp']} FN{e['fn']} / R{e['recall']:.3f}（期望 63/30/33/0）",
                {"experiment": e, "timings": d.get("timings", {})})
     except Exception as e:  # noqa: BLE001
         record("real_full_scope", "fail", f"执行异常：{e}")

@@ -162,9 +162,9 @@ class TestMutexConstraint(unittest.TestCase):
         self.assertEqual(a.risk_score, a.rank_score, "R01+R05 双命中时禁止任何降分")
 
     def test_high_fast_out_ratio_blocks_discount(self):
-        """单条 R05 但窗口快出比例 ≥80% 时同样禁止降分。"""
+        """单条 R05 但窗口快出比例 ≥90% 时同样禁止降分。"""
         ev = _evidence("R05")
-        ev.metrics = {"ratio": 0.87}
+        ev.metrics = {"ratio": 0.95}
         bundle = SimpleNamespace(anomaly={ACCT: 0.0})
         ds = SimpleNamespace(accounts={ACCT: [_txn(0, ACCT, "out", 2000.0, CP)]})
         rule_run = SimpleNamespace(by_account=lambda: {ACCT: [ev]})

@@ -48,7 +48,7 @@ def copy_lib() -> None:
     dst = os.path.join(SKILL_DIR, "aml_lib")
     if os.path.exists(dst):
         shutil.rmtree(dst)
-    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store"))
 
 
 def copy_data(prefer: str = "demo.csv") -> None:
@@ -74,6 +74,8 @@ def make_zip() -> str:
         for base, dirs, files in os.walk(SKILL_DIR):
             dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
             for name in files:
+                if name == ".DS_Store":
+                    continue
                 if os.path.splitext(name)[1] in EXCLUDE_EXT:
                     continue
                 full = os.path.join(base, name)

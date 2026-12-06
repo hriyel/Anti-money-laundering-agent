@@ -113,27 +113,55 @@ class TestW07Baseline(unittest.TestCase):
 
 
 class TestW08AccountAggregation(unittest.TestCase):
-    def test_r05_keeps_one_best_evidence_per_account(self):
-        """账户聚合口径：两笔 10 万转入 + 一笔 8 万转出 → 每账户仅 1 条证据，比例 80%。
+    def test_r05_uses_cumulative_window_inflows(self):
+        """两笔 10 万转入 + 16 万转出：窗口口径比例为 80%，不是单笔口径 160%。"""
+        lines = [
+            row(1, BASE, "A9", "in", 100000.0, cp="C1"),
+            row(2, BASE + timedelta(hours=1), "A9", "in", 100000.0, cp="C2"),
+            row(3, BASE + timedelta(hours=3), "A9", "out", 160000.0, cp="D1"),
+        ]
+        run, _ = run_csv(lines, Params(fast_out_ratio=0.8))
+        evs = evidences(run, "R05", "A9")
+        self.assertEqual(len(evs), 1, "同一账户只能保留一个最佳证据（账户聚合）")
+        ev = evs[0]
+        self.assertAlmostEqual(ev.metrics["ratio"], 0.8, places=4)
+        self.assertAlmostEqual(ev.metrics["out_amount"], 160000.0, places=2)
+        self.assertAlmostEqual(ev.metrics["in_amount"], 200000.0, places=2)
+        self.assertEqual(len(ev.txn_ids), 3, "证据必须覆盖窗口内全部转入与转出")
 
-        明确不是 FIFO（不会出现「第二笔转入未消耗」的第二条证据），也不是比例分摊
-        （不会把 8 万拆成 4 万/4 万得到 40%）。
-        """
+    def test_r05_does_not_blame_one_inflow_for_shared_window_outflow(self):
+        """两笔 10 万转入 + 8 万转出仅为窗口流入的 40%，默认阈值下不得告警。"""
         lines = [
             row(1, BASE, "A9", "in", 100000.0, cp="C1"),
             row(2, BASE + timedelta(hours=1), "A9", "in", 100000.0, cp="C2"),
             row(3, BASE + timedelta(hours=3), "A9", "out", 80000.0, cp="D1"),
         ]
         run, _ = run_csv(lines)
-        evs = evidences(run, "R05", "A9")
-        self.assertEqual(len(evs), 1, "同一账户只能保留一个最佳证据（账户聚合）")
-        ev = evs[0]
-        self.assertAlmostEqual(ev.metrics["ratio"], 0.8, places=4)
-        self.assertNotAlmostEqual(ev.metrics["ratio"], 0.4, places=4,
-                                  msg="比例分摊口径（40%）未被采纳")
-        self.assertAlmostEqual(ev.metrics["out_amount"], 80000.0, places=2)
-        self.assertAlmostEqual(ev.metrics["in_amount"], 100000.0, places=2)
-        self.assertEqual(len(ev.txn_ids), 2, "证据只含被选中的那笔转入与其转出")
+        self.assertEqual(evidences(run, "R05", "A9"), [])
+
+    def test_r05_ratio_is_capped_and_raw_ratio_is_disclosed(self):
+        """期初余额可使转出大于窗口流入；判据比例封顶 100%，原始比例另行披露。"""
+        lines = [
+            row(1, BASE, "A9", "in", 100000.0, cp="C1"),
+            row(2, BASE + timedelta(hours=3), "A9", "out", 150000.0, cp="D1"),
+        ]
+        run, _ = run_csv(lines)
+        ev = evidences(run, "R05", "A9")[0]
+        self.assertEqual(ev.metrics["ratio"], 1.0)
+        self.assertEqual(ev.metrics["raw_ratio"], 1.5)
+        self.assertEqual(ev.metrics["retention"], 0.0)
+
+    def test_r05_excludes_inflows_outside_anchor_window(self):
+        """窗口外流入不得进入分母，防止用无关资金稀释快出比例。"""
+        lines = [
+            row(1, BASE, "A9", "in", 100000.0, cp="C1"),
+            row(2, BASE + timedelta(hours=3), "A9", "out", 80000.0, cp="D1"),
+            row(3, BASE + timedelta(hours=25), "A9", "in", 1000000.0, cp="C2"),
+        ]
+        run, _ = run_csv(lines, Params(fast_out_ratio=0.8))
+        ev = evidences(run, "R05", "A9")[0]
+        self.assertEqual(ev.metrics["in_amount"], 100000.0)
+        self.assertEqual(ev.metrics["ratio"], 0.8)
 
 
 class TestW11MinAlertScore(unittest.TestCase):
